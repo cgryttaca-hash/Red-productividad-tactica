@@ -6,6 +6,16 @@
   },
   "releases": [
     {
+      "version": "6.1.1",
+      "date": "2026-12-09",
+      "title": "Rediseño corporativo y administración centralizada",
+      "changes": [
+        "Inicio con cuatro accesos y operación conservada.",
+        "Herramientas, calendario e indicadores en el espacio administrativo protegido.",
+        "Sistema visual coherente para operación, consulta móvil y administración."
+      ]
+    },
+    {
       "version": "6.1.0",
       "date": "2026-12-08",
       "title": "Operación y analítica integradas",

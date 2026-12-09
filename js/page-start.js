@@ -23,7 +23,7 @@
   window.dispatchEvent(new CustomEvent('rptPageResourceWarning',{detail:{message:name}}));
  }
  window.addEventListener('error',warning,true);window.addEventListener('unhandledrejection',warning);
- const explicit=new Set(['login','index','eventos','minuta','agenda_movil','administracion','calendario','agenda_dia','metricas','empresas']);
+ const explicit=new Set(['login','index','eventos','minuta','agenda_movil','administracion','calendario','agenda_dia','metricas','empresas','indicadores','informacion']);
  function loaded(){if(!explicit.has(page))window.RPTPageLoad.ready();paint();}
  function paint(){
   if(!document.body)return;
@@ -37,7 +37,7 @@
   if(value.error){
    const error=document.createElement('p');error.className='rpt-loading-error';error.textContent=value.error;
    const button=document.createElement('button');button.id='rptPageRetry';button.type='button';button.textContent='Reintentar carga';button.addEventListener('click',()=>location.reload());
-   const link=document.createElement('a');link.id='rptPageRecover';link.href='restablecer_6_1_0.htm';link.textContent='Recuperar acceso';link.style.color='#f2d7a5';
+   const link=document.createElement('a');link.id='rptPageRecover';link.href='restablecer_6_1_1.htm';link.textContent='Recuperar acceso';link.style.color='#f2d7a5';
    content.append(error,button,link);
   }
   host.append(content);

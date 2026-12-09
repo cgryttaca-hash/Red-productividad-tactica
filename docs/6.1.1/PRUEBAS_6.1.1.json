@@ -1,0 +1,1028 @@
+{
+  "version": "6.1.1",
+  "baseFuncional": "6.0.3",
+  "fechaEntrega": "2026-12-09",
+  "zonaHoraria": "America/Bogota",
+  "releaseDigest": "e51afb6644ccadb771d0bd5715db9cdfd75d1f6f89b7c808780df8b52de13e83",
+  "casosFuncionalesAprobados": 89,
+  "recursosFirmadosVerificados": 256,
+  "scriptsConSintaxisVerificada": 98,
+  "suites": {
+    "corporate-results.json": {
+      "checks": [
+        {
+          "name": "El inicio conserva exactamente cuatro accesos, sin KPI, calendario ni menú administrativo disperso",
+          "result": "passed"
+        },
+        {
+          "name": "Agenda de Eventos mantiene filtros, búsqueda, datos y acciones originales",
+          "result": "passed"
+        },
+        {
+          "name": "Minuta conserva todos los eventos y las filas manuales; sus controles siguen activos",
+          "result": "passed"
+        },
+        {
+          "name": "La imagen de la Minuta es idéntica a 6.0.3 y mantiene todas las filas de Coworking",
+          "result": "passed"
+        },
+        {
+          "name": "Ctrl + Q prepara la Minuta de mañana sin enviar mensajes",
+          "result": "passed"
+        },
+        {
+          "name": "Ctrl + A conserva la apertura de Agendas y no se activa dentro de un campo editable",
+          "result": "passed"
+        },
+        {
+          "name": "Ctrl + M y el cuarto acceso utilizan el mismo diálogo y la contraseña administrativa anterior",
+          "result": "passed"
+        },
+        {
+          "name": "Super Admin organiza quince herramientas reales por categorías y permite buscarlas",
+          "result": "passed"
+        },
+        {
+          "name": "Archivo Maestro y Firebase conservan sus controles originales en una única sección",
+          "result": "passed"
+        },
+        {
+          "name": "Actualizaciones y Log interno funcionan sin saturar el inicio ni editar los registros",
+          "result": "passed"
+        },
+        {
+          "name": "Las herramientas de análisis están protegidas y mantienen indicadores y calendario sobre la fuente real",
+          "result": "passed"
+        },
+        {
+          "name": "La agenda diaria conserva orden, observaciones y alertas sin cambiar eventos",
+          "result": "passed"
+        },
+        {
+          "name": "Métricas exporta un libro con los filtros y los datos originales",
+          "result": "passed"
+        },
+        {
+          "name": "Prueba de Excel y validación conservan la lectura original sin alterar datos productivos",
+          "result": "passed"
+        },
+        {
+          "name": "Consultas locales conserva sus funciones sin presentar IA externa desactivada como disponible",
+          "result": "passed"
+        },
+        {
+          "name": "Usuarios y permisos conservan creación, desactivación y contraseña con el proceso original",
+          "result": "passed"
+        },
+        {
+          "name": "Información consulta y descarga una copia existente sin restaurar ni sobrescribir los datos",
+          "result": "passed"
+        },
+        {
+          "name": "El Archivo Maestro importa un XLSX real, actualiza las consultas y no duplica al reimportar",
+          "result": "passed"
+        },
+        {
+          "name": "Agenda Móvil conserva caché, filtros, detalle, alimentación y controles de notificaciones",
+          "result": "passed"
+        },
+        {
+          "name": "Todas las pantallas verificadas se adaptan a 1440, 820 y 390 píxeles sin desbordamiento",
+          "result": "passed"
+        },
+        {
+          "name": "Una cuenta de consulta mantiene los cuatro accesos pero no puede abrir administración ni análisis",
+          "result": "passed"
+        },
+        {
+          "name": "El acceso de inicio de sesión se adapta a escritorio, tableta y teléfono",
+          "result": "passed"
+        }
+      ],
+      "pageErrors": []
+    },
+    "operations-core-results.json": {
+      "checks": [
+        {
+          "name": "Fecha inválida no se transforma en otra fecha",
+          "result": "passed"
+        },
+        {
+          "name": "Los seriales de Excel conservan la fecha de calendario",
+          "result": "passed"
+        },
+        {
+          "name": "Hoy corresponde a Bogotá incluso cuando UTC ya cambió de día",
+          "result": "passed"
+        },
+        {
+          "name": "Semana de lunes a domingo y cambio de año",
+          "result": "passed"
+        },
+        {
+          "name": "Rangos trimestral, semestral y anual incluyen sus extremos",
+          "result": "passed"
+        },
+        {
+          "name": "No se fusionan registros ni se alteran sus identificadores",
+          "result": "passed"
+        },
+        {
+          "name": "PAX ausente no equivale a cero asistentes",
+          "result": "passed"
+        },
+        {
+          "name": "El gráfico de PAX deja sin cifra los días con eventos sin asistentes conocidos",
+          "result": "passed"
+        },
+        {
+          "name": "Las fechas pasadas no convierten automáticamente estados en finalizado",
+          "result": "passed"
+        },
+        {
+          "name": "Sin confirmar se clasifica pendiente; cancelado se conserva",
+          "result": "passed"
+        },
+        {
+          "name": "Alimentación vacía, explícitamente ausente y contradictoria se distinguen",
+          "result": "passed"
+        },
+        {
+          "name": "El horario y la alimentación originales conservan líneas y AM/PM",
+          "result": "passed"
+        },
+        {
+          "name": "Reservas contiguas no son cruces",
+          "result": "passed"
+        },
+        {
+          "name": "Cruces en el mismo salón se detectan; cancelados se excluyen",
+          "result": "passed"
+        },
+        {
+          "name": "Reservas simultáneas en espacios distintos no son cruces",
+          "result": "passed"
+        },
+        {
+          "name": "Un salón combinado entra en conflicto con sus espacios físicos",
+          "result": "passed"
+        },
+        {
+          "name": "Los cruces nocturnos se detectan en el día siguiente",
+          "result": "passed"
+        },
+        {
+          "name": "Horas iguales no se inventan como una reserva de 24 horas",
+          "result": "passed"
+        },
+        {
+          "name": "Ocupación sin catálogo no muestra disponibilidad ni porcentaje ficticio",
+          "result": "passed"
+        },
+        {
+          "name": "Las alertas y cruces funcionan antes de configurar el catálogo",
+          "result": "passed"
+        },
+        {
+          "name": "La unión de intervalos no duplica minutos de un cruce",
+          "result": "passed"
+        },
+        {
+          "name": "Una fecha ausente impide confirmar disponibilidad",
+          "result": "passed"
+        },
+        {
+          "name": "Una reserva sin horario completo impide confirmar disponibilidad",
+          "result": "passed"
+        },
+        {
+          "name": "Un escenario sin correspondencia en catálogo impide confirmar disponibilidad",
+          "result": "passed"
+        },
+        {
+          "name": "Reservas fuera del horario real no generan disponibilidad supuesta",
+          "result": "passed"
+        },
+        {
+          "name": "Reservas canceladas no consumen capacidad",
+          "result": "passed"
+        },
+        {
+          "name": "La apertura continua permite calcular una reserva nocturna sin suponer 24 horas por defecto",
+          "result": "passed"
+        },
+        {
+          "name": "Catálogos duplicados o combinaciones inválidas se rechazan",
+          "result": "passed"
+        },
+        {
+          "name": "La facturación solo usa un campo facturado con moneda fiable",
+          "result": "passed"
+        },
+        {
+          "name": "No se suman monedas distintas como un ingreso único",
+          "result": "passed"
+        },
+        {
+          "name": "Comparativo mensual usa el mismo día y no inventa una tasa con base cero",
+          "result": "passed"
+        },
+        {
+          "name": "Evento nocturno de ayer todavía no vencido no se cuenta como incumplido",
+          "result": "passed"
+        },
+        {
+          "name": "Filtros combinados respetan fecha, salón, empresa, estado y tipo",
+          "result": "passed"
+        },
+        {
+          "name": "Los cambios se detectan por ID sin escribir en los registros",
+          "result": "passed"
+        },
+        {
+          "name": "Cálculo anual con 5000 reservas mantiene minutos y tiempos razonables",
+          "result": "passed"
+        }
+      ]
+    },
+    "migration603/recovery-results.json": {
+      "checks": [
+        {
+          "name": "Preparar cuenta local previa con contraseña propia y programación guardada",
+          "result": "passed"
+        },
+        {
+          "name": "Abrir recuperación pública aunque la ventana principal esté bloqueada",
+          "result": "passed"
+        },
+        {
+          "name": "La recuperación respeta otras ventanas y no fuerza pérdida de trabajo",
+          "result": "passed"
+        },
+        {
+          "name": "Instalar 6.1.1 y recuperar Inicio con la sesión anterior",
+          "result": "passed"
+        },
+        {
+          "name": "Conservar los registros anteriores de IndexedDB",
+          "result": "passed"
+        },
+        {
+          "name": "Agenda de Eventos lee la programación local anterior",
+          "result": "passed"
+        },
+        {
+          "name": "Minuta conserva programación y filas manuales",
+          "result": "passed"
+        },
+        {
+          "name": "Ctrl + M acepta la contraseña local anterior, sin API nueva",
+          "result": "passed"
+        },
+        {
+          "name": "Cerrar sesión e ingresar con la contraseña propia conservada",
+          "result": "passed"
+        },
+        {
+          "name": "Agenda Móvil conserva la presentación publicada y no pide la API privada",
+          "result": "passed"
+        }
+      ],
+      "pageErrors": []
+    },
+    "migration610/recovery-results.json": {
+      "checks": [
+        {
+          "name": "Preparar cuenta local previa con contraseña propia y programación guardada",
+          "result": "passed"
+        },
+        {
+          "name": "Abrir recuperación pública aunque la ventana principal esté bloqueada",
+          "result": "passed"
+        },
+        {
+          "name": "La recuperación respeta otras ventanas y no fuerza pérdida de trabajo",
+          "result": "passed"
+        },
+        {
+          "name": "Instalar 6.1.1 y recuperar Inicio con la sesión anterior",
+          "result": "passed"
+        },
+        {
+          "name": "Conservar los registros anteriores de IndexedDB",
+          "result": "passed"
+        },
+        {
+          "name": "Agenda de Eventos lee la programación local anterior",
+          "result": "passed"
+        },
+        {
+          "name": "Minuta conserva programación y filas manuales",
+          "result": "passed"
+        },
+        {
+          "name": "Ctrl + M acepta la contraseña local anterior, sin API nueva",
+          "result": "passed"
+        },
+        {
+          "name": "Cerrar sesión e ingresar con la contraseña propia conservada",
+          "result": "passed"
+        },
+        {
+          "name": "Agenda Móvil conserva la presentación publicada y no pide la API privada",
+          "result": "passed"
+        }
+      ],
+      "pageErrors": []
+    },
+    "startup-results.json": {
+      "checks": [
+        {
+          "name": "Un recurso secundario fallido no bloquea un controlador disponible",
+          "result": "passed"
+        },
+        {
+          "name": "Un inicio que no termina ofrece recuperación en 20 segundos aun sin CSS",
+          "result": "passed"
+        },
+        {
+          "name": "El controlador puede completar un inicio tardío y retirar el error anterior",
+          "result": "passed"
+        },
+        {
+          "name": "La recuperación visible no omite la validación del acceso protegido",
+          "result": "passed"
+        },
+        {
+          "name": "Una actualización sin respuesta deja de inmovilizar la pantalla en 30 segundos",
+          "result": "passed"
+        },
+        {
+          "name": "El bloqueo sigue respetando las ediciones sin guardar",
+          "result": "passed"
+        }
+      ]
+    },
+    "updates-results.json": {
+      "checks": [
+        {
+          "name": "Instalación nueva 6.1.1 permite entrar con autenticación local",
+          "result": "passed"
+        },
+        {
+          "name": "Una ventana sin respuesta cancela la actualización y permite seguir trabajando",
+          "result": "passed"
+        },
+        {
+          "name": "Las comprobaciones siguientes no repiten el bloqueo automático rechazado",
+          "result": "passed"
+        },
+        {
+          "name": "Al cerrar la ventana pendiente el usuario puede completar la actualización",
+          "result": "passed"
+        },
+        {
+          "name": "La instalación conserva Inicio, Eventos y Minuta disponibles sin conexión",
+          "result": "passed"
+        },
+        {
+          "name": "Agenda Móvil continúa abriendo sin conexión y sin API empresarial",
+          "result": "passed"
+        }
+      ]
+    }
+  },
+  "conservacion": {
+    "protectedFiles": [
+      {
+        "file": "js/eventos.js",
+        "same": true
+      },
+      {
+        "file": "css/eventos.css",
+        "same": true
+      },
+      {
+        "file": "js/minuta.js",
+        "same": true
+      },
+      {
+        "file": "css/minuta.css",
+        "same": true
+      },
+      {
+        "file": "js/minuta-share.js",
+        "same": true
+      },
+      {
+        "file": "js/minuta-raster.js",
+        "same": true
+      },
+      {
+        "file": "js/minuta-time.js",
+        "same": true
+      },
+      {
+        "file": "js/minuta-share-preview.js",
+        "same": true
+      },
+      {
+        "file": "js/agenda-movil.js",
+        "same": true
+      },
+      {
+        "file": "css/agenda-movil.css",
+        "same": true
+      },
+      {
+        "file": "js/agenda-operations.js",
+        "same": true
+      },
+      {
+        "file": "js/agenda-content.js",
+        "same": true
+      },
+      {
+        "file": "js/food-alerts-core.js",
+        "same": true
+      },
+      {
+        "file": "js/notifications.js",
+        "same": true
+      },
+      {
+        "file": "js/push-client.js",
+        "same": true
+      },
+      {
+        "file": "js/push-ui.js",
+        "same": true
+      },
+      {
+        "file": "js/push-config.js",
+        "same": true
+      },
+      {
+        "file": "js/firebase-sync.js",
+        "same": true
+      },
+      {
+        "file": "js/firebase-config.js",
+        "same": true
+      },
+      {
+        "file": "js/excel-sync.js",
+        "same": true
+      },
+      {
+        "file": "js/local-auth.js",
+        "same": true
+      },
+      {
+        "file": "js/auth-guard.js",
+        "same": true
+      },
+      {
+        "file": "js/admin-shortcut.js",
+        "same": true
+      },
+      {
+        "file": "js/event-notes.js",
+        "same": true
+      },
+      {
+        "file": "js/validation.js",
+        "same": true
+      },
+      {
+        "file": "js/device-registry.js",
+        "same": true
+      },
+      {
+        "file": "js/release-worker.js",
+        "same": true
+      },
+      {
+        "file": "js/pwa-release.js",
+        "same": true
+      },
+      {
+        "file": "js/update-safety.js",
+        "same": true
+      },
+      {
+        "file": "agenda.webmanifest",
+        "same": true
+      },
+      {
+        "file": "manifest.webmanifest",
+        "same": true
+      },
+      {
+        "file": "css/enterprise-print.css",
+        "same": true
+      }
+    ],
+    "controls": [
+      {
+        "page": "administracion.html",
+        "id": "logoutButton",
+        "same": true
+      },
+      {
+        "page": "administracion.html",
+        "id": "control-tab-system",
+        "same": true
+      },
+      {
+        "page": "administracion.html",
+        "id": "control-tab-updates",
+        "same": true
+      },
+      {
+        "page": "administracion.html",
+        "id": "control-tab-activity",
+        "same": true
+      },
+      {
+        "page": "administracion.html",
+        "id": "checkSystemUpdate",
+        "same": true
+      },
+      {
+        "page": "agendas.html",
+        "id": "logoutButton",
+        "same": true
+      },
+      {
+        "page": "agendas.html",
+        "id": "agendasSearch",
+        "same": true
+      },
+      {
+        "page": "agendas.html",
+        "id": "agendasDate",
+        "same": true
+      },
+      {
+        "page": "agendas.html",
+        "id": "agendasRefresh",
+        "same": true
+      },
+      {
+        "page": "agendas.html",
+        "id": "agendasPrevious",
+        "same": true
+      },
+      {
+        "page": "agendas.html",
+        "id": "agendasNext",
+        "same": true
+      },
+      {
+        "page": "agenda_movil.html",
+        "id": "mobileTextSize",
+        "same": true
+      },
+      {
+        "page": "agenda_movil.html",
+        "id": "mobileRefresh",
+        "same": true
+      },
+      {
+        "page": "agenda_movil.html",
+        "id": "agendaInstallButton",
+        "same": true
+      },
+      {
+        "page": "agenda_movil.html",
+        "id": "mobileSearch",
+        "same": true
+      },
+      {
+        "page": "agenda_movil.html",
+        "id": "mobileDateFilter",
+        "same": true
+      },
+      {
+        "page": "agenda_movil.html",
+        "id": "mobileFloorFilter",
+        "same": true
+      },
+      {
+        "page": "agenda_movil.html",
+        "id": "mobileFoodFilter",
+        "same": true
+      },
+      {
+        "page": "agenda_movil.html",
+        "id": "mobileStatusFilter",
+        "same": true
+      },
+      {
+        "page": "agenda_movil.html",
+        "id": "agendaEnablePush",
+        "same": true
+      },
+      {
+        "page": "agenda_movil.html",
+        "id": "agendaDisablePush",
+        "same": true
+      },
+      {
+        "page": "agenda_movil.html",
+        "id": "agendaCheckPush",
+        "same": true
+      },
+      {
+        "page": "agenda_movil.html",
+        "id": "mobileCloseDetail",
+        "same": true
+      },
+      {
+        "page": "agenda_movil.html",
+        "id": "mobileCopyDetail",
+        "same": true
+      },
+      {
+        "page": "asistente.html",
+        "id": "assistantQuery",
+        "same": true
+      },
+      {
+        "page": "asistente.html",
+        "id": "assistantFrom",
+        "same": true
+      },
+      {
+        "page": "asistente.html",
+        "id": "assistantTo",
+        "same": true
+      },
+      {
+        "page": "asistente.html",
+        "id": "assistantCompany",
+        "same": true
+      },
+      {
+        "page": "asistente.html",
+        "id": "assistantRoom",
+        "same": true
+      },
+      {
+        "page": "asistente.html",
+        "id": "assistantStatus",
+        "same": true
+      },
+      {
+        "page": "asistente.html",
+        "id": "assistantAction",
+        "same": true
+      },
+      {
+        "page": "asistente.html",
+        "id": "assistantTomorrow",
+        "same": true
+      },
+      {
+        "page": "asistente.html",
+        "id": "assistantAll",
+        "same": true
+      },
+      {
+        "page": "asistente.html",
+        "id": "assistantQuestion",
+        "same": true
+      },
+      {
+        "page": "asistente.html",
+        "id": "assistantAsk",
+        "same": true
+      },
+      {
+        "page": "asistente.html",
+        "id": "assistantLogin",
+        "same": true
+      },
+      {
+        "page": "asistente.html",
+        "id": "assistantEmail",
+        "same": true
+      },
+      {
+        "page": "asistente.html",
+        "id": "assistantPassword",
+        "same": true
+      },
+      {
+        "page": "asistente.html",
+        "id": "assistantCopy",
+        "same": true
+      },
+      {
+        "page": "asistente.html",
+        "id": "assistantDownload",
+        "same": true
+      },
+      {
+        "page": "asistente.html",
+        "id": "assistantOutput",
+        "same": true
+      },
+      {
+        "page": "configuracion.html",
+        "id": "logoutButton",
+        "same": true
+      },
+      {
+        "page": "configuracion.html",
+        "id": "checkSystemUpdate",
+        "same": true
+      },
+      {
+        "page": "configuracion.html",
+        "id": "restoreSystemVersion",
+        "same": true
+      },
+      {
+        "page": "eventos.html",
+        "id": "hideNoFood",
+        "same": true
+      },
+      {
+        "page": "eventos.html",
+        "id": "btnInicio",
+        "same": true
+      },
+      {
+        "page": "eventos.html",
+        "id": "fileInput",
+        "same": true
+      },
+      {
+        "page": "eventos.html",
+        "id": "btnLoad",
+        "same": true
+      },
+      {
+        "page": "eventos.html",
+        "id": "btnPrint",
+        "same": true
+      },
+      {
+        "page": "eventos.html",
+        "id": "resetBtn",
+        "same": true
+      },
+      {
+        "page": "eventos.html",
+        "id": "toggleFiltersBtn",
+        "same": true
+      },
+      {
+        "page": "eventos.html",
+        "id": "btnPreview",
+        "same": true
+      },
+      {
+        "page": "eventos.html",
+        "id": "search",
+        "same": true
+      },
+      {
+        "page": "eventos.html",
+        "id": "dateFrom",
+        "same": true
+      },
+      {
+        "page": "eventos.html",
+        "id": "dateTo",
+        "same": true
+      },
+      {
+        "page": "eventos.html",
+        "id": "paymentFilter",
+        "same": true
+      },
+      {
+        "page": "eventos.html",
+        "id": "closePreview",
+        "same": true
+      },
+      {
+        "page": "index.html",
+        "id": "logoutButton",
+        "same": true
+      },
+      {
+        "page": "laboratorio.html",
+        "id": "logoutButton",
+        "same": true
+      },
+      {
+        "page": "laboratorio.html",
+        "id": "labFile",
+        "same": true
+      },
+      {
+        "page": "login.html",
+        "id": "loginForm",
+        "same": true
+      },
+      {
+        "page": "login.html",
+        "id": "username",
+        "same": true
+      },
+      {
+        "page": "login.html",
+        "id": "password",
+        "same": true
+      },
+      {
+        "page": "login.html",
+        "id": "togglePassword",
+        "same": true
+      },
+      {
+        "page": "login.html",
+        "id": "loginButton",
+        "same": true
+      },
+      {
+        "page": "mantenimiento.html",
+        "id": "maintenanceCheck",
+        "same": true
+      },
+      {
+        "page": "minuta.html",
+        "id": "btnBack",
+        "same": true
+      },
+      {
+        "page": "minuta.html",
+        "id": "btnPrevDate",
+        "same": true
+      },
+      {
+        "page": "minuta.html",
+        "id": "minuteDatePicker",
+        "same": true
+      },
+      {
+        "page": "minuta.html",
+        "id": "btnNextDate",
+        "same": true
+      },
+      {
+        "page": "minuta.html",
+        "id": "btnNextEvents",
+        "same": true
+      },
+      {
+        "page": "minuta.html",
+        "id": "btnPrint",
+        "same": true
+      },
+      {
+        "page": "minuta.html",
+        "id": "addCoworkRow",
+        "same": true
+      },
+      {
+        "page": "minuta.html",
+        "id": "closeNextEventsModal",
+        "same": true
+      },
+      {
+        "page": "minuta_compartir.html",
+        "id": "closeShare",
+        "same": true
+      },
+      {
+        "page": "minuta_compartir.html",
+        "id": "shareMessage",
+        "same": true
+      },
+      {
+        "page": "minuta_compartir.html",
+        "id": "nativeShare",
+        "same": true
+      },
+      {
+        "page": "minuta_compartir.html",
+        "id": "copyMessage",
+        "same": true
+      },
+      {
+        "page": "recuperacion.html",
+        "id": "checkSystemUpdate",
+        "same": true
+      },
+      {
+        "page": "recuperacion.html",
+        "id": "restoreSystemVersion",
+        "same": true
+      },
+      {
+        "page": "recuperacion.html",
+        "id": "updatePreferencesForm",
+        "same": true
+      },
+      {
+        "page": "recuperacion.html",
+        "id": "automaticUpdates",
+        "same": true
+      },
+      {
+        "page": "usuarios.html",
+        "id": "logoutButton",
+        "same": true
+      },
+      {
+        "page": "usuarios.html",
+        "id": "createUserForm",
+        "same": true
+      },
+      {
+        "page": "usuarios.html",
+        "id": "newDisplayName",
+        "same": true
+      },
+      {
+        "page": "usuarios.html",
+        "id": "newUsername",
+        "same": true
+      },
+      {
+        "page": "usuarios.html",
+        "id": "newPassword",
+        "same": true
+      },
+      {
+        "page": "usuarios.html",
+        "id": "newRole",
+        "same": true
+      },
+      {
+        "page": "usuarios.html",
+        "id": "changeOwnPasswordForm",
+        "same": true
+      },
+      {
+        "page": "usuarios.html",
+        "id": "ownNewPassword",
+        "same": true
+      },
+      {
+        "page": "validacion.html",
+        "id": "logoutButton",
+        "same": true
+      },
+      {
+        "page": "validacion.html",
+        "id": "refreshValidation",
+        "same": true
+      },
+      {
+        "page": "validacion.html",
+        "id": "exportValidation",
+        "same": true
+      },
+      {
+        "page": "validacion.html",
+        "id": "severityFilter",
+        "same": true
+      },
+      {
+        "page": "validacion.html",
+        "id": "issueSearch",
+        "same": true
+      }
+    ],
+    "deletedFiles": []
+  },
+  "comprobacionesGit": [
+    {
+      "core.autocrlf": "true",
+      "version": "6.1.1",
+      "resources": 256,
+      "verified": true
+    },
+    {
+      "core.autocrlf": "false",
+      "version": "6.1.1",
+      "resources": 256,
+      "verified": true
+    }
+  ],
+  "entorno": "Chrome local sin interfaz, perfiles aislados y datos sintéticos; ancho 1440, 820 y 390 px.",
+  "limites": [
+    "No se publicó en GitHub Pages ni se escribió en Firebase de producción.",
+    "Se importó un XLSX de prueba mediante el lector original; no se adjuntó el Archivo Maestro operativo.",
+    "Se conservan los módulos y controles Firebase/push, pero no se certifica entrega push ni sincronización remota con credenciales productivas.",
+    "La prueba de Agenda Móvil ejercita su caché real con red Firebase bloqueada deliberadamente.",
+    "Las pruebas de migración y actualizador preceden al último ajuste exclusivamente CSS de A+; la suite de 22 casos y las huellas se verificaron de nuevo después.",
+    "La versión 6.1.2 solo se utilizó como destino simulado del actualizador y no forma parte de la entrega."
+  ]
+}

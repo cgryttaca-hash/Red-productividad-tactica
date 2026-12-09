@@ -1,0 +1,72 @@
+﻿RED DE PRODUCTIVIDAD TÁCTICA 6.1.1 — PUBLICACIÓN Y ACTUALIZACIÓN
+Fecha: 9 de diciembre de 2026. Zona: America/Bogota.
+Base funcional: 6.0.3. Nueva numeración para que el actualizador distinga los recursos nuevos.
+
+QUÉ ARCHIVO USAR
+RED_PRODUCTIVIDAD_TACTICA_6.1.1_CORPORATIVA.zip contiene los archivos listos para publicar.
+FUENTES_RED_PRODUCTIVIDAD_TACTICA_6.1.1.zip contiene además construcción, pruebas,
+documentación y respaldo original, para mantenimiento del proyecto.
+El respaldo separado conserva 6.0.3 intacta. No contiene los datos privados del navegador.
+
+PUBLICAR EN EL MISMO SITIO DE GITHUB PAGES
+1. Conserva una copia del repositorio actual antes de actualizarlo.
+2. Descomprime RED_PRODUCTIVIDAD_TACTICA_6.1.1_CORPORATIVA.zip en una carpeta.
+3. Copia su contenido a la misma carpeta del repositorio que actualmente publica
+   GitHub Pages. index.html, release.json y sw.js deben quedar juntos en esa raíz,
+   no dentro de otra carpeta llamada dist o de la carpeta contenedora del ZIP.
+4. Reemplaza el conjunto de archivos de la versión en una sola publicación.
+   Conserva .gitattributes y .nojekyll. No edites después los archivos publicados:
+   el verificador compara sus bytes con las huellas de release.json.
+5. El paquete de publicación omite intencionalmente data/eventos_publicos.json:
+   conserva el que ya exista en tu repositorio y no borres la carpeta data.
+   La copia vacía del proyecto de referencia no debe reemplazar programación publicada.
+   Las claves, cuentas, reglas Firebase y el Archivo Maestro no se cambian aquí.
+6. Publica mediante el procedimiento que ya utilizas y espera a que finalice
+   correctamente el despliegue de GitHub Pages.
+7. Guarda cualquier edición y cierra las otras pestañas/ventanas de la aplicación.
+   Abre el mismo sitio con el navegador y perfil habituales. En Accesos Super Admin,
+   entra con tu contraseña anterior y utiliza Actualizaciones > Comprobar ahora.
+8. Comprueba que la versión activa sea 6.1.1, abre los tres módulos y revisa tu
+   programación. No borres caché, almacenamiento local ni IndexedDB para actualizar.
+
+SI LA PWA ANTERIOR SIGUE BLOQUEADA
+Después de publicar TODO el paquete y completar el despliegue, abre en el mismo
+navegador y perfil esta dirección independiente:
+https://cgryttaca-hash.github.io/Red-productividad-tactica/restablecer_6_1_1.htm
+Sigue el verificador y su botón de instalación; respeta el aviso de ventanas con
+trabajo pendiente. Si avisa de otra ventana, guarda y ciérrala, y reintenta.
+El recuperador conserva usuarios, contraseña y datos locales. No desinstala ni
+borra el almacenamiento del navegador. No puede corregir un despliegue incompleto:
+en ese caso revisa primero la publicación y vuelve a comprobar la versión.
+
+USO DESPUÉS DE ACTUALIZAR
+Inicio: Agenda de Eventos, Minuta, Agenda Móvil y Accesos Super Admin.
+Accesos Super Admin y Ctrl + M utilizan el mismo diálogo de contraseña anterior.
+Archivo Maestro y Firebase mantienen sus controles originales en Archivos y conexiones.
+Las demás herramientas se encuentran por categorías o por búsqueda dentro de Super Admin.
+Los indicadores, calendario, agenda del día y métricas están en Análisis y programación.
+Configuración conserva los ajustes; la ocupación porcentual solo se calcula cuando
+existe catálogo real de espacios y horario operativo. Si faltan, se indica N/D.
+Consultas locales continúa disponible; la IA remota desactivada no se anuncia como activa.
+Una cuenta de consulta no adquiere permisos administrativos al ver el cuarto acceso.
+No se reintrodujo autorización de dispositivos ni un paso de activación de API privada.
+
+ATAJOS CONSERVADOS
+Ctrl + M: acceso administrativo con la contraseña actual.
+Ctrl + A: abre Agendas para copiar programación en la interfaz operativa que ya lo
+admite; no intercepta la escritura dentro de campos editables.
+Ctrl + Q: prepara la imagen y el mensaje de la Minuta de mañana con todas las filas
+de Coworking utilizadas por la impresión original. Conserva el procedimiento de envío.
+No se agregó un envío automático de mensajes.
+
+COMPROBACIÓN TRAS PUBLICAR
+Revisa con tu Excel operativo la importación, los datos de ambos módulos y la
+publicación que recibe Agenda Móvil. Comprueba Firebase, PWA y una notificación
+desde tu entorno habitual: las pruebas de esta entrega no escribieron en producción.
+El código original de esas integraciones se conserva; no se suministran credenciales nuevas.
+
+PARA MANTENER EL CÓDIGO
+En el paquete de fuentes, proyecto/tools/build.py genera proyecto/dist y recalcula
+release.json y sw.js sobre los bytes finales LF. Tras cualquier edición de código
+se debe reconstruir y publicar el conjunto completo, nunca reutilizar huellas antiguas.
+Los tests son herramientas de desarrollo; el usuario de la aplicación no necesita instalarlos.

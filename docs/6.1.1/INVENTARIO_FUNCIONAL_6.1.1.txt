@@ -1,0 +1,75 @@
+﻿INVENTARIO FUNCIONAL CONSERVADO — RED DE PRODUCTIVIDAD TÁCTICA 6.1.1
+
+BASE INSPECCIONADA ANTES DE LOS CAMBIOS
+6.0.3: 16 páginas HTML, 86 módulos/archivos JavaScript, 34 hojas de estilo y
+153 controles estáticos entre botones, enlaces y campos. El detalle por página,
+sus atributos, formularios, tablas y dependencias está en INVENTARIO_BASE_6.0.3.json.
+El código de referencia tenía tres enlaces operativos en Inicio; Ctrl + M ya
+existía. Se añadió el cuarto acceso visible solicitado al mismo diálogo protegido.
+
+INICIO
+Agenda de Eventos -> eventos.html; Minuta -> minuta.html;
+Agenda Móvil -> agenda_movil.html; Accesos Super Admin -> diálogo original.
+Se conservan reloj, cierre de sesión y navegación hacia la operación.
+No se carga el panel analítico ni se presentan KPI/calendarios en Inicio.
+
+AGENDA DE EVENTOS
+Lectura de programación, filtros por piso/fecha, búsqueda, restablecer filtros,
+alimentación, sumatorias originales, vista previa e impresión, vinculación Excel,
+notas y apertura de Agendas para copiar los registros. Se conservan las columnas,
+identificadores, horarios y saltos de línea de los datos originales.
+
+MINUTA
+Filtros de fecha, eventos por piso, filas manuales de Coworking, alta/eliminación,
+vista de próximos eventos, impresión y preparación de la imagen/mensaje de mañana.
+La imagen rasterizada se comparó byte por byte con la de 6.0.3 en el mismo escenario.
+Se conservan incluso las filas Coworking con otras fechas, como pidió el usuario.
+Los estilos nuevos se aplican a pantalla; el diseño original de impresión permanece.
+
+AGENDA MÓVIL
+Fuente publicada y caché original IndexedDB, búsqueda, filtros, hoy/próximos/todos,
+detalle y alimentación, refrescar, aumentar texto, instalación PWA y controles push.
+Sus lectores, sincronización, publicación y notificaciones no fueron reescritos.
+
+ACCESOS SUPER ADMIN — CATÁLOGO ACTUAL
+Fuentes y conexiones:
+  1. Archivo Maestro y Firebase: controles originales de Excel y Firebase.
+Administración del sistema:
+  2. Usuarios y permisos: creación, roles, activación y contraseña original.
+  3. Configuración y mantenimiento: ajustes existentes y catálogo para análisis.
+  4. Actualizaciones: comprobación y aplicación de versiones.
+  5. Recuperación de versiones: progreso, diagnóstico de carga y recuperación.
+  6. Log interno: consulta de registros reales en solo lectura.
+Análisis y programación:
+  7. Panel de indicadores: KPI con periodo/unidad y consulta de registros.
+  8. Calendario único de análisis: mes, semana y día, detalle contextual.
+  9. Agenda del día: orden cronológico, información y avisos de cruces.
+ 10. Métricas y reportes: filtros, gráficos y exportación XLSX.
+ 11. Empresas y clientes: consulta agrupada del origen existente.
+Revisión e información:
+ 12. Validación Excel: hallazgos y exportación.
+ 13. Prueba de archivo Excel: comprobación aislada sin reemplazar datos activos.
+ 14. Consultas y reportes locales: funciones locales originales disponibles.
+ 15. Copias de información: consulta/descarga de snapshots del almacén original;
+     este acceso no restaura ni sobrescribe la programación.
+
+Las tres pestañas técnicas originales siguen presentes dentro del espacio técnico:
+Archivos y conexiones, Actualizaciones y Log interno. No se duplicó la conexión.
+El catálogo incorpora las consultas analíticas de la evolución 6.1.0 dentro de Super Admin,
+sin trasladar allí los tres módulos operativos ni crear otra base de eventos.
+El código heredado de dispositivos permanece inactivo: no se agregó un bloqueo,
+una aprobación del primer equipo ni una interfaz que reactive ese control.
+
+OTRAS PANTALLAS CONSERVADAS
+Login, Usuarios, Configuración, Validación, Laboratorio, Consultas locales,
+Recuperación, Agendas, Minuta para compartir, Sin conexión y Mantenimiento.
+Se conservaron las rutas de recuperación anteriores y se añadió la independiente 6.1.1.
+
+COMPROBACIONES DE CONSERVACIÓN
+32 archivos críticos idénticos en bytes a la distribución 6.0.3: lógica y estilos
+originales de Eventos/Minuta/Agenda Móvil, lectores Excel y Firebase, autenticación,
+notificaciones, manifiestos PWA, impresión y coordinación segura del actualizador.
+95 controles/formularios originales identificados por ID conservan su contrato
+de etiquetas/tipo/atributos de acción. No se eliminaron archivos del proyecto base.
+El permiso local y su contraseña siguen siendo el mecanismo anterior; no se afirma
+que un frontend público pueda impedir manipulación del JavaScript por un usuario.

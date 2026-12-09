@@ -1,0 +1,105 @@
+﻿RED DE PRODUCTIVIDAD TÁCTICA — ENTREGA CORPORATIVA 6.1.1
+9 de diciembre de 2026 · America/Bogota
+
+RESULTADO
+Evolución de la base funcional 6.0.3, con las consultas analíticas ya preparadas
+en 6.1.0 ahora concentradas dentro de Super Admin. Inicio conserva únicamente
+los cuatro accesos solicitados: Agenda de Eventos, Minuta, Agenda Móvil y Accesos
+Super Admin. No contiene dashboard, calendario ni tarjetas KPI administrativas.
+Esta entrega está preparada y probada localmente; NO se publicó en el sitio real.
+
+TRANSFORMACIÓN VISUAL
+Inter local y Lucide local, azul #10283F/#245C81, dorado #B99B62 como acento,
+fondos #F4F7FA y blanco. Tipografía, jerarquías, botones, formularios, filtros,
+tablas, tarjetas, diálogos, confirmaciones, carga y mensajes tienen un sistema
+visual común. Se rediseñaron Inicio, operación, Minuta, Agenda Móvil, Login,
+administración y pantallas auxiliares. En móvil las tablas operativas se presentan
+como fichas etiquetadas; en Agenda Móvil se mantienen sus tres vistas en la zona
+inferior y los detalles se adaptan al ancho disponible. A+ fue verificado en tres anchos.
+La hoja nueva es exclusivamente de pantalla: no modifica la impresión original.
+
+ADMINISTRACIÓN Y NAVEGACIÓN
+El cuarto acceso llama al diálogo de contraseña existente, igual que Ctrl + M.
+Un catálogo con buscador agrupa 15 herramientas reales en cuatro categorías.
+Archivo Maestro, Firebase, actualizaciones y log conservan sus controles originales.
+Las rutas de análisis e información exigen la autorización administrativa anterior.
+admin-access.js y navigation-policy.js amplían la lista de esas rutas; no cambian
+la validación, contraseñas ni roles. La vista técnica se abre al elegir una herramienta;
+si existe una vinculación anterior, su conexión original se mantiene al iniciar.
+No se agregó control de dispositivos ni requisito de API privada para acceder.
+
+ANÁLISIS CON LA MISMA PROGRAMACIÓN
+Panel de indicadores concentra los KPI, con periodo, unidad y registros de detalle.
+Calendario tiene mes/semana/día y detalle sin crear eventos ni otra base de datos.
+Agenda diaria ordena los eventos y advierte cruces sin modificar su programación.
+Métricas permite filtrar/exportar; los gráficos explican periodo y medida.
+Ausencias de PAX, horarios o catálogo no se convierten en cifras de ocupación inventadas.
+La cifra de ocupación necesita un catálogo y horario operativo reales, en Configuración.
+
+FUNCIONAMIENTO CONSERVADO
+32 archivos críticos son idénticos a la distribución original 6.0.3, incluidos
+Excel, Firebase, los tres módulos operativos, autenticación local, push, PWA,
+impresión y reglas de seguridad de actualización. Se comprobaron 95 contratos
+de controles/formularios. Ningún archivo original fue eliminado.
+No se alteraron cuentas, contraseñas, reglas Firebase ni estructuras de los eventos.
+Ctrl + M, Ctrl + A y Ctrl + Q conservan sus acciones. Se probó la generación de
+la Minuta de mañana con todas las filas manuales, incluso de otras fechas: PNG
+idéntico en bytes a 6.0.3 en el mismo escenario. No se enviaron mensajes a nadie.
+
+OPTIMIZACIÓN Y LIMPIEZA SIN BORRAR FUNCIONES
+Inicio no importa el panel analítico. Se retiraron seis inclusiones de navegación
+analítica sin efecto en páginas operativas/auxiliares. La clase visual antigua
+rpt-enterprise-v5 dejó de aplicarse tras comprobar que ningún JavaScript la necesita;
+sus archivos permanecen para no borrar dependencias heredadas. Inter e iconos son
+locales. Las conexiones y fuentes originales no se duplican. La herramienta de IA
+remota que ya estaba desactivada se oculta; las consultas locales siguen accesibles.
+No se consideró un archivo eliminable solo por no tener enlaces HTML directos.
+
+ARCHIVOS Y RESPALDO
+31 archivos de código/fuentes modificados y 72 agregados respecto a 6.0.3.
+0 archivos eliminados. El detalle con SHA-256 antes/después está en el CSV adjunto.
+277 archivos de fuentes, excluyendo distribución duplicada, cachés y artefactos QA.
+22 páginas HTML actuales, además de recuperadores HTM. 256 recursos de versión
+están firmados. release.json y sw.js se generan juntos, normalizados a LF.
+El backup original 6.0.3 fue creado/verificado antes de modificar la aplicación.
+El ZIP de publicación omite el JSON mutable data/eventos_publicos.json para conservar
+la programación que ya esté publicada; no es una instrucción para borrarlo.
+La copia vacía de referencia se conserva solamente en fuentes y en el respaldo.
+
+PRUEBAS FUNCIONALES: 89 APROBADAS
+22: interfaz, accesos, permisos, formularios, importación XLSX real por el lector
+    original, reimportación sin duplicados, exportación XLSX, Minuta idéntica,
+    atajos, caché móvil, A+ y revisión responsive.
+35: cálculos con fechas de Bogotá, estados, PAX ausentes, alimentación, periodos,
+    cruces, salones combinados y ocupación solo con datos suficientes.
+10: migración desde 6.0.3 conservando contraseña personalizada, usuarios,
+    programación, Coworking e IndexedDB, incluso recuperación desde bloqueo.
+10: la misma migración desde 6.1.0.
+ 6: carga, recuperación y desbloqueo seguro con recursos lentos o fallidos.
+ 6: actualizaciones con otra ventana, reintento, versión activa y consulta offline.
+98 archivos JavaScript con sintaxis verificada. Sin errores pageerror en las suites
+de navegador. Integridad de 256 recursos verificada también tras git archive con
+core.autocrlf tanto true como false. Las pantallas comprobadas caben en 1440, 820
+y 390 px; las tablas extensas conservan su desplazamiento interno cuando hace falta.
+Tras corregir la interferencia CSS de A+, se repitieron la suite visual/funcional
+de 22 casos y la comprobación de hashes; los otros módulos no cambiaron por ese ajuste.
+Los resultados completos se incluyen en PRUEBAS_6.1.1.json.
+
+LÍMITES DE LO VERIFICADO
+Los ensayos utilizaron perfiles aislados, fechas fijadas y datos sintéticos.
+No se recibió el Excel operativo ni se usaron credenciales productivas Firebase.
+No se modificó producción. Se comprobó el lector con un XLSX generado y la caché
+móvil con Firebase bloqueado deliberadamente. Se conservaron lectores, controles,
+configuración y código push; no se certifica entrega push remota ni sincronización
+productiva sin revisar el sitio y sus credenciales después de publicar.
+El bloqueo histórico de dispositivos no se reactivó; su código legado se conserva inactivo.
+No se promete que autenticación local equivalga a autorización de servidor.
+
+ENTREGA
+Publicación: RED_PRODUCTIVIDAD_TACTICA_6.1.1_CORPORATIVA.zip.
+Proyecto y mantenimiento: FUENTES_RED_PRODUCTIVIDAD_TACTICA_6.1.1.zip.
+Respaldo: RESPALDO_ORIGINAL_6.0.3_PARA_6.1.1.zip.
+Guía: LEEME_6.1.1.txt. Inventario: INVENTARIO_FUNCIONAL_6.1.1.txt y JSON base.
+Huellas de los ZIP y verificación final se entregan por separado para evitar
+autorreferencias dentro del archivo cuya propia huella se está calculando.
+Digest de la versión: e51afb6644ccadb771d0bd5715db9cdfd75d1f6f89b7c808780df8b52de13e83.
