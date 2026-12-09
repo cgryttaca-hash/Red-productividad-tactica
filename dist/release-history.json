@@ -1,1 +1,89 @@
-{"compatibility":{"minSchema":5,"currentSchema":6,"serverRequiredForPrivateRoutes":true,"migration":"GUIA_INSTALACION_6.0.md"},"releases":[{"version":"6.0.0","date":"2026-12-08","description":"Sesiones y permisos de servidor, programación versionada, administración, calendario y diseño corporativo.","validation":"Pruebas locales; servicios de producción pendientes de configuración y despliegue.","files":[{"path":"functions/","change":"API nueva de autenticación, permisos, sesiones, usuarios, datos, respaldos y auditoría"},{"path":"js/core/","change":"Acceso protegido antes de ejecutar controladores, API y apariencia"},{"path":"js/services/","change":"Fuente oficial con revisión, conflictos y migración"},{"path":"js/enterprise-admin.js","change":"Centro de control con ocho secciones operativas"},{"path":"js/enterprise-events.js","change":"Calendario, filtros, formularios y exportación"},{"path":"css/enterprise-v6.css","change":"Componentes, apariencia adaptable y modo oscuro"},{"path":"js/excel-sync.js","change":"Lector conservado; confirmación, validación de servidor y respaldo antes de reemplazar"},{"path":"js/agenda-movil.js","change":"Consistencia de publicación vacía; regla alimentaria conservada"},{"path":"firestore.rules / storage.rules","change":"Separación entre publicación pública y datos privados"}]},{"version":"5.0.0","date":"2026-12-05","description":"Base oficial entregada: modernización visual y funcionamiento anterior.","validation":"ZIP original preservado; recuperación manual disponible.","files":[]}]}
+{
+  "compatibility": {
+    "minSchema": 5,
+    "currentSchema": 6,
+    "serverRequiredForPrivateRoutes": true,
+    "migration": "GUIA_INSTALACION_6.0.md"
+  },
+  "releases": [
+    {
+      "version": "6.0.1",
+      "date": "2026-12-08",
+      "description": "Corrige la integridad al publicar desde Windows en GitHub: finales LF antes de calcular SHA-256.",
+      "validation": "Verificación de bytes, publicación por Git y prueba PWA documentadas en el informe 6.0.1.",
+      "files": [
+        {
+          "path": "tools/build.py",
+          "change": "Normalizar antes de calcular hashes y escribir metadatos sin conversión automática de saltos de línea"
+        },
+        {
+          "path": ".gitattributes",
+          "change": "Finales LF explícitos y formatos binarios protegidos"
+        },
+        {
+          "path": "release.json / sw.js",
+          "change": "Regenerados a partir de los bytes finales"
+        },
+        {
+          "path": "js/release-info.js / js/system-version.js",
+          "change": "Versión 6.0.1 coherente con el descriptor"
+        },
+        {
+          "path": "tests/integrity_publish.py",
+          "change": "Regresión Windows → Git con core.autocrlf true y false"
+        }
+      ]
+    },
+    {
+      "version": "6.0.0",
+      "date": "2026-12-08",
+      "description": "Sesiones y permisos de servidor, programación versionada, administración, calendario y diseño corporativo.",
+      "validation": "Pruebas locales; servicios de producción pendientes de configuración y despliegue.",
+      "files": [
+        {
+          "path": "functions/",
+          "change": "API nueva de autenticación, permisos, sesiones, usuarios, datos, respaldos y auditoría"
+        },
+        {
+          "path": "js/core/",
+          "change": "Acceso protegido antes de ejecutar controladores, API y apariencia"
+        },
+        {
+          "path": "js/services/",
+          "change": "Fuente oficial con revisión, conflictos y migración"
+        },
+        {
+          "path": "js/enterprise-admin.js",
+          "change": "Centro de control con ocho secciones operativas"
+        },
+        {
+          "path": "js/enterprise-events.js",
+          "change": "Calendario, filtros, formularios y exportación"
+        },
+        {
+          "path": "css/enterprise-v6.css",
+          "change": "Componentes, apariencia adaptable y modo oscuro"
+        },
+        {
+          "path": "js/excel-sync.js",
+          "change": "Lector conservado; confirmación, validación de servidor y respaldo antes de reemplazar"
+        },
+        {
+          "path": "js/agenda-movil.js",
+          "change": "Consistencia de publicación vacía; regla alimentaria conservada"
+        },
+        {
+          "path": "firestore.rules / storage.rules",
+          "change": "Separación entre publicación pública y datos privados"
+        }
+      ]
+    },
+    {
+      "version": "5.0.0",
+      "date": "2026-12-05",
+      "description": "Base oficial entregada: modernización visual y funcionamiento anterior.",
+      "validation": "ZIP original preservado; recuperación manual disponible.",
+      "files": []
+    }
+  ]
+}

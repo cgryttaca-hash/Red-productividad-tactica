@@ -1,3 +1,5 @@
+> Corrección 6.0.1: leer primero `PUBLICAR_CORRECCION_6.0.1.md` e `INFORME_CORRECCION_INTEGRIDAD_6.0.1.md`. La configuración del servidor sigue siendo un requisito de activación.
+
 # Red Productividad Táctica 6.0
 
 Enterprise Operations System. Evolución del ZIP oficial `Publicacion-Red-Productividad-Tactica-5.0.zip`.
