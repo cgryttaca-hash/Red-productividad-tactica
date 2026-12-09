@@ -1,68 +1,58 @@
-const TARGET='6.0.2';
+// Entrada pública independiente del inicio de sesión y de cualquier API adicional.
 const button=document.getElementById('recoverAccess'),status=document.getElementById('status'),progress=document.getElementById('progress'),openSystem=document.getElementById('openSystem');
-let running=false,expectedDigest='',expectedResources=0;
+let running=false,target='',expectedDigest='',expectedResources=0,accepted;
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 function message(text,error=false){status.textContent=text;status.classList.toggle('error',error);}
-function rpc(worker,type,timeout=45000){return new Promise((resolve,reject)=>{if(!worker){reject(Error('Todavía no está preparado el gestor de la recuperación.'));return;}const channel=new MessageChannel(),timer=setTimeout(()=>{channel.port1.close();reject(Error('La comprobación tardó demasiado. Conserva esta ventana y vuelve a intentar.'));},timeout);channel.port1.onmessage=event=>{clearTimeout(timer);channel.port1.close();resolve(event.data);};worker.postMessage({type},[channel.port2]);});}
+async function limited(promise,ms=20000){let timer;try{return await Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('La comprobación tardó demasiado. Revisa la conexión y vuelve a intentar aquí.')),ms);})]);}finally{clearTimeout(timer);}}
+function rpc(worker,type,timeout=3000){return limited(new Promise((resolve,reject)=>{
+ if(!worker){reject(Error('Todavía no está preparado el gestor de recuperación.'));return;}
+ const channel=new MessageChannel();const timer=setTimeout(()=>{channel.port1.close();reject(Error('El gestor no respondió.'));},timeout);
+ channel.port1.onmessage=event=>{clearTimeout(timer);channel.port1.close();resolve(event.data);};
+ try{worker.postMessage({type},[channel.port2]);}catch(error){clearTimeout(timer);channel.port1.close();reject(error);}
+}),timeout+100);}
 function sameWorker(source){try{const url=new URL(source?.scriptURL);return url.origin===location.origin&&url.pathname===new URL('./sw.js',location.href).pathname;}catch(_){return false;}}
 navigator.serviceWorker?.addEventListener('message',event=>{
  if(!sameWorker(event.source))return;const value=event.data||{};
  if(value.type==='RPT_RELEASE_PREPARE'){
-  const safe=running&&value.kind==='activate'&&value.version===TARGET;
-  event.source.postMessage({type:'RPT_RELEASE_VOTE',nonce:value.nonce,safe,protocol:2,reasons:safe?[]:['Esta ventana no ha solicitado todavía la recuperación.']});
-  if(safe)message('Recuperación verificada. Preparando el cambio seguro de versión…');
+  const safe=running&&value.kind==='activate'&&value.version===target;
+  event.source.postMessage({type:'RPT_RELEASE_VOTE',nonce:value.nonce,safe,protocol:2,reasons:safe?[]:['Esta ventana no ha solicitado la recuperación.']});
+  if(safe){accepted={worker:event.source,nonce:value.nonce};message('Recursos verificados. Preparando el cambio seguro de versión…');}
  }
- if(value.type==='RPT_RELEASE_PROGRESS'&&value.version===TARGET){
-  if(value.total>0){progress.hidden=false;progress.max=value.total;progress.value=value.done||0;}
-  if(running&&['downloading','verifying'].includes(value.phase))message(`Descargando y verificando: ${value.done||0} de ${value.total} recursos.`);
- }
+ if(value.type==='RPT_RELEASE_PROGRESS'&&running&&value.version===target&&value.total>0){progress.hidden=false;progress.max=value.total;progress.value=value.done||0;if(['downloading','verifying'].includes(value.phase))message(`Descargando y verificando: ${value.done||0} de ${value.total} recursos.`);}
 });
-async function confirmActive(registration){
- for(let attempt=0;attempt<80;attempt++){
-  const active=registration.active||navigator.serviceWorker.controller;
-  if(active){try{const result=await rpc(active,'RPT_RELEASE_STATUS',4000);if(result.active?.version===TARGET&&result.active?.digest===expectedDigest&&result.active.verified===true&&result.active.assets?.length===expectedResources)return true;}catch(_){}}
-  await sleep(250);
- }return false;
+function verified(item){return item?.version===target&&item.digest===expectedDigest&&item.verified===true&&item.assets?.length===expectedResources;}
+async function descriptor(){
+ const response=await limited(fetch('./release.json?rpt_recovery='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(20000)}));
+ if(!response.ok)throw Error('No se pudo leer la publicación. Espera a que termine GitHub Pages y reintenta.');
+ const release=await response.json();
+ if(!/^\d+\.\d+\.\d+$/.test(release.version)||!Array.isArray(release.assets)||!release.assets.length||!/^[a-f0-9]{64}$/.test(release.digest))throw Error('La publicación está incompleta. Sube el paquete completo y espera a que termine GitHub Pages.');
+ const bytes=new TextEncoder().encode(JSON.stringify({version:release.version,assets:release.assets}));
+ const digest=[...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(n=>n.toString(16).padStart(2,'0')).join('');
+ if(digest!==release.digest)throw Error('La información de la versión no superó la comprobación. Se conserva la versión activa.');
+ return release;
 }
 async function recover(){
- if(running)return;running=true;button.disabled=true;status.classList.remove('error');
+ if(running)return;running=true;button.disabled=true;accepted=null;const deadline=Date.now()+120000;
  try{
-  if(!window.isSecureContext||!('serviceWorker'in navigator))throw Error('Abre esta dirección mediante HTTPS en el mismo navegador donde utilizas Gestión de Eventos.');
-  message('Comprobando la publicación de recuperación…');
-  const response=await fetch('./release.json?rpt_recovery='+Date.now(),{cache:'no-store'});
-  if(!response.ok)throw Error('No se pudo leer la publicación. Comprueba la conexión y espera a que termine GitHub Pages.');
-  const release=await response.json();
-  if(release.version!==TARGET||!Array.isArray(release.assets))throw Error('Aún no se publicó el paquete completo 6.0.2. Sube todos sus archivos y espera a que termine GitHub Pages.');
-  expectedDigest=release.digest;expectedResources=release.assets.length;
-  const registration=await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'});
-  await registration.update();
+  if(!window.isSecureContext||!('serviceWorker'in navigator))throw Error('Abre esta dirección mediante HTTPS en el navegador donde usas Gestión de Eventos.');
+  message('Comprobando la versión publicada…');const release=await descriptor();target=release.version;expectedDigest=release.digest;expectedResources=release.assets.length;
+  const registration=await limited(navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}));await limited(registration.update());
   let ready=false;
-  for(let attempt=0;attempt<240;attempt++){
-   const worker=registration.waiting||registration.installing||registration.active;
-   if(worker){
-    try{
-     const result=await rpc(worker,'RPT_RELEASE_STATUS',4000);
-     if(result.active?.version===TARGET&&result.active.digest===expectedDigest&&result.active.verified===true){ready=true;break;}
-     if(registration.waiting&&result.candidate?.version===TARGET&&result.candidate.digest===expectedDigest&&result.candidate.verified===true){
-      message('Recursos verificados. Preparando el cambio seguro; espera unos segundos…');
-      const applied=await rpc(registration.waiting,'RPT_RELEASE_APPLY');
-      if(!applied.ok){
-       const blockers=(applied.blockers||[]).map(item=>item.page).filter(Boolean);
-       throw Error(blockers.length?'Cierra las otras ventanas de Gestión de Eventos ('+[...new Set(blockers)].join(', ')+') y pulsa Recuperar acceso otra vez.':applied.message||'No se pudo aplicar la recuperación. Conserva los datos y vuelve a intentar.');
-      }
-      ready=await confirmActive(registration);break;
-     }
-     if(result.failure?.version===TARGET)throw Object.assign(Error('La recuperación no superó la comprobación de integridad: '+(result.failure.resource||'recurso')+'. Se conserva la versión activa.'),{fatal:true});
-    }catch(error){if(error.fatal||!registration.installing&&error.message.startsWith('Cierra las otras ventanas'))throw error;}
+  while(Date.now()<deadline){
+   let result;try{result=await rpc(registration.waiting||registration.installing||registration.active,'RPT_RELEASE_STATUS');}catch(_){await sleep(500);continue;}
+   if(verified(result.active)){ready=true;break;}
+   if(result.failure?.version===target)throw Error('La versión no superó la verificación: '+(result.failure.resource||'recurso')+'. Se conserva la versión activa.');
+   if(registration.waiting&&verified(result.candidate)){
+    const applied=await rpc(registration.waiting,'RPT_RELEASE_APPLY',30000);
+    if(!applied.ok){const blockers=[...new Set((applied.blockers||[]).map(item=>item.page).filter(Boolean))];throw Error(blockers.length?'Cierra las otras ventanas de Gestión de Eventos ('+blockers.join(', ')+') y pulsa Recuperar acceso otra vez.':applied.message||'No se pudo aplicar la recuperación. Vuelve a intentar.');}
+    const confirmUntil=Math.min(deadline,Date.now()+20000);
+    while(Date.now()<confirmUntil){try{const active=await rpc(registration.active||navigator.serviceWorker.controller,'RPT_RELEASE_STATUS');if(verified(active.active)){ready=true;break;}}catch(_){}await sleep(250);}break;
    }
    await sleep(500);
   }
-  if(!ready)throw Error('La recuperación no pudo confirmarse. Guarda el trabajo, cierra las otras ventanas de este sitio y vuelve a intentar aquí.');
-  // Solo se restablece el contexto de navegación; no se tocan datos ni permisos.
-  sessionStorage.removeItem('rptNavigationScope');
-  progress.hidden=true;openSystem.hidden=false;message('Acceso recuperado. Abriendo el sistema…');
-  await sleep(600);location.assign('./index.html');
- }catch(error){message(error.message||'No se pudo completar la recuperación. Conserva tus datos y vuelve a intentar.',true);}
- finally{running=false;button.disabled=false;}
+  if(!ready)throw Error('No se pudo confirmar la recuperación. Cierra las otras ventanas del sistema y vuelve a intentar; tus datos se conservan.');
+  accepted=null;sessionStorage.removeItem('rptNavigationScope');progress.hidden=true;openSystem.hidden=false;message('Versión '+target+' verificada. Abriendo el sistema…');await sleep(500);location.assign('./index.html');
+ }catch(error){if(accepted)accepted.worker.postMessage({type:'RPT_RELEASE_VOTE',nonce:accepted.nonce,safe:false,protocol:2,reasons:['La recuperación no pudo confirmarse.']});message(error.message||'No se pudo completar la recuperación. Vuelve a intentar.',true);}
+ finally{running=false;accepted=null;button.disabled=false;}
 }
 button.addEventListener('click',recover);

@@ -1,6 +1,6 @@
-export const SYSTEM_VERSION = '6.0.2';
+export const SYSTEM_VERSION = '6.0.3';
 export const RELEASE_DATE = '2026-12-08';
-export const RELEASE_NAME = 'Recuperación operativa de la base 5.0';
+export const RELEASE_NAME = 'Arranque y recuperación operativa';
 export const PROTECTED_MODULES = Object.freeze({
   "eventos.html": "e9f813f81845e3985864e65b95ebee46e188e477d0f75f9241a5e3ed65d00125",
   "js/eventos.js": "cc0b9392c5c91ace26eca4289c7696bc555f2c03738b0a21dd9a5bba7f263e60",

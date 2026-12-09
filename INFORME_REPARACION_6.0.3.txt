@@ -1,0 +1,98 @@
+INFORME DE REPARACIÓN — RED PRODUCTIVIDAD TÁCTICA 6.0.3
+Fecha: 8 de diciembre de 2026. Zona: America/Bogota.
+
+CAUSA CONFIRMADA
+La web consultada ya publicaba 6.0.2 y sus 187 recursos coincidían con SHA-256. La PWA instalada observada todavía ejecutaba el código anterior que exigía una API empresarial sin configurar. Otra ventana mostraba la actualización detenida porque Inicio no respondía a la comprobación. No se detectó una nueva discrepancia de integridad en la publicación 6.0.2.
+
+REPARACIÓN
+Se conserva la base operativa local recuperada en 6.0.2: las funciones originales de 5.0 y la Agenda Móvil pública de 6.0.1. No se activa una API empresarial nueva, no se modifica Firebase ni se introduce control de dispositivos.
+- Un error de un recurso secundario no invalida un controlador que sí pudo iniciar.
+- Si un controlador no termina de iniciar en 20 segundos, aparece un diagnóstico con Reintentar carga y Recuperar acceso. No se omite la validación de usuarios ni se revela contenido protegido.
+- Un controlador que termina tarde puede retirar el error de arranque.
+- Los controles administrativos aparecen aunque falle una conexión opcional; el error queda en la sección correspondiente. Se conservan los tres apartados originales.
+- Una actualización sin respuesta libera la inmovilización en 30 segundos. El contador deja de mostrar cero como si siguiera contando.
+- Una actualización rechazada por otra ventana no vuelve a inmovilizar repetidamente la pantalla por comprobaciones automáticas; mantiene el reintento manual.
+- La recuperación tiene una entrada nueva que puede abrirse desde el código bloqueado, verifica la versión publicada y no depende de una versión objetivo fija ni de iniciar sesión.
+- Se mantienen las firmas SHA-256 estrictas y la normalización LF para que Git no altere sus bytes.
+
+CONSERVACIÓN VERIFICADA
+20 archivos críticos coinciden con 6.0.2: HTML, JavaScript y CSS de Eventos y Minuta; Agenda Móvil; lectura de Excel; configuración y sincronización de Firebase; autenticación local; navegación; acceso y atajo administrativo; alimentación; compartir Minuta y notificaciones push. No se cambian credenciales, roles, usuarios, conexiones ni reglas de Firebase.
+El archivo data/eventos_publicos.json se conserva con la copia pública consultada durante esta intervención; no se reemplaza por el archivo predeterminado de desarrollo. La programación efectiva de Firebase y del navegador no se ha escrito desde las pruebas.
+
+PRUEBAS EN CHROME CON DATOS AISLADOS
+1. OK — Preparar cuenta local previa con contraseña propia y programación guardada
+2. OK — Reproducir el bloqueo real de 6.0.1 por API sin configurar
+3. OK — Abrir recuperación pública aunque la ventana principal esté bloqueada
+4. OK — La recuperación respeta otras ventanas y no fuerza pérdida de trabajo
+5. OK — Instalar 6.0.3 y recuperar Inicio con la sesión anterior
+6. OK — Conservar los registros anteriores de IndexedDB
+7. OK — Agenda de Eventos lee la programación local anterior
+8. OK — Minuta conserva programación y filas manuales
+9. OK — Ctrl + M acepta la contraseña local anterior, sin API nueva
+10. OK — Cerrar sesión e ingresar con la contraseña propia conservada
+11. OK — Agenda Móvil conserva la presentación publicada y no pide la API privada
+12. OK — Preparar cuenta local previa con contraseña propia y programación guardada
+13. OK — Abrir recuperación pública aunque la ventana principal esté bloqueada
+14. OK — La recuperación respeta otras ventanas y no fuerza pérdida de trabajo
+15. OK — Instalar 6.0.3 y recuperar Inicio con la sesión anterior
+16. OK — Conservar los registros anteriores de IndexedDB
+17. OK — Agenda de Eventos lee la programación local anterior
+18. OK — Minuta conserva programación y filas manuales
+19. OK — Ctrl + M acepta la contraseña local anterior, sin API nueva
+20. OK — Cerrar sesión e ingresar con la contraseña propia conservada
+21. OK — Agenda Móvil conserva la presentación publicada y no pide la API privada
+22. OK — Un recurso secundario fallido no bloquea un controlador disponible
+23. OK — Un inicio que no termina ofrece recuperación en 20 segundos aun sin CSS
+24. OK — El controlador puede completar un inicio tardío y retirar el error anterior
+25. OK — La recuperación visible no omite la validación del acceso protegido
+26. OK — Una actualización sin respuesta deja de inmovilizar la pantalla en 30 segundos
+27. OK — El bloqueo sigue respetando las ediciones sin guardar
+28. OK — Instalación nueva 6.0.3 permite entrar con autenticación local
+29. OK — Una ventana sin respuesta cancela la actualización y permite seguir trabajando
+30. OK — Las comprobaciones siguientes no repiten el bloqueo automático rechazado
+31. OK — Al cerrar la ventana pendiente el usuario puede completar la actualización
+32. OK — La instalación conserva Inicio, Eventos y Minuta disponibles sin conexión
+33. OK — Agenda Móvil continúa abriendo sin conexión y sin API empresarial
+
+RESULTADOS ADICIONALES
+- 33 casos de comportamiento aprobados.
+- Cuentas anteriores con contraseña propia y administrador renombrado se conservan; roles y contraseñas cifradas coinciden después de actualizar.
+- Se conserva un registro de prueba previo de IndexedDB, programación local, Coworking, historial y plantilla.
+- La recuperación se ha probado desde 6.0.1 bloqueada y desde 6.0.2 con otra ventana que contiene cambios sin guardar.
+- Se ha probado instalación nueva y consulta sin conexión de Inicio, Eventos, Minuta y Agenda Móvil.
+- Se simula una versión siguiente SOLO en pruebas locales para comprobar cancelación, ausencia de reintentos repetidos y activación manual. Esa versión de prueba no forma parte de la entrega.
+- 87 archivos JavaScript pasan comprobación de sintaxis.
+- Los 189 recursos firmados conservan su SHA-256 después de pasar por Git con core.autocrlf=true y core.autocrlf=false.
+- Las pruebas no publican programación real ni modifican cuentas o colecciones de producción.
+
+ARCHIVOS PÚBLICOS MODIFICADOS RESPECTO DE 6.0.2
+- data/eventos_publicos.json
+- js/loader-guard.js
+- js/loading.js
+- js/page-start.js
+- js/pwa-release.js
+- js/recover-access.js
+- js/release-info.js
+- js/system-version.js
+- js/technical-center.js
+- js/update-safety.js
+- recuperar_acceso.htm
+- release-history.json
+- release.json
+- sw.js
+
+ARCHIVOS PÚBLICOS NUEVOS
+- js/recovery-access.js
+- restablecer_6_0_3.htm
+
+ARCHIVOS DE CONSTRUCCIÓN Y PRUEBAS
+package.json; tools/build.py; tests/recover.cjs; tests/upgrade602.cjs; tests/startup.cjs; tests/updates.cjs; verify_package.py. Se mantienen aparte del código público de la publicación.
+
+ALCANCE DE LA VERIFICACIÓN
+La web pública y las pantallas bloqueadas se inspeccionaron. La reparación 6.0.3 se probó en perfiles separados con datos de prueba; no se introdujeron las contraseñas reales del usuario ni se modificó su sesión mediante herramientas. El Excel operativo no está adjunto y su importación real no se ha ensayado: se conserva el lector original sin cambios.
+Esta entrega no ha sustituido la publicación remota ni confirma todavía el desbloqueo de la PWA del usuario. Para activarla sigue LEEME_RECUPERACION_6.0.3.txt.
+
+IDENTIFICACIÓN DE LA ENTREGA
+Versión: 6.0.3
+Recursos firmados: 189
+Digest de la publicación: 68ca17a0dbee3aac8c9e86e88bd2a097d5cc4c1c3ae17e82180113d1006ada80

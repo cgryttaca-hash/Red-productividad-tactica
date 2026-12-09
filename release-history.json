@@ -6,6 +6,16 @@
   },
   "releases": [
     {
+      "version": "6.0.3",
+      "date": "2026-12-08",
+      "title": "Arranque y recuperación sin bloqueo general",
+      "changes": [
+        "Arranque con diagnóstico recuperable y acceso de emergencia.",
+        "Actualizaciones sin reintentos automáticos que inmovilicen la pantalla.",
+        "Conservación de cuentas, Excel, Minuta y Agenda Móvil."
+      ]
+    },
+    {
       "version": "6.0.2",
       "date": "2026-12-08",
       "description": "Recupera el acceso y las funciones originales de 5.0 sin exigir la nueva API empresarial.",
