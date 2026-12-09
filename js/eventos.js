@@ -137,7 +137,6 @@ function renderTable(rows){
 <td class="payment-cell center-wrap">${formatCenteredCell(r['MEDIO DE PAGO'])}</td>
 <td class="obs-cell">${escapeHtml(r['OBSERVACION'])}</td>
 `;
-    if(window.RPTEventActions6)tr.append(window.RPTEventActions6(r));
     tbody.appendChild(tr);
   });
   syncPreviewTable();
@@ -324,13 +323,12 @@ function applyFilters(){
       const alimentacionText = normalizeText(`${r['HORARIO AYB'] || ''} ${r['DESCRIPCION ALIMENTACION'] || ''}`);
       if(alimentacionText.includes('SIN ALIMENTACION')) ok = false;
     }
-    return ok && (!window.RPTEventFilters6||window.RPTEventFilters6(r));
+    return ok;
   });
 
   const visualRows = sortRowsByScenarioWithinDate(rows);
 
-  window.dispatchEvent(new CustomEvent('rptFilteredEventsV6',{detail:{rows:visualRows}}));
-  renderTable(window.RPTEventPage6?window.RPTEventPage6(visualRows):visualRows);
+  renderTable(visualRows);
   const graficaAviso = document.getElementById('graficaAviso');
   if(graficaAviso) graficaAviso.hidden = currentFilter !== 'Grafica';
   updateDashboard(rows);
@@ -621,7 +619,26 @@ function loadWorkbookFromArrayBuffer(buffer){
 }
 
 // Carga y procesamiento de archivos Excel
-document.getElementById('fileInput').addEventListener('change',async event=>{const file=event.target.files[0];if(!file)return;showPreloader();try{if(!window.ExcelFileSync)throw Error('Abre el control del Archivo Maestro en Super Administrador.');await window.ExcelFileSync.importFile(file);showToast('Archivo importado y publicado.');}catch(error){showToast(error.message,'error');}finally{event.target.value='';hidePreloader();}});
+document.getElementById('fileInput').addEventListener('change', e => {
+  if(!window.RPTAdminAccess?.hasAccess()){e.target.value='';showToast('La carga de archivos requiere Super Administrador (Ctrl + M).','info');return;}
+  const f = e.target.files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  showPreloader();
+  reader.onload = ev => {
+    try {
+      loadWorkbookFromArrayBuffer(ev.target.result);
+      showToast('Archivo cargado correctamente');
+    } catch (err) {
+      console.error(err);
+      showToast(err?.message || 'Error al leer el archivo', 'error');
+    } finally {
+      setTimeout(hidePreloader, 350);
+    }
+  };
+  reader.readAsArrayBuffer(f);
+  e.target.value = '';
+});
 
 // Eventos de interfaz
 function syncPreviewTable(){
@@ -631,8 +648,6 @@ function syncPreviewTable(){
 
   const clonedTable = sourceTable.cloneNode(true);
   clonedTable.id = 'previewDataTable';
-  clonedTable.querySelectorAll('[id]').forEach(node=>node.id='preview-'+node.id);
-  clonedTable.querySelectorAll('.enterprise-event-actions').forEach(node=>node.remove());
   previewHost.innerHTML = '';
   previewHost.appendChild(clonedTable);
 }
@@ -748,6 +763,7 @@ function refreshRowsFromSharedStorage(showMessage=false){
     return true;
   }catch(error){
     console.error(error);
+    localStorage.removeItem('eventData');
     dataRows = [];
     renderTable([]);
     return false;

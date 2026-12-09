@@ -25,7 +25,6 @@ async function prepareShare(linkNonce='') {
   const leave = () => controller.abort();
   try {
     if (location.origin === 'null' || location.protocol === 'file:') throw new Error('Abre la Minuta mediante HTTPS o un servidor local para generar y compartir la imagen.');
-    if(!window.RPTEnterprise?.can('minuta.export'))throw new Error('Tu cuenta no tiene permiso para compartir la Minuta.');
     nonce = linkNonce || (crypto.randomUUID ? crypto.randomUUID() : [...crypto.getRandomValues(new Uint8Array(18))].map(value => value.toString(16).padStart(2, '0')).join(''));
     const targetDate = window.RPTMinuteTime.tomorrowISO();
     preview = linkNonce ? null : window.open(`./minuta_compartir.html#${nonce}`, 'rpt-minute-share', 'popup,width=1050,height=850,resizable=yes,scrollbars=yes');
@@ -46,7 +45,6 @@ async function prepareShare(linkNonce='') {
       window.addEventListener('message', receive);
       timer = setTimeout(() => reject(new Error('La vista para compartir no pudo iniciarse. Ciérrala, comprueba la conexión y vuelve a pulsar Ctrl + Q.')), 15000);
     });
-    await window.RPTEnterprise.request('/minuta/export');
     await ready;
     const snapshot = window.RPTMinuteExport.snapshot(targetDate);
     const result = await rasterizeMinute(snapshot, { signal: controller.signal, progress: (index, total) => {

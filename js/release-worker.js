@@ -27,7 +27,7 @@ async function verifiedResponse(asset){
       const response=await fetch(new Request(url,{cache:'no-store',credentials:'same-origin',signal:controller.signal}));
       if(response.redirected)throw resourceError('REDIRECT',asset);
       if(!response.ok)throw resourceError('HTTP',asset,{status:response.status});
-      if(/text\/html/i.test(response.headers.get('Content-Type')||'')&&!asset.path.endsWith('.html'))throw resourceError('HTML_RESPONSE',asset);
+      if(/text\/html/i.test(response.headers.get('Content-Type')||'')&&!/\.html?$/i.test(asset.path))throw resourceError('HTML_RESPONSE',asset);
       const bytes=await response.clone().arrayBuffer();downloaded++;if(details)details.lastResource=asset.path;
       const digest=[...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(value=>value.toString(16).padStart(2,'0')).join('');
       if(digest!==asset.sha256)throw resourceError('INTEGRITY',asset,{expected:asset.sha256,received:digest,bytes:bytes.byteLength});

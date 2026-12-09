@@ -1,11 +1,39 @@
 (function(){
- const page=document.documentElement.dataset.authPage;
- if(page==='mobile'){document.documentElement.classList.remove('auth-pending');window.RPT_AUTH_READY=Promise.resolve(null);return;}
- window.RPT_AUTH_READY=import('./core/enterprise-api.js').then(async api=>{
-  const session=await api.restoreSession();if(!session){location.replace(window.RPTNavigation.loginURL());throw Error('Inicio de sesión requerido.');}
-  if((page==='admin'||document.documentElement.hasAttribute('data-admin-required'))&&!(session.role==='admin'&&session.elevatedUntil>Date.now())){location.replace('index.html');throw Error('Validación administrativa requerida.');}
-  window.__RPT_AUTH_SESSION__=session;document.documentElement.classList.add('enterprise-loading');document.documentElement.classList.remove('auth-pending');document.documentElement.classList.add('auth-ready');
-  let checking=false;const check=async()=>{if(checking||document.hidden)return;if(!api.getSession()){location.replace('login.html');return;}checking=true;try{await api.validateSession();}catch(error){if(error.status===401||error.status===403)location.replace('login.html');else window.dispatchEvent(new CustomEvent('rptConnectionWarning',{detail:error.message}));}finally{checking=false;}};
-  const timer=setInterval(check,60000);window.addEventListener('focus',check);window.addEventListener('pagehide',()=>clearInterval(timer),{once:true});window.addEventListener('rptSessionInvalid',()=>location.replace('login.html'));return session;
- }).catch(error=>{const display=()=>{document.documentElement.classList.remove('auth-pending','maintenance-pending');document.body.replaceChildren();const main=document.createElement('main');main.className='enterprise-access-state';const heading=document.createElement('h1');heading.textContent='Acceso pendiente';const text=document.createElement('p');text.textContent=error.message;const link=document.createElement('a');link.href='login.html';link.textContent='Ir al inicio de sesión';const mobile=document.createElement('a');mobile.href='agenda_movil.html';mobile.textContent='Consultar Agenda Móvil';main.append(heading,text,link,mobile);document.body.append(main);window.RPTPageLoad?.ready();};if(document.body)display();else document.addEventListener('DOMContentLoaded',display,{once:true});throw error;});window.RPT_AUTH_READY.catch(()=>{});
+  if(window.RPTNavigation){
+    let expiryTimer;
+    function validate(){clearTimeout(expiryTimer);const navigation=window.RPTNavigation,session=navigation.session(),page=document.documentElement.dataset.authPage||'protected';
+      if(navigation.mobile()){if(!['mobile','updates'].includes(page)){location.replace('agenda_movil.html');return;}delete window.__RPT_AUTH_SESSION__;document.documentElement.classList.remove('auth-pending');document.documentElement.classList.add('auth-ready');return;}
+      if(!session){location.replace(navigation.loginURL());return;}
+      if((page==='admin'||document.documentElement.hasAttribute('data-admin-required'))&&(session.role!=='admin'||!window.RPTAdminAccess?.hasAccess())){location.replace('index.html');return;}
+      window.__RPT_AUTH_SESSION__=session;document.documentElement.classList.remove('auth-pending');document.documentElement.classList.add('auth-ready');
+      if(session.expiresAt)expiryTimer=setTimeout(validate,Math.min(2147483647,Math.max(1,Date.parse(session.expiresAt)-Date.now())));
+    }
+    validate();window.addEventListener('rptAuthStateChanged',validate);window.addEventListener('storage',event=>{if(['rptAuthUsersV1','rptAuthSessionV1','rptMobileAuthSessionV1','rptDeviceRevokedV1','rptAuthDeviceV1'].includes(event.key))validate();});window.addEventListener('pageshow',validate);window.addEventListener('focus',validate);document.addEventListener('visibilitychange',()=>{if(!document.hidden)validate();});window.addEventListener('pagehide',()=>clearTimeout(expiryTimer));return;
+  }
+  const SESSION_KEY='rptAuthSessionV1';
+  const DEVICE_KEY='rptAuthDeviceV1';
+  const USERS_KEY='rptAuthUsersV1';
+  function read(key){try{return JSON.parse(localStorage.getItem(key)||'null');}catch(_){return null;}}
+  const session=read(SESSION_KEY);
+  const device=localStorage.getItem(DEVICE_KEY);
+  const users=read(USERS_KEY) || [];
+  const user=session ? users.find(item=>item.id===session.userId && item.active) : null;
+  const page=document.documentElement.dataset.authPage || 'protected';
+  const revoked=localStorage.getItem('rptDeviceRevokedV1')==='1';
+  const valid=Boolean(!revoked && session && device && session.deviceId===device && user);
+
+  if(!valid){
+    localStorage.removeItem(SESSION_KEY);
+    const returnTo=encodeURIComponent(location.pathname.split('/').pop() || 'index.html');
+    location.replace(`login.html?return=${returnTo}`);
+    return;
+  }
+  const effectiveRole=user.role || session.role;
+  if(page==='admin' && effectiveRole!=='admin'){
+    location.replace('index.html');
+    return;
+  }
+  window.__RPT_AUTH_SESSION__={...session,role:effectiveRole,displayName:user.displayName,username:user.username};
+  document.documentElement.classList.remove('auth-pending');
+  document.documentElement.classList.add('auth-ready');
 })();

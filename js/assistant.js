@@ -1,16 +1,16 @@
-import {readAdminRecords,requireControlAccess} from './services/assistant-data.js';
+import {readAdminRecords,requireControlAccess} from './admin-records.js';
 import {ASSISTANT_CONFIG} from './assistant-config.js';
 import {FIREBASE_CONFIG,FIREBASE_APP_CHECK_SITE_KEY} from './firebase-config.js';
 import {PUSH_CONFIG} from './push-config.js';
 import {isInstalledContext} from './pwa-context.js';
-if(window.RPTEnterprise?.can('assistant.read')){
+if(window.RPTAdminAccess?.hasAccess()){
 const core=window.RPTAssistantCore,$=id=>document.getElementById(id),SDK='https://www.gstatic.com/firebasejs/12.16.0';
 let completeText='',busy=false,sdkPromise,remoteReady=false,remoteSettings;
 function message(text,error=false){$('assistantMessage').hidden=!text;$('assistantMessage').textContent=text;$('assistantMessage').className=`message ${error?'error':'info'}`;}
 function query(){return{action:$('assistantAction').value,from:$('assistantFrom').value,to:$('assistantTo').value,company:$('assistantCompany').value,room:$('assistantRoom').value,status:$('assistantStatus').value};}
 function rows(){
  const snapshot=readAdminRecords();
- $('assistantSource').textContent=snapshot.available?`${snapshot.rows.length} registros oficiales verificados. La consulta no los modifica.`:'No hay registros locales. Vincula la fuente mediante los controles existentes de Sistema o Eventos.';
+ $('assistantSource').textContent=snapshot.available?`${snapshot.rows.length} registros existentes en este navegador. La consulta no los modifica.`:'No hay registros locales. Vincula la fuente mediante los controles existentes de Sistema o Eventos.';
  return snapshot.rows;
 }
 function display(result,remote=false){requireControlAccess();completeText=result.text;$('assistantMode').textContent=remote?'SOLICITUD INTERPRETADA POR IA · DATOS DE FIREBASE':'RESULTADO LOCAL · SIN IA';$('assistantTitle').textContent=result.title;$('assistantSummary').textContent=`${result.count} eventos · ${result.knownPax} personas registradas${result.missingPax?` · ${result.missingPax} evento(s) sin cantidad`:''}${remote?` · publicación ${result.sourceHash}`:''}`;$('assistantOutput').value=completeText.slice(0,120000);$('assistantTruncated').hidden=completeText.length<=120000;$('assistantCopy').disabled=false;$('assistantDownload').disabled=false;message(remote?'La IA interpretó los filtros mostrados en el reporte. Revisa el rango y los registros antes de compartir.':'');if(remote)window.dispatchEvent(new CustomEvent('rpt:work-saved',{detail:{fields:['assistantQuestion']}}));}

@@ -1,11 +1,30 @@
 {
   "compatibility": {
-    "minSchema": 5,
-    "currentSchema": 6,
-    "serverRequiredForPrivateRoutes": true,
-    "migration": "GUIA_INSTALACION_6.0.md"
+    "currentSchema": 5,
+    "serverRequiredForPrivateRoutes": false,
+    "mode": "restauracion-operativa"
   },
   "releases": [
+    {
+      "version": "6.0.2",
+      "date": "2026-12-08",
+      "description": "Recupera el acceso y las funciones originales de 5.0 sin exigir la nueva API empresarial.",
+      "validation": "Recuperación y conservación de datos documentadas en INFORME_RECUPERACION_6.0.2.md.",
+      "files": [
+        {
+          "path": "Acceso, Eventos, Minuta, Agenda Móvil y administración",
+          "change": "Funcionamiento original de la publicación 5.0"
+        },
+        {
+          "path": "recuperar_acceso.htm",
+          "change": "Recuperación pública que puede abrirse aunque la ventana anterior esté bloqueada"
+        },
+        {
+          "path": "sw.js / release.json",
+          "change": "Versión de recuperación verificada y compatible con el gestor PWA"
+        }
+      ]
+    },
     {
       "version": "6.0.1",
       "date": "2026-12-08",

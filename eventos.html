@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="es" class="rpt-enterprise-v6 auth-pending maintenance-pending" data-auth-page="protected" data-maintenance-page="eventos" data-ui="corporate" data-visual-theme="premium" data-page="eventos">
+<html lang="es" class="auth-pending maintenance-pending" data-auth-page="protected" data-maintenance-page="eventos" data-ui="corporate" data-visual-theme="premium" data-page="eventos">
 <head>
   <style>html.auth-pending body,html.maintenance-pending body{visibility:hidden}</style>
   <script src="js/navigation-policy.js"></script><script src="js/admin-access.js"></script>
   <script src="js/auth-guard.js?v=20260801-1600"></script>
-  <script type="application/x-rpt" data-private-type="module" data-private-src="js/maintenance-guard.js"></script>
+  <script type="module" src="js/maintenance-guard.js"></script>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover" />
   <title>Seguimiento de Eventos</title>
@@ -24,7 +24,7 @@
   <meta name="theme-color" content="#10283f">
   <meta name="mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="css/enterprise-refinements.css" media="screen">
-<link rel="icon" type="image/svg+xml" href="assets/ui/calendar.svg"><link rel="stylesheet" href="css/interaction-polish.css" media="screen"><script src="js/page-start.js"></script><link rel="stylesheet" href="css/enterprise-v6.css" media="screen"><script type="module" src="js/core/theme.js"></script><link rel="stylesheet" href="css/enterprise-print.css" media="print"></head>
+<link rel="icon" type="image/svg+xml" href="assets/ui/calendar.svg"><link rel="stylesheet" href="css/interaction-polish.css" media="screen"><script src="js/page-start.js"></script></head>
 <body>
   <div id="agendaPreloader" class="agenda-preloader" role="status" aria-live="polite">
     <div class="preloader-ring" aria-hidden="true"></div>
@@ -112,7 +112,7 @@
               <th>ACOMODACION</th>
               <th>MODALIDAD DE SERVICIO</th>
               <th>MEDIO DE PAGO</th>
-              <th>OBSERVACION</th><th class="enterprise-event-actions">ACCIONES</th>
+              <th>OBSERVACION</th>
             </tr>
           </thead>
           <tbody id="tbody"></tbody>
@@ -133,16 +133,16 @@
   </section>
 
   <!-- Librerías externas -->
-  <script type="application/x-rpt" data-private-type="classic" data-private-src="assets/vendor/chart-4.6.1.min.js"></script>
-  <script type="application/x-rpt" data-private-type="classic" data-private-src="assets/vendor/chartjs-datalabels-2.2.0.min.js"></script>
-  <script type="application/x-rpt" data-private-type="classic" data-private-src="assets/vendor/xlsx-0.20.3.min.js"></script>
-  <script type="application/x-rpt" data-private-type="classic" data-private-src="js/event-query.js"></script>
+  <script src="assets/vendor/chart-4.6.1.min.js"></script>
+  <script src="assets/vendor/chartjs-datalabels-2.2.0.min.js"></script>
+  <script src="assets/vendor/xlsx-0.20.3.min.js"></script>
+  <script src="js/event-query.js"></script>
 
   <!-- Código de la aplicación -->
-  <script type="application/x-rpt" data-private-type="classic" data-private-src="js/excel-sync.js?v=20260801-1600"></script>
-  <script type="application/x-rpt" data-private-type="classic" data-private-src="js/eventos.js?v=20260730-001"></script>
+  <script src="js/excel-sync.js?v=20260801-1600"></script>
+  <script src="js/eventos.js?v=20260730-001"></script>
   
-<script type="application/x-rpt" data-private-type="module" data-private-src="js/pwa.js"></script>
-<script type="application/x-rpt" data-private-type="module" data-private-src="js/loading.js"></script>
-<script type="application/x-rpt" data-private-type="classic" data-private-src="js/admin-shortcut.js"></script><script type="application/x-rpt" data-private-type="module" data-private-src="js/enterprise-events.js"></script><script type="module" src="js/core/bootstrap.js"></script></body>
+<script type="module" src="js/pwa.js"></script>
+<script type="module" src="js/loading.js"></script>
+<script src="js/admin-shortcut.js"></script></body>
 </html>
