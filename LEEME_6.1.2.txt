@@ -1,0 +1,12 @@
+﻿RED DE PRODUCTIVIDAD TÁCTICA 6.1.2
+
+Publicación en el sitio existente
+
+1. Descomprime RED_PRODUCTIVIDAD_TACTICA_6.1.2.zip. Copia el contenido a la misma carpeta del repositorio que publica GitHub Pages. index.html, release.json, sw.js, .gitattributes y .nojekyll deben estar en esa raíz.
+2. Publica todos los archivos de la versión en el mismo cambio. Conserva los demás archivos del sitio, especialmente data/eventos_publicos.json, que contiene programación mutable y se excluye de este ZIP.
+3. Espera a que GitHub Pages termine el despliegue. Abre la PWA habitual con tu mismo perfil. Para el primer salto desde 6.1.1, también puedes usar Accesos Super Admin → Actualizaciones → Comprobar ahora. Las ediciones pendientes deben guardarse antes de aplicar una versión.
+4. Comprueba que la versión activa sea 6.1.2 y verifica un evento conocido en Agenda, Minuta y Agenda Móvil.
+
+Si la instalación anterior está bloqueada, después de publicar abre en el mismo navegador
+https://cgryttaca-hash.github.io/Red-productividad-tactica/restablecer_6_1_2.htm
+La recuperación verifica la descarga y conserva los datos locales. No hace falta borrar el almacenamiento ni reinstalar la PWA. Desde 6.1.2 las nuevas publicaciones se comprueban en segundo plano. Cada nueva publicación debe tener un número de versión mayor y un descriptor regenerado por tools/build.py.

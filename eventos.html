@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="es" class="rpt-corporate-611 auth-pending maintenance-pending" data-auth-page="protected" data-maintenance-page="eventos" data-ui="corporate" data-visual-theme="premium" data-page="eventos">
-<head>
+<head><link rel="modulepreload" href="js/maintenance-client.js"><link rel="modulepreload" href="js/maintenance-state.js"><link rel="modulepreload" href="js/firebase-config.js">
   <style>html.auth-pending body,html.maintenance-pending body{visibility:hidden}</style>
-  <script src="js/navigation-policy.js"></script><script src="js/admin-access.js"></script>
-  <script src="js/auth-guard.js?v=20260801-1600"></script>
+  <script defer src="js/navigation-policy.js"></script><script defer src="js/admin-access.js"></script>
+  <script defer src="js/auth-guard.js?v=20260801-1600"></script>
   <script type="module" src="js/maintenance-guard.js"></script>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover" />
@@ -34,7 +34,7 @@
   <div class="page-background" aria-hidden="true"></div>
 
   <main class="container">
-    <header class="corp-module-heading no-print"><span class="corp-eyebrow">PLANIFICACIÓN OPERATIVA</span><h1>Agenda de Eventos</h1><p>La programación, los servicios y los datos originales del Archivo Maestro.</p></header><section class="command-bar" aria-label="Acciones principales">
+    <header class="corp-module-heading no-print"><h1>Agenda de Eventos</h1></header><section class="command-bar" aria-label="Acciones principales">
       <div class="command-left">
         <span class="network-status compact-status">Estado de red</span>
         <label class="food-switch compact-food" title="Activa este filtro solo cuando quieras ocultar los eventos sin alimentación">
@@ -76,7 +76,7 @@
         <select id="paymentFilter" class="payment-filter" aria-label="Filtrar por medio de pago">
           <option value="">Todos los medios de pago</option>
         </select>
-        <audio id="alertSound" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg" preload="auto"></audio>
+        <audio id="alertSound" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg" preload="none"></audio>
       </div>
     </section>
 
@@ -133,16 +133,14 @@
   </section>
 
   <!-- Librerías externas -->
-  <script src="assets/vendor/chart-4.6.1.min.js"></script>
-  <script src="assets/vendor/chartjs-datalabels-2.2.0.min.js"></script>
-  <script src="assets/vendor/xlsx-0.20.3.min.js"></script>
-  <script src="js/event-query.js"></script>
+  <script defer src="assets/vendor/xlsx-0.20.3.min.js"></script>
+  <script defer src="js/event-query.js"></script>
 
   <!-- Código de la aplicación -->
-  <script src="js/excel-sync.js?v=20260801-1600"></script>
-  <script src="js/eventos.js?v=20260730-001"></script>
+  <script defer src="js/excel-sync.js?v=20260801-1600"></script>
+  <script defer src="js/eventos.js?v=20260730-001"></script>
   
-<script type="module" src="js/pwa.js"></script>
-<script type="module" src="js/loading.js"></script>
-<script src="js/admin-shortcut.js"></script><script type="module" src="js/corporate-ui.js"></script></body>
+
+
+<script defer src="js/admin-shortcut.js"></script><script defer src="js/secondary-start.js"></script></body>
 </html>

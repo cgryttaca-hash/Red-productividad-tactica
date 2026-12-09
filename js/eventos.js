@@ -186,10 +186,30 @@ function updateDashboard(rows){
 }
 function destroyCharts(){ [chartMes,chartAnio,chartEstado].forEach(c=>c?.destroy()); chartMes=chartAnio=chartEstado=null; }
 
+let chartLibraries;
+function loadChartScript(name){
+  return new Promise((resolve,reject)=>{
+    const script=document.createElement('script');
+    script.src='assets/vendor/'+name;
+    script.onload=resolve;
+    script.onerror=()=>{script.remove();reject(new Error('No se pudo cargar la gráfica.'));};
+    document.head.append(script);
+  });
+}
 function updateCharts(rows){
   const cont = document.getElementById('chartContainer');
   cont.style.display = currentFilter === 'Grafica' ? 'grid' : 'none';
   destroyCharts(); if(cont.style.display === 'none') return;
+  if(!window.Chart || !window.ChartDataLabels){
+    if(!chartLibraries){
+      chartLibraries=(async()=>{
+        if(!window.Chart) await loadChartScript('chart-4.6.1.min.js');
+        if(!window.ChartDataLabels) await loadChartScript('chartjs-datalabels-2.2.0.min.js');
+        if(currentFilter==='Grafica') applyFilters();
+      })().catch(error=>showToast(error.message,'error')).finally(()=>{chartLibraries=null;});
+    }
+    return;
+  }
   try{ if(Chart && ChartDataLabels) Chart.register(ChartDataLabels); }catch(e){}
 
   const xMes={}, xAnio={}, xEstado={}, xEmp={};

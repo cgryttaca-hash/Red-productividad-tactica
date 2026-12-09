@@ -1,2 +1,4 @@
-import {openAdministrationAccess} from './admin-modal.js';
-document.getElementById('openSuperAdmin').addEventListener('click',()=>openAdministrationAccess());
+document.getElementById('openSuperAdmin').addEventListener('click',async()=>{
+  const {openAdministrationAccess}=await import('./admin-modal.js');
+  openAdministrationAccess();
+});

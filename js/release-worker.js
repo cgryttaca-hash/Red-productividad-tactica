@@ -4,7 +4,7 @@ const META='rpt-release-meta',STATE=scope+'__rpt_state__',COMPLETE=scope+'__rpt_
 const assetUrls=new Set(RELEASE.assets.map(asset=>new URL(asset.path,scope).href));
 assetUrls.add(new URL('data/eventos_publicos.json',scope).href);
 const operations=new Map();let progress=null,transitioning=false,transitionTask,transitionKind;
-const DETAILS=scope+'__rpt_release_details__';let details,downloaded=0;
+const DETAILS=scope+'__rpt_release_details__';let details,downloaded=0,reuseCache,reuseAssets=new Map();
 async function releaseDetails(){const response=await(await caches.open(META)).match(DETAILS);return response?response.json():null;}
 async function saveDetails(){if(details)await(await caches.open(META)).put(DETAILS,new Response(JSON.stringify(details),{headers:{'Content-Type':'application/json'}}));}
 async function differences(){
@@ -20,6 +20,16 @@ async function clearFailure(){await(await caches.open(META)).delete(FAILURE);}
 function resourceError(code,asset,extra={}){return Object.assign(new Error(code),{detail:{stage:code==='INTEGRITY'||code==='HTML_RESPONSE'?'verification':'download',code,resource:asset.path,version:RELEASE.version,...extra}});}
 async function saveFailure(error){const detail={stage:'preparation',code:'PREPARATION',resource:'',version:RELEASE.version,...error.detail,at:Date.now()};await(await caches.open(META)).put(FAILURE,new Response(JSON.stringify(detail),{headers:{'Content-Type':'application/json'}}));console.error('[rpt-update]',detail);await broadcast({type:'RPT_RELEASE_FAILURE',failure:detail});}
 async function verifiedResponse(asset){
+  if(reuseCache&&reuseAssets.get(asset.path)===asset.sha256){
+    try{
+      const response=await reuseCache.match(new URL(asset.path,scope).href);
+      if(response?.ok&&!response.redirected){
+        const bytes=await response.clone().arrayBuffer();
+        const digest=[...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(value=>value.toString(16).padStart(2,'0')).join('');
+        if(digest===asset.sha256){if(details){details.reused=(details.reused||0)+1;details.lastResource=asset.path;}return response;}
+      }
+    }catch(_){/* A damaged or missing cache entry must be downloaded and verified again. */}
+  }
   const canonical=new URL(asset.path,scope),url=new URL(canonical);url.searchParams.set('__rpt_release',RELEASE.digest);
   for(let attempt=0;attempt<2;attempt++){
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
@@ -48,7 +58,9 @@ async function prepare(){
   const existing=await completed(CACHE);if(existing?.digest===RELEASE.digest){await clearFailure();return;}
   const cache=await caches.open(CACHE);let failed=false;
   try{
-    let cursor=0,done=0;downloaded=0;await clearFailure();details={changes:await differences(),detectedAt:Date.now(),history:[],downloaded:0,verified:0};await saveDetails();await broadcast({type:'RPT_RELEASE_DETECTED',details});await reportProgress('downloading',0);
+    const state=await metadata(),previous=state.active!==CACHE?await completed(state.active):null;
+    if(previous?.verified&&Array.isArray(previous.assets)){reuseCache=await caches.open(state.active);reuseAssets=new Map(previous.assets.map(item=>[item.path,item.sha256]));}
+    let cursor=0,done=0;downloaded=0;await clearFailure();details={changes:await differences(),detectedAt:Date.now(),history:[],downloaded:0,verified:0,reused:0};await saveDetails();await broadcast({type:'RPT_RELEASE_DETECTED',details});await reportProgress('downloading',0);
     const results=await Promise.allSettled(Array.from({length:6},async()=>{
       try{while(!failed&&cursor<RELEASE.assets.length){
         const asset=RELEASE.assets[cursor++],response=await verifiedResponse(asset);if(failed)return;

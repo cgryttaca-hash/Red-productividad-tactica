@@ -1,0 +1,24 @@
+﻿RED DE PRODUCTIVIDAD TÁCTICA 6.1.2
+Corrección de la entrega corporativa 6.1.1 basada en 6.0.3
+
+Agenda de Eventos en un portátil de 1366 × 768
+Con los mismos 24 eventos de ensayo y el filtro Todos, la versión 6.1.1 mostraba 4 filas completas y la 6.1.2 muestra 10. La altura de una fila de muestra bajó de 56 a 45 px. En 6.0.3 la misma fila medía 46 px y se veían 9 registros. La altura real varía según el contenido del evento.
+Se redujeron la cabecera, la separación de los filtros, los títulos, los botones, las tarjetas y los formularios. El filtro cerrado deja libre su espacio. Se conservaron las columnas, los salones, los horarios, el contenido de Excel y los cuatro accesos del inicio. La regla de escala solo se aplica en pantalla.
+
+Carga y velocidad
+Chrome local, caché fría de página, perfil de ensayo, 5 aperturas por módulo y versión. Se midió la mediana hasta que el módulo estuvo listo y los controles de acceso permitieron mostrarlo. Para reproducir una conexión limitada se simularon 10 Mbps, 15 ms de latencia y 35 ms de demora en el servidor local. Se desactivó el Service Worker para esa medición. El modo instalado se probó por separado con Service Worker real.
+Inicio pasó de 390 a 346 ms. Agenda de Eventos pasó de 1.653 a 1.328 ms. Son mediciones de este escenario. La conexión, el equipo y el tamaño del Excel influyen en producción.
+Las gráficas cargan sus bibliotecas al abrir esa vista. El inicio difiere la carga del diálogo administrativo hasta que se solicita. La estructura y los controles principales de Inicio y Agenda se preparan antes que los módulos secundarios de presentación, carga y PWA. Excel mantiene su lector y el proceso de sincronización anterior.
+
+Detección, instalación y recuperación
+La versión instalada procede del descriptor verificado de la caché activa y del número compilado del cliente. Al abrir y durante el uso, la PWA consulta release.json en la raíz de la publicación, sin reutilizar la respuesta HTTP anterior. Valida el formato, las rutas y la huella del descriptor. Compara los tres componentes numéricos de la versión antes de anunciar una superior. Un cambio de archivos con el mismo número se trata como una publicación inconsistente.
+El Service Worker se registra con updateViaCache=none y prepara la versión en otra caché. Reutiliza recursos intactos de la caché anterior solo después de verificar sus bytes con las huellas de la publicación nueva. Comprueba también cada recurso descargado. Si falta un archivo o sus bytes difieren, conserva la versión activa. La activación mantiene los votos de las ventanas abiertas, los controles de trabajo sin guardar y la posibilidad original de restaurar una versión anterior verificada. Las claves locales, la base de eventos y los manifiestos PWA conservan su formato. Firebase continúa dedicado a la publicación de eventos. La comprobación de versión consulta GitHub Pages.
+
+Verificación
+73 comprobaciones locales aprobadas. Incluyen 22 casos de interfaz y operación, 35 de cálculos, 6 de arranque y recuperación, 7 del actualizador, 2 de descarga incompleta y reintento, y 1 de gráficas bajo demanda. Las vistas se comprobaron a 1366 × 768, 1440 × 900, 1920 × 1080, 820 × 1180 y 390 × 844.
+Se verificaron los cuatro accesos, los atajos, la restricción administrativa, la imagen de Minuta idéntica al original con todas las filas de Coworking, un XLSX de prueba importado y reimportado sin duplicados, el detalle y la caché de Agenda Móvil y la consulta sin conexión. La actualización automática detectó una versión posterior de ensayo, respetó una ventana ocupada y conservó los datos al activarse. Los 259 recursos enumerados por el descriptor coinciden con las huellas de los archivos entregados.
+
+Estado de la publicación y límites de las pruebas
+La comprobación de solo lectura del sitio encontró 6.1.1 y coincidencia entre los descriptores de release.json y sw.js. La entrega 6.1.2 queda pendiente de publicación. El lector Excel se probó con un libro sintético. Firebase respondió HTTP 403 a la lectura de metadatos sin autenticación. Se verificó la conservación de su configuración, del código de sincronización y de sus controles, pero la lectura autenticada, la escritura productiva y la entrega push a un dispositivo real quedan pendientes de comprobación en el entorno del administrador.
+
+ARCHIVOS_6.1.2.csv contiene los archivos con diferencias frente a 6.1.1 y las huellas antes/después. Ningún archivo original del proyecto fue eliminado. PRUEBAS_6.1.2.json contiene los resultados y mediciones. El respaldo de 6.1.1 es el paquete de publicación anterior, no una copia de los datos del navegador.

@@ -37,7 +37,7 @@
   if(value.error){
    const error=document.createElement('p');error.className='rpt-loading-error';error.textContent=value.error;
    const button=document.createElement('button');button.id='rptPageRetry';button.type='button';button.textContent='Reintentar carga';button.addEventListener('click',()=>location.reload());
-   const link=document.createElement('a');link.id='rptPageRecover';link.href='restablecer_6_1_1.htm';link.textContent='Recuperar acceso';link.style.color='#f2d7a5';
+   const link=document.createElement('a');link.id='rptPageRecover';link.href='restablecer_6_1_2.htm';link.textContent='Recuperar acceso';link.style.color='#f2d7a5';
    content.append(error,button,link);
   }
   host.append(content);

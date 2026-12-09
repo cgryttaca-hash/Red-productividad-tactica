@@ -6,6 +6,16 @@
   },
   "releases": [
     {
+      "version": "6.1.2",
+      "date": "2026-12-09",
+      "title": "Escala compacta y detección automática de versiones",
+      "changes": [
+        "Densidad visual recuperada sin cambiar la operación.",
+        "Consulta automática y verificada de la versión publicada al abrir.",
+        "Carga de scripts en paralelo y reutilización de recursos verificados."
+      ]
+    },
+    {
       "version": "6.1.1",
       "date": "2026-12-09",
       "title": "Rediseño corporativo y administración centralizada",
