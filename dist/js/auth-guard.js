@@ -1,0 +1,11 @@
+(function(){
+ const page=document.documentElement.dataset.authPage;
+ if(page==='mobile'){document.documentElement.classList.remove('auth-pending');window.RPT_AUTH_READY=Promise.resolve(null);return;}
+ window.RPT_AUTH_READY=import('./core/enterprise-api.js').then(async api=>{
+  const session=await api.restoreSession();if(!session){location.replace(window.RPTNavigation.loginURL());throw Error('Inicio de sesión requerido.');}
+  if((page==='admin'||document.documentElement.hasAttribute('data-admin-required'))&&!(session.role==='admin'&&session.elevatedUntil>Date.now())){location.replace('index.html');throw Error('Validación administrativa requerida.');}
+  window.__RPT_AUTH_SESSION__=session;document.documentElement.classList.add('enterprise-loading');document.documentElement.classList.remove('auth-pending');document.documentElement.classList.add('auth-ready');
+  let checking=false;const check=async()=>{if(checking||document.hidden)return;if(!api.getSession()){location.replace('login.html');return;}checking=true;try{await api.validateSession();}catch(error){if(error.status===401||error.status===403)location.replace('login.html');else window.dispatchEvent(new CustomEvent('rptConnectionWarning',{detail:error.message}));}finally{checking=false;}};
+  const timer=setInterval(check,60000);window.addEventListener('focus',check);window.addEventListener('pagehide',()=>clearInterval(timer),{once:true});window.addEventListener('rptSessionInvalid',()=>location.replace('login.html'));return session;
+ }).catch(error=>{const display=()=>{document.documentElement.classList.remove('auth-pending','maintenance-pending');document.body.replaceChildren();const main=document.createElement('main');main.className='enterprise-access-state';const heading=document.createElement('h1');heading.textContent='Acceso pendiente';const text=document.createElement('p');text.textContent=error.message;const link=document.createElement('a');link.href='login.html';link.textContent='Ir al inicio de sesión';const mobile=document.createElement('a');mobile.href='agenda_movil.html';mobile.textContent='Consultar Agenda Móvil';main.append(heading,text,link,mobile);document.body.append(main);window.RPTPageLoad?.ready();};if(document.body)display();else document.addEventListener('DOMContentLoaded',display,{once:true});throw error;});window.RPT_AUTH_READY.catch(()=>{});
+})();

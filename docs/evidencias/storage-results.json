@@ -1,0 +1,20 @@
+{
+  "results": [
+    {
+      "name": "Storage deniega lectura sin identidad",
+      "result": "passed"
+    },
+    {
+      "name": "Storage deniega escritura sin identidad",
+      "result": "passed"
+    },
+    {
+      "name": "Storage deniega lectura con identidad Firebase",
+      "result": "passed"
+    },
+    {
+      "name": "Storage deniega escritura con identidad Firebase",
+      "result": "passed"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+import {can} from './enterprise-api.js';
+import {loadOfficial} from '../services/program.js';
+await (window.RPT_AUTH_READY||Promise.reject(Error('Falta la protección de acceso.'))).then(async()=>{
+ const official=await loadOfficial();
+ if(!official.revision&&['eventos','minuta','agendas','minuta_compartir'].includes(document.documentElement.dataset.page))throw Error('Aún no existe programación oficial 6.0. Desde Inicio, valida Ctrl + M y abre Archivos y sistema para importar el Excel o migrar los datos locales anteriores.');
+ for(const descriptor of document.querySelectorAll('script[data-private-src],script[data-private-inline]')){
+  await new Promise((resolve,reject)=>{const script=document.createElement('script');if(descriptor.dataset.privateType==='module')script.type='module';else script.async=false;if(descriptor.dataset.privateSrc){script.src=descriptor.dataset.privateSrc;script.onload=resolve;script.onerror=()=>reject(Error('No fue posible abrir '+script.src));}else{script.textContent=descriptor.textContent;resolve();}descriptor.replaceWith(script);});
+ }
+ document.dispatchEvent(new Event('DOMContentLoaded',{bubbles:true}));window.RPT_ENTERPRISE_READY=true;document.documentElement.classList.remove('enterprise-loading');window.dispatchEvent(new CustomEvent('rptEnterpriseReady'));window.RPTPageLoad?.ready();
+ if(!can(document.documentElement.dataset.page==='minuta'?'minuta.export':'events.export'))document.querySelectorAll('#btnPrint,#btnPreview,[data-requires="export"]').forEach(node=>node.hidden=true);
+}).catch(error=>{window.RPTPageLoad?.fail(error.message);if(window.__RPT_AUTH_SESSION__){document.documentElement.classList.remove('maintenance-pending','enterprise-loading');const main=document.createElement('main');main.className='enterprise-access-state';const title=document.createElement('h1');title.textContent='No se pudo abrir la programación';const message=document.createElement('p');message.textContent=error.message;const retry=document.createElement('button');retry.textContent='Reintentar';retry.onclick=()=>location.reload();const home=document.createElement('a');home.href='index.html';home.textContent='Volver al Centro Operativo';main.append(title,message,retry,home);document.body.replaceChildren(main);}console.warn('Inicio protegido:',error.message);});

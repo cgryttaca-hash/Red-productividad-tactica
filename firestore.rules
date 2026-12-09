@@ -1,0 +1,11 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  // La API con Admin SDK valida identidad, sesión, rol y acción. El cliente no escribe.
+  match /eventos_meta/{document} {
+   allow get: if document == 'publicacion' || document.matches('agenda_chunk_[0-9]{4}');
+   allow list, write: if false;
+  }
+  match /{document=**} { allow read, write: if false; }
+ }
+}

@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-08",
+  "scope": "functions production dependencies",
+  "command": "npm audit --omit=dev --json",
+  "vulnerabilities": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  },
+  "dependencies": {
+    "prod": 148,
+    "optional": 59,
+    "total": 206
+  }
+}

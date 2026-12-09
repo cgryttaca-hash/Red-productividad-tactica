@@ -1,0 +1,6 @@
+import {notify,button} from '../components/enterprise-ui.js';
+const mode=localStorage.getItem('rptColorModeV6');if(['light','dark'].includes(mode))document.documentElement.dataset.colorMode=mode;
+const mount=()=>{const target=document.querySelector('.ops-header-tools,.enterprise-header,.command-right,.access-card');if(target&&!document.querySelector('.enterprise-theme-button')){const control=button('Cambiar apariencia',()=>{const dark=document.documentElement.dataset.colorMode!=='dark';document.documentElement.dataset.colorMode=dark?'dark':'light';localStorage.setItem('rptColorModeV6',dark?'dark':'light');control.setAttribute('aria-pressed',String(dark));});control.className='enterprise-theme-button';control.setAttribute('aria-pressed',String(mode==='dark'));target.append(control);}};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
+window.addEventListener('rptConnectionWarning',event=>notify(event.detail,true));
+let reported=0;window.addEventListener('error',event=>{if(!window.RPTEnterprise?.getSession()||Date.now()-reported<30000)return;reported=Date.now();window.RPTEnterprise.request('/client-errors',{method:'POST',body:{message:event.message,page:location.pathname.split('/').pop()}}).catch(()=>{});});

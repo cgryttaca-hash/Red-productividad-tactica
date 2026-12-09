@@ -1,0 +1,181 @@
+{
+  "results": [
+    {
+      "name": "Login rechaza contraseña incorrecta sin abrir módulos",
+      "result": "passed"
+    },
+    {
+      "name": "Login Firebase, navegación y Ctrl + M con contraseña",
+      "result": "passed"
+    },
+    {
+      "name": "Ocho secciones administrativas consultan la API",
+      "result": "passed"
+    },
+    {
+      "name": "Agenda, búsqueda, filtros y vistas de calendario",
+      "result": "passed"
+    },
+    {
+      "name": "Crear, editar y eliminar desde formularios reales",
+      "result": "passed"
+    },
+    {
+      "name": "Exportación XLSX descargable",
+      "result": "passed"
+    },
+    {
+      "name": "Minuta usa datos oficiales y permite fecha e impresión",
+      "result": "passed"
+    },
+    {
+      "name": "Ctrl + A abre Agenda para copiar programación",
+      "result": "passed"
+    },
+    {
+      "name": "Asistente consulta registros y ayuda de navegación",
+      "result": "passed"
+    },
+    {
+      "name": "Ctrl + Q genera PNG y conserva todas las filas Coworking",
+      "result": "passed"
+    },
+    {
+      "name": "Crear usuario desde administración y recuperar contraseña real en emulador",
+      "result": "passed"
+    },
+    {
+      "name": "Respaldos: creación y verificación desde controles administrativos",
+      "result": "passed"
+    },
+    {
+      "name": "Excel original: cancelar protege datos; confirmar sincroniza con respaldo",
+      "result": "passed"
+    },
+    {
+      "name": "Edición abierta rechaza una revisión remota más reciente",
+      "result": "passed"
+    },
+    {
+      "name": "Responsive desktop · index",
+      "result": "passed"
+    },
+    {
+      "name": "Responsive desktop · eventos",
+      "result": "passed"
+    },
+    {
+      "name": "Responsive desktop · minuta",
+      "result": "passed"
+    },
+    {
+      "name": "Responsive desktop · administracion",
+      "result": "passed"
+    },
+    {
+      "name": "Responsive desktop · asistente",
+      "result": "passed"
+    },
+    {
+      "name": "Responsive laptop · index",
+      "result": "passed"
+    },
+    {
+      "name": "Responsive laptop · eventos",
+      "result": "passed"
+    },
+    {
+      "name": "Responsive laptop · minuta",
+      "result": "passed"
+    },
+    {
+      "name": "Responsive laptop · administracion",
+      "result": "passed"
+    },
+    {
+      "name": "Responsive laptop · asistente",
+      "result": "passed"
+    },
+    {
+      "name": "Responsive tablet · index",
+      "result": "passed"
+    },
+    {
+      "name": "Responsive tablet · eventos",
+      "result": "passed"
+    },
+    {
+      "name": "Responsive tablet · minuta",
+      "result": "passed"
+    },
+    {
+      "name": "Responsive tablet · administracion",
+      "result": "passed"
+    },
+    {
+      "name": "Responsive tablet · asistente",
+      "result": "passed"
+    },
+    {
+      "name": "Responsive android · index",
+      "result": "passed"
+    },
+    {
+      "name": "Responsive android · eventos",
+      "result": "passed"
+    },
+    {
+      "name": "Responsive android · minuta",
+      "result": "passed"
+    },
+    {
+      "name": "Responsive android · administracion",
+      "result": "passed"
+    },
+    {
+      "name": "Responsive android · asistente",
+      "result": "passed"
+    },
+    {
+      "name": "Responsive iphone · index",
+      "result": "passed"
+    },
+    {
+      "name": "Responsive iphone · eventos",
+      "result": "passed"
+    },
+    {
+      "name": "Responsive iphone · minuta",
+      "result": "passed"
+    },
+    {
+      "name": "Responsive iphone · administracion",
+      "result": "passed"
+    },
+    {
+      "name": "Responsive iphone · asistente",
+      "result": "passed"
+    },
+    {
+      "name": "Modo oscuro conserva el contenido y la preferencia",
+      "result": "passed"
+    },
+    {
+      "name": "Cerrar sesión y recargar no recupera acceso privado",
+      "result": "passed"
+    },
+    {
+      "name": "Agenda Móvil pública: consulta, alimentos, filtros y navegación inferior",
+      "result": "passed"
+    },
+    {
+      "name": "Agenda Móvil conserva consulta en caché sin conexión",
+      "result": "passed"
+    },
+    {
+      "name": "Usuario Consulta: no aparece crear y no accede a administración",
+      "result": "passed"
+    }
+  ],
+  "errors": []
+}

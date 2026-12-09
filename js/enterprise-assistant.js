@@ -1,0 +1,5 @@
+import {el,button,notify} from './components/enterprise-ui.js';
+import {can} from './core/enterprise-api.js';
+const host=el('section',undefined,'enterprise-card');host.append(el('h2','Ayuda para la operación'),el('p','Consulta datos oficiales por fecha, empresa, salón y estado. Los resúmenes y las revisiones de información incompleta no crean ni modifican eventos.'));
+const links=el('div',undefined,'enterprise-actions');for(const [label,page]of [['Abrir Agenda de Eventos','eventos.html'],['Abrir Minuta','minuta.html'],['Abrir Agenda Móvil','agenda_movil.html']]){const link=el('a',label,'enterprise-button');link.href=page;if(page==='agenda_movil.html'){link.target='_blank';link.rel='noopener';}links.append(link);}host.append(links,button('Cómo actualizar desde Excel',()=>notify('Super Administrador: Ctrl + M, valida tu contraseña y abre Archivos y sistema. Vincula el Archivo Maestro, revisa el cambio y confirma su importación.')));document.querySelector('main').prepend(host);
+if(!can('events.export'))for(const id of ['assistantCopy','assistantDownload'])document.getElementById(id).hidden=true;

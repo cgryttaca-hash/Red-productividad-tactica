@@ -382,8 +382,9 @@ async function applyEvents(events,updatedAt,notify=true,cloudHash='',live=true){
 }
 async function loadChunks(meta,notify=false,live=true){
   const count=Number(meta?.chunkCount)||0;
-  if(!count)return false;
   const expectedCount=Number(meta?.count)||0;
+  if(meta.schemaVersion===6&&expectedCount===0){chunkCache.clear();await applyEvents([],meta.publishedAt||meta.clientPublishedAt,notify,meta.dataHash||'',live);return true;}
+  if(!count)return false;
   const publication=`${meta.dataHash||''}:${count}:${expectedCount}`;
   latestPublication=publication;
   if(meta.dataHash&&state.cloudHash===meta.dataHash&&state.all.length===expectedCount&&window.__RPT_AGENDA_ALERT_EVENTS__?.length===expectedCount){

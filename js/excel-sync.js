@@ -351,9 +351,8 @@
   }
 
   async function saveParsedData(parsed,file){
-    cleanupLegacyStorage();
     const previous=safeParse('eventData',[]);
-    const next=parsed.rows;
+    let next=parsed.rows;
     const operationStarted=performance.now();
     const validationModule=await import('./validation.js');
     const validationReport=validationModule.validateRows(next,{sheets:parsed.sheets,fileName:file.name,columnMaps:parsed.columnMaps});
@@ -361,7 +360,7 @@
     if(validationReport.totalRows>0 && validationReport.validRows===0){
       throw new Error('El archivo no contiene registros válidos. Se conservó la última información correcta.');
     }
-    const serialized=JSON.stringify(next);
+    let serialized=JSON.stringify(next);
     const dataHash=hashString(serialized);
     const previousHash=localStorage.getItem(DATA_HASH_KEY);
     const updatedAt=new Date().toISOString();
@@ -379,6 +378,9 @@
       return {changed:false,diff:{created:[],updated:[],deleted:[],auditEntries:[],total:next.length},updatedAt,validationReport};
     }
 
+    if(!window.RPTProgram)throw new Error('La fuente oficial todavía no está preparada.');
+    const accepted=await window.RPTProgram.beforeExcelSave(next,file);
+    next=accepted.rows;parsed.rows=next;serialized=JSON.stringify(next);
     const diff=diffRows(previous,next,parsed.columnMaps||{});
 
     const previousSerialized=localStorage.getItem('eventData');
@@ -386,7 +388,7 @@
       localStorage.setItem('eventData',serialized);
     }catch(error){
       if(error?.name==='QuotaExceededError'||String(error?.message||'').toLowerCase().includes('quota')){
-        cleanupLegacyStorage();
+        // No se elimina historial para liberar espacio.
         localStorage.removeItem('eventData');
         try{
           localStorage.setItem('eventData',serialized);
@@ -647,7 +649,6 @@
     if(document.documentElement.dataset.syncUi==='admin'&&!window.RPTAdminAccess?.hasAccess())return;
     if(initialized) return;
     initialized=true;
-    cleanupLegacyStorage();
     if(navigator.storage?.persist) navigator.storage.persist().catch(()=>{});
     ensureUi();
     bindAutomaticChecks();
