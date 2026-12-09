@@ -6,6 +6,15 @@
   },
   "releases": [
     {
+      "version": "6.1.3",
+      "date": "2026-12-09",
+      "title": "Colores de programación y navegación",
+      "changes": [
+        "Agenda recupera los colores originales según la fecha de Colombia.",
+        "Inicio presenta los tres módulos operativos."
+      ]
+    },
+    {
       "version": "6.1.2",
       "date": "2026-12-09",
       "title": "Escala compacta y detección automática de versiones",

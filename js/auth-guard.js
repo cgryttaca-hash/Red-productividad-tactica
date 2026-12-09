@@ -29,7 +29,8 @@
     return;
   }
   const effectiveRole=user.role || session.role;
-  if(page==='admin' && effectiveRole!=='admin'){
+  const restricted = page==='admin' || document.documentElement.hasAttribute('data-admin-required');
+  if(restricted && (effectiveRole!=='admin' || !window.RPTAdminAccess?.hasAccess())){
     location.replace('index.html');
     return;
   }

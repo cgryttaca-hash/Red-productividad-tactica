@@ -1,4 +1,1 @@
-document.getElementById('openSuperAdmin').addEventListener('click',async()=>{
-  const {openAdministrationAccess}=await import('./admin-modal.js');
-  openAdministrationAccess();
-});
+// La entrada de teclado existente se gestiona en admin-shortcut.js.

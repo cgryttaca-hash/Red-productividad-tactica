@@ -41,7 +41,7 @@ function render(){
 }
 window.addEventListener('rptPageLoadChanged',initial);
 window.addEventListener('rptLoading',event=>{const{id,text,busy,error}=event.detail||{};if(!id)return;const[name,mark]=processName(id);if(busy){failures.delete(id);active.set(id,{text:name==='Procesando información'?(text||name):name,icon:mark});}else active.delete(id);if(error)failures.set(id,{text:String(error),icon:mark});render();});
-window.addEventListener('rptTechnicalAccessRequired',event=>{failures.set('technical-access',{text:event.detail?.message||'Esta acción requiere Super Administrador (Ctrl + M).',icon:'shield'});render();});
+window.addEventListener('rptTechnicalAccessRequired',()=>{failures.set('technical-access',{text:'Acción restringida.',icon:'shield'});render();});
 function masterStatus(detail={}){
  const problem=['permission','missing','error'].includes(detail.state)&&detail.message;
  if(problem)failures.set('master-file',{text:detail.message,icon:'file',state:detail.state});else failures.delete('master-file');render();

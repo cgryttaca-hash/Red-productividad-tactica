@@ -18,7 +18,7 @@ function tables(){
  for(const table of document.querySelectorAll('table')){
   if(table.closest('.agenda-preview-document,#previewContent,.print-preview'))continue;
   const headers=[...table.querySelectorAll('thead tr:first-child th')];if(!headers.length)continue;
-  table.classList.add('corp-responsive-table');if(table.id==='dataTable')for(const tr of table.querySelectorAll('tbody tr')){const color=tr.style.backgroundColor;tr.dataset.corpDateState=color==='rgb(255, 243, 205)'?'today':color==='rgb(219, 234, 254)'?'near':color==='rgb(220, 252, 231)'?'future':'past';}headers.forEach(th=>{if(!th.hasAttribute('scope'))th.scope='col';});
+  table.classList.add('corp-responsive-table');headers.forEach(th=>{if(!th.hasAttribute('scope'))th.scope='col';});
   for(const tr of table.querySelectorAll('tbody tr'))for(const[cell,index]of [...tr.cells].map((cell,index)=>[cell,index])){if(cell.colSpan>1)continue;const label=(headers[index]?.textContent||'').trim();if(cell.dataset.corpLabel!==label)cell.dataset.corpLabel=label;}
  }
 }

@@ -107,21 +107,68 @@ function formatCenteredCell(value, useHighlight = false){
 }
 
 
+// Excel supplies calendar dates. An ISO timestamp stored by an older import
+// has to be read before the display parser converts it to the device's midnight.
+const eventDateInstants = new WeakMap();
+const dayLength = 86400000;
+const colombianClock = new Intl.DateTimeFormat('en-US', {
+  timeZone:'America/Bogota', year:'numeric', month:'2-digit', day:'2-digit',
+  hour:'2-digit', minute:'2-digit', second:'2-digit', hourCycle:'h23'
+});
+
+function colombianTime(date){
+  const parts = Object.fromEntries(colombianClock.formatToParts(date).map(p => [p.type,p.value]));
+  return {
+    day:Date.UTC(+parts.year, +parts.month-1, +parts.day) / dayLength,
+    elapsed:((+parts.hour*60 + +parts.minute)*60 + +parts.second)*1000 + date.getMilliseconds()
+  };
+}
+
+function eventDayForColor(row){
+  if(eventDateInstants.has(row)) return eventDateInstants.get(row);
+  const date = row.FECHA;
+  if(!(date instanceof Date) || !Number.isFinite(date.getTime())) return null;
+  return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / dayLength;
+}
+
+function paintEventDate(tr, today){
+  const difference = Number(tr.dataset.eventDay) - today;
+  const background = difference < 0 ? '#e5e7eb' : difference === 0 ? '#fff3cd'
+    : difference <= 5 ? '#dbeafe' : '#dcfce7';
+  tr.style.setProperty('background-color', background, 'important');
+  tr.style.color = difference < 0 ? '#6b7280' : '';
+  tr.style.fontWeight = difference === 0 ? '700' : '';
+}
+
+let coloredDay, midnightTimer;
+function checkColorDate(){
+  clearTimeout(midnightTimer);
+  const now = colombianTime(new Date());
+  if(coloredDay !== now.day){
+    for(const tr of document.querySelectorAll('#dataTable tr[data-event-day], #previewDataTable tr[data-event-day]')){
+      paintEventDate(tr, now.day);
+    }
+    coloredDay = now.day;
+  }
+  midnightTimer = setTimeout(checkColorDate, dayLength - now.elapsed + 1);
+}
+window.addEventListener('pageshow', checkColorDate);
+window.addEventListener('pagehide', () => clearTimeout(midnightTimer));
+document.addEventListener('visibilitychange', () => { if(!document.hidden) checkColorDate(); });
+
 function renderTable(rows){
   const tbody = document.getElementById('tbody'); tbody.innerHTML = '';
   if(dataRows.length === 0){ showToast('Carga un archivo para continuar', 'error'); syncPreviewTable(); return; }
   if(rows.length === 0){ showToast('No hay eventos que coincidan con los filtros', 'info'); syncPreviewTable(); return; }
 
+  const today = colombianTime(new Date()).day;
+  coloredDay = today;
   rows.forEach(r => {
     const tr = document.createElement('tr');
-    if(r.FECHA instanceof Date){
-      const d = startOfDay(r.FECHA);
-      const today = startOfDay(new Date());
-      const diff = Math.round((d - today) / 86400000);
-      if(diff < 0) tr.style.backgroundColor = '#e5e7eb', tr.style.color = '#6b7280';
-      else if(diff === 0) tr.style.backgroundColor = '#fff3cd', tr.style.fontWeight = '700';
-      else if(diff <= 5) tr.style.backgroundColor = '#dbeafe';
-      else tr.style.backgroundColor = '#dcfce7';
+    const eventDay = eventDayForColor(r);
+    if(eventDay !== null){
+      tr.dataset.eventDay = String(eventDay);
+      paintEventDate(tr, today);
     }
 
     tr.innerHTML = `
@@ -632,7 +679,7 @@ function processWorkbook(workbook){
 }
 
 function loadWorkbookFromArrayBuffer(buffer){
-  if(!window.RPTAdminAccess?.hasAccess()){showToast('El Archivo Maestro se activa en Super Administrador (Ctrl + M).','info');return;}
+  if(!window.RPTAdminAccess?.hasAccess()){showToast('Acción restringida.','info');return;}
   const data = new Uint8Array(buffer);
   const wb = XLSX.read(data, { type: 'array', cellDates: false, cellText: false });
   processWorkbook(wb);
@@ -640,7 +687,7 @@ function loadWorkbookFromArrayBuffer(buffer){
 
 // Carga y procesamiento de archivos Excel
 document.getElementById('fileInput').addEventListener('change', e => {
-  if(!window.RPTAdminAccess?.hasAccess()){e.target.value='';showToast('La carga de archivos requiere Super Administrador (Ctrl + M).','info');return;}
+  if(!window.RPTAdminAccess?.hasAccess()){e.target.value='';showToast('Acción restringida.','info');return;}
   const f = e.target.files[0];
   if (!f) return;
   const reader = new FileReader();
@@ -774,7 +821,18 @@ function refreshRowsFromSharedStorage(showMessage=false){
   }
 
   try{
-    dataRows = JSON.parse(guardado).map(r=>({...r, FECHA:r.FECHA?parseExcelDate(r.FECHA):null}));
+    const savedDateDays = new Map();
+    dataRows = JSON.parse(guardado).map(record => {
+      const row = {...record, FECHA:record.FECHA ? parseExcelDate(record.FECHA) : null};
+      if(typeof record.FECHA === 'string' && /T.*(?:Z|[+-]\d\d:?\d\d)$/i.test(record.FECHA)){
+        if(!savedDateDays.has(record.FECHA)){
+          const instant = new Date(record.FECHA);
+          savedDateDays.set(record.FECHA, Number.isFinite(instant.getTime()) ? colombianTime(instant).day : null);
+        }
+        eventDateInstants.set(row, savedDateDays.get(record.FECHA));
+      }
+      return row;
+    });
     loadedSheetNames = JSON.parse(localStorage.getItem('eventDataSheets') || '[]');
     updatePaymentOptions();
     updateFloorOptions();
@@ -800,7 +858,7 @@ window.addEventListener('DOMContentLoaded',()=>{
 window.addEventListener('eventDataUpdated', () => refreshRowsFromSharedStorage(true));
 
 document.getElementById('btnLoad').addEventListener('click', () => {
-  if(!window.RPTAdminAccess?.hasAccess()){showToast('El Archivo Maestro se activa en Super Administrador (Ctrl + M).','info');return;}
+  if(!window.RPTAdminAccess?.hasAccess()){showToast('Acción restringida.','info');return;}
   if(window.ExcelFileSync) window.ExcelFileSync.chooseFile();
   else document.getElementById('fileInput').click();
 });
