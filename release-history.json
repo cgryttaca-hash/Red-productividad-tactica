@@ -6,6 +6,16 @@
   },
   "releases": [
     {
+      "version": "6.1.0",
+      "date": "2026-12-08",
+      "title": "Operación y analítica integradas",
+      "changes": [
+        "Dashboard ejecutivo conectado a la programación existente.",
+        "Calendario, agenda del día y métricas con exportación.",
+        "Ocupación condicionada a catálogo y horarios reales."
+      ]
+    },
+    {
       "version": "6.0.3",
       "date": "2026-12-08",
       "title": "Arranque y recuperación sin bloqueo general",

@@ -1,0 +1,420 @@
+{
+  "version": "6.1.0",
+  "base": "6.0.3",
+  "behaviorTests": 73,
+  "suites": {
+    "operations-core-results.json": {
+      "checks": [
+        {
+          "name": "Fecha inválida no se transforma en otra fecha",
+          "result": "passed"
+        },
+        {
+          "name": "Los seriales de Excel conservan la fecha de calendario",
+          "result": "passed"
+        },
+        {
+          "name": "Hoy corresponde a Bogotá incluso cuando UTC ya cambió de día",
+          "result": "passed"
+        },
+        {
+          "name": "Semana de lunes a domingo y cambio de año",
+          "result": "passed"
+        },
+        {
+          "name": "Rangos trimestral, semestral y anual incluyen sus extremos",
+          "result": "passed"
+        },
+        {
+          "name": "No se fusionan registros ni se alteran sus identificadores",
+          "result": "passed"
+        },
+        {
+          "name": "PAX ausente no equivale a cero asistentes",
+          "result": "passed"
+        },
+        {
+          "name": "El gráfico de PAX deja sin cifra los días con eventos sin asistentes conocidos",
+          "result": "passed"
+        },
+        {
+          "name": "Las fechas pasadas no convierten automáticamente estados en finalizado",
+          "result": "passed"
+        },
+        {
+          "name": "Sin confirmar se clasifica pendiente; cancelado se conserva",
+          "result": "passed"
+        },
+        {
+          "name": "Alimentación vacía, explícitamente ausente y contradictoria se distinguen",
+          "result": "passed"
+        },
+        {
+          "name": "El horario y la alimentación originales conservan líneas y AM/PM",
+          "result": "passed"
+        },
+        {
+          "name": "Reservas contiguas no son cruces",
+          "result": "passed"
+        },
+        {
+          "name": "Cruces en el mismo salón se detectan; cancelados se excluyen",
+          "result": "passed"
+        },
+        {
+          "name": "Reservas simultáneas en espacios distintos no son cruces",
+          "result": "passed"
+        },
+        {
+          "name": "Un salón combinado entra en conflicto con sus espacios físicos",
+          "result": "passed"
+        },
+        {
+          "name": "Los cruces nocturnos se detectan en el día siguiente",
+          "result": "passed"
+        },
+        {
+          "name": "Horas iguales no se inventan como una reserva de 24 horas",
+          "result": "passed"
+        },
+        {
+          "name": "Ocupación sin catálogo no muestra disponibilidad ni porcentaje ficticio",
+          "result": "passed"
+        },
+        {
+          "name": "Las alertas y cruces funcionan antes de configurar el catálogo",
+          "result": "passed"
+        },
+        {
+          "name": "La unión de intervalos no duplica minutos de un cruce",
+          "result": "passed"
+        },
+        {
+          "name": "Una fecha ausente impide confirmar disponibilidad",
+          "result": "passed"
+        },
+        {
+          "name": "Una reserva sin horario completo impide confirmar disponibilidad",
+          "result": "passed"
+        },
+        {
+          "name": "Un escenario sin correspondencia en catálogo impide confirmar disponibilidad",
+          "result": "passed"
+        },
+        {
+          "name": "Reservas fuera del horario real no generan disponibilidad supuesta",
+          "result": "passed"
+        },
+        {
+          "name": "Reservas canceladas no consumen capacidad",
+          "result": "passed"
+        },
+        {
+          "name": "La apertura continua permite calcular una reserva nocturna sin suponer 24 horas por defecto",
+          "result": "passed"
+        },
+        {
+          "name": "Catálogos duplicados o combinaciones inválidas se rechazan",
+          "result": "passed"
+        },
+        {
+          "name": "La facturación solo usa un campo facturado con moneda fiable",
+          "result": "passed"
+        },
+        {
+          "name": "No se suman monedas distintas como un ingreso único",
+          "result": "passed"
+        },
+        {
+          "name": "Comparativo mensual usa el mismo día y no inventa una tasa con base cero",
+          "result": "passed"
+        },
+        {
+          "name": "Evento nocturno de ayer todavía no vencido no se cuenta como incumplido",
+          "result": "passed"
+        },
+        {
+          "name": "Filtros combinados respetan fecha, salón, empresa, estado y tipo",
+          "result": "passed"
+        },
+        {
+          "name": "Los cambios se detectan por ID sin escribir en los registros",
+          "result": "passed"
+        },
+        {
+          "name": "Cálculo anual con 5000 reservas mantiene minutos y tiempos razonables",
+          "result": "passed"
+        }
+      ]
+    },
+    "operations-ui-results.json": {
+      "checks": [
+        {
+          "name": "Ingreso original y dashboard vacío sin API adicional ni cifras simuladas",
+          "result": "passed"
+        },
+        {
+          "name": "Dashboard calcula los registros y permite abrir cada indicador",
+          "result": "passed"
+        },
+        {
+          "name": "Calendario mensual, semanal, diario y listado muestran fechas y detalle originales",
+          "result": "passed"
+        },
+        {
+          "name": "Los filtros de salón, empresa, estado y tipo usan la fuente existente",
+          "result": "passed"
+        },
+        {
+          "name": "Agenda del día ordena horarios, muestra línea de tiempo y advierte cruces",
+          "result": "passed"
+        },
+        {
+          "name": "Configurar capacidad requiere la contraseña administrativa original",
+          "result": "passed"
+        },
+        {
+          "name": "Ocupación usa todas las reservas incluso cuando se filtra una empresa",
+          "result": "passed"
+        },
+        {
+          "name": "Métricas admiten todos los periodos y gráficos vinculados al detalle",
+          "result": "passed"
+        },
+        {
+          "name": "Excel exportado conserva filtros, alimentación original y celdas de texto sin fórmulas",
+          "result": "passed"
+        },
+        {
+          "name": "Directorio de empresas consulta los registros sin crear una segunda base",
+          "result": "passed"
+        },
+        {
+          "name": "Cambios en la fuente se reflejan en otra ventana sin duplicar eventos",
+          "result": "passed"
+        },
+        {
+          "name": "Agenda de Eventos y Minuta conservan los datos originales y Coworking",
+          "result": "passed"
+        },
+        {
+          "name": "Importación real de XLSX actualiza dashboard y calendario y no duplica en reimportación",
+          "result": "passed"
+        },
+        {
+          "name": "Vistas de escritorio, tableta y teléfono caben sin desbordamiento horizontal",
+          "result": "passed"
+        },
+        {
+          "name": "Sesión de consulta conserva acceso de lectura y no ve administración protegida",
+          "result": "passed"
+        },
+        {
+          "name": "Agenda Móvil mantiene su interfaz pública y notificaciones sin código de analítica privada",
+          "result": "passed"
+        }
+      ],
+      "pageErrors": []
+    },
+    "migration603/recovery-results.json": {
+      "checks": [
+        {
+          "name": "Preparar cuenta local previa con contraseña propia y programación guardada",
+          "result": "passed"
+        },
+        {
+          "name": "Abrir recuperación pública aunque la ventana principal esté bloqueada",
+          "result": "passed"
+        },
+        {
+          "name": "La recuperación respeta otras ventanas y no fuerza pérdida de trabajo",
+          "result": "passed"
+        },
+        {
+          "name": "Instalar 6.1.0 y recuperar Inicio con la sesión anterior",
+          "result": "passed"
+        },
+        {
+          "name": "Conservar los registros anteriores de IndexedDB",
+          "result": "passed"
+        },
+        {
+          "name": "Agenda de Eventos lee la programación local anterior",
+          "result": "passed"
+        },
+        {
+          "name": "Minuta conserva programación y filas manuales",
+          "result": "passed"
+        },
+        {
+          "name": "Ctrl + M acepta la contraseña local anterior, sin API nueva",
+          "result": "passed"
+        },
+        {
+          "name": "Cerrar sesión e ingresar con la contraseña propia conservada",
+          "result": "passed"
+        },
+        {
+          "name": "Agenda Móvil conserva la presentación publicada y no pide la API privada",
+          "result": "passed"
+        }
+      ],
+      "pageErrors": []
+    },
+    "startup-results.json": {
+      "checks": [
+        {
+          "name": "Un recurso secundario fallido no bloquea un controlador disponible",
+          "result": "passed"
+        },
+        {
+          "name": "Un inicio que no termina ofrece recuperación en 20 segundos aun sin CSS",
+          "result": "passed"
+        },
+        {
+          "name": "El controlador puede completar un inicio tardío y retirar el error anterior",
+          "result": "passed"
+        },
+        {
+          "name": "La recuperación visible no omite la validación del acceso protegido",
+          "result": "passed"
+        },
+        {
+          "name": "Una actualización sin respuesta deja de inmovilizar la pantalla en 30 segundos",
+          "result": "passed"
+        },
+        {
+          "name": "El bloqueo sigue respetando las ediciones sin guardar",
+          "result": "passed"
+        }
+      ]
+    },
+    "updates-results.json": {
+      "checks": [
+        {
+          "name": "Instalación nueva 6.1.0 permite entrar con autenticación local",
+          "result": "passed"
+        },
+        {
+          "name": "Una ventana sin respuesta cancela la actualización y permite seguir trabajando",
+          "result": "passed"
+        },
+        {
+          "name": "Las comprobaciones siguientes no repiten el bloqueo automático rechazado",
+          "result": "passed"
+        },
+        {
+          "name": "Al cerrar la ventana pendiente el usuario puede completar la actualización",
+          "result": "passed"
+        },
+        {
+          "name": "La instalación conserva Inicio, Eventos y Minuta disponibles sin conexión",
+          "result": "passed"
+        },
+        {
+          "name": "Agenda Móvil continúa abriendo sin conexión y sin API empresarial",
+          "result": "passed"
+        }
+      ]
+    }
+  },
+  "criticalFilesUnchanged": [
+    {
+      "file": "js/eventos.js",
+      "unchanged": true
+    },
+    {
+      "file": "js/minuta.js",
+      "unchanged": true
+    },
+    {
+      "file": "css/eventos.css",
+      "unchanged": true
+    },
+    {
+      "file": "css/minuta.css",
+      "unchanged": true
+    },
+    {
+      "file": "agenda_movil.html",
+      "unchanged": true
+    },
+    {
+      "file": "js/agenda-movil.js",
+      "unchanged": true
+    },
+    {
+      "file": "js/excel-sync.js",
+      "unchanged": true
+    },
+    {
+      "file": "js/firebase-config.js",
+      "unchanged": true
+    },
+    {
+      "file": "js/firebase-sync.js",
+      "unchanged": true
+    },
+    {
+      "file": "js/local-auth.js",
+      "unchanged": true
+    },
+    {
+      "file": "js/auth-guard.js",
+      "unchanged": true
+    },
+    {
+      "file": "js/admin-access.js",
+      "unchanged": true
+    },
+    {
+      "file": "js/admin-shortcut.js",
+      "unchanged": true
+    },
+    {
+      "file": "js/food-alerts-core.js",
+      "unchanged": true
+    },
+    {
+      "file": "js/minuta-share.js",
+      "unchanged": true
+    },
+    {
+      "file": "js/push-client.js",
+      "unchanged": true
+    },
+    {
+      "file": "js/push-config.js",
+      "unchanged": true
+    },
+    {
+      "file": "js/release-worker.js",
+      "unchanged": true
+    },
+    {
+      "file": "js/pwa-release.js",
+      "unchanged": true
+    },
+    {
+      "file": "js/update-safety.js",
+      "unchanged": true
+    }
+  ],
+  "gitVerification": [
+    {
+      "core.autocrlf": "true",
+      "version": "6.1.0",
+      "resources": 228,
+      "verified": true
+    },
+    {
+      "core.autocrlf": "false",
+      "version": "6.1.0",
+      "resources": 228,
+      "verified": true
+    }
+  ],
+  "releaseDigest": "fef0f627a9d17964eccd0415557ace4c909380829bab8f83bbc757ca3fa4e024",
+  "signedAssets": 228,
+  "published": false
+}

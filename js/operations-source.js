@@ -1,0 +1,10 @@
+import {project,changes,SETTINGS_KEY,validateSettings} from './operations-core.js';
+let last,events=[],lastSettings,settings=null;
+export function snapshot(){
+ if(!window.RPTNavigation?.session())throw Error('La sesión ya no está autorizada. Vuelve a iniciar sesión.');
+ const raw=localStorage.getItem('eventData');let changed;
+ if(raw!==last){let rows;try{rows=raw===null?[]:JSON.parse(raw);}catch(_){throw Error('La programación guardada no es legible. Se conserva sin modificar; comprueba el Archivo Maestro desde Ctrl + M.');}if(!Array.isArray(rows))throw Error('La fuente de eventos no es una lista válida. No se modificó.');const next=project(rows);if(last!==undefined)changed=changes(events,next);events=next;last=raw;}
+ const sourceSettings=localStorage.getItem(SETTINGS_KEY);if(sourceSettings!==lastSettings){settings=null;if(sourceSettings)try{settings=validateSettings(JSON.parse(sourceSettings));}catch(_){}lastSettings=sourceSettings;}
+ return{events,settings,changed,available:raw!==null,fileName:localStorage.getItem('excelSync:fileName')||'',updatedAt:localStorage.getItem('eventDataUpdatedAt')||localStorage.getItem('excelSync:lastCheck')||''};
+}
+export function subscribe(callback){let queued=false;const refresh=()=>{if(queued)return;queued=true;queueMicrotask(()=>{queued=false;callback();});};const storage=event=>{if(event.key===null||['eventData','eventDataUpdatedAt','excelSync:lastCheck',SETTINGS_KEY].includes(event.key))refresh();};window.addEventListener('eventDataUpdated',refresh);window.addEventListener('storage',storage);window.addEventListener('rptOperationsSettingsChanged',refresh);window.addEventListener('focus',refresh);const visible=()=>{if(!document.hidden)refresh();};document.addEventListener('visibilitychange',visible);return()=>{window.removeEventListener('eventDataUpdated',refresh);window.removeEventListener('storage',storage);window.removeEventListener('rptOperationsSettingsChanged',refresh);window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',visible);};}
