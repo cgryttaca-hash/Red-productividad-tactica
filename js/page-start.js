@@ -23,7 +23,7 @@
   window.dispatchEvent(new CustomEvent('rptPageResourceWarning',{detail:{message:name}}));
  }
  window.addEventListener('error',warning,true);window.addEventListener('unhandledrejection',warning);
- const explicit=new Set(['login','index','eventos','minuta','agenda_movil','administracion','calendario','agenda_dia','metricas','empresas','indicadores','informacion']);
+ const explicit=new Set(['login','index','eventos','minuta','agenda_movil','administracion','informacion']);
  function loaded(){if(!explicit.has(page))window.RPTPageLoad.ready();paint();}
  function paint(){
   if(!document.body)return;

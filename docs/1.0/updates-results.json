@@ -1,0 +1,32 @@
+{
+  "checks": [
+    {
+      "name": "Instalación nueva 6.1.4 permite entrar con autenticación local",
+      "result": "passed"
+    },
+    {
+      "name": "La comprobación de inicio reconoce la versión vigente sin aviso",
+      "result": "passed"
+    },
+    {
+      "name": "Una ventana sin respuesta cancela la actualización y permite seguir trabajando",
+      "result": "passed"
+    },
+    {
+      "name": "Las comprobaciones siguientes no repiten el bloqueo automático rechazado",
+      "result": "passed"
+    },
+    {
+      "name": "Al cerrar la ventana pendiente el usuario puede completar la actualización",
+      "result": "passed"
+    },
+    {
+      "name": "La instalación conserva Inicio, Eventos y Minuta disponibles sin conexión",
+      "result": "passed"
+    },
+    {
+      "name": "Agenda Móvil continúa abriendo sin conexión y sin API empresarial",
+      "result": "passed"
+    }
+  ]
+}

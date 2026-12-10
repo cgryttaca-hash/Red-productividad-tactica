@@ -2,7 +2,7 @@
   "name": "Agenda Móvil · Red Productividad Táctica",
   "short_name": "Agenda",
   "id": "./agenda_movil.html",
-  "description": "Agenda operativa de eventos en tiempo real.",
+  "description": "Agenda operativa de eventos en tiempo real. · Versión 1.0",
   "start_url": "./agenda_movil.html",
   "scope": "./",
   "display": "standalone",

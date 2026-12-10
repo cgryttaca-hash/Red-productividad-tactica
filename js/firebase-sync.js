@@ -1,5 +1,6 @@
 function technicalAccess(){return Boolean(window.RPTAdminAccess?.hasAccess());}
 function requestTechnicalAccess(){window.dispatchEvent(new CustomEvent('rptTechnicalAccessRequired',{detail:{message:'La activación o el cambio de archivos y conexiones se realiza en Super Administrador (Ctrl + M).'}}));return false;}
+import {sourceDate} from './mobile-record.js';
 import {eventFoodServices,foodFields} from './food-alerts-core.js';
 import {
   FIREBASE_CONFIG,
@@ -79,26 +80,16 @@ async function loadSdk(){
 
 function isOwner(user){return Boolean(user&&user.uid===FIREBASE_OWNER_UID)}
 
-function normalizeDate(value){
-  if(!value)return'';
-  const source=text(value);
-  const match=source.match(/^(\d{4})-(\d{2})-(\d{2})/);
-  if(match)return`${match[1]}-${match[2]}-${match[3]}`;
-  const date=new Date(value);
-  if(Number.isNaN(date.getTime()))return source;
-  return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
-}
-
 function publicEvent(row,index){
   const food=eventFoodServices(row);
   const id=row.__EVENT_ID||hash(`${row.HOJA_ORIGEN||''}|${row.__FILA_ORIGEN||index}|${row['NOMBRE DE LA EMPRESA']||''}`);
   const event={
     id,
-    fechaISO:normalizeDate(row.FECHA),
+    fechaISO:sourceDate(row.FECHA),
     escenario:text(row['ESCENARIO ASIGNADO']),
     horarioEvento:text(row['HORARIO DEL EVENTO']),
     empresa:text(row['NOMBRE DE LA EMPRESA']),
-    cantidadPersonas:Number(row['CANTIDAD DE PERSONAS'])||0,
+    cantidadPersonas:row['CANTIDAD DE PERSONAS']??'',
     horarioAyB:food.schedule,
     descripcionAlimentacion:food.description,foodGroups:foodFields(row),
     acomodacion:text(row.ACOMODACION),
@@ -111,6 +102,11 @@ function publicEvent(row,index){
     filaOrigen:Number(row.__FILA_ORIGEN)||0
   };
   event.piso=/TERCER|PISO\s*3|\b3\d{2}\b/i.test(event.escenario)?'Tercer piso':'Segundo piso';
+  for(const [key,value] of Object.entries(row)){
+    const label=key.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toUpperCase();
+    if(/^UBICACION (?:DE (?:LA )?)?(?:ALIMENTACION|AYB)$/.test(label))event.ubicacionAlimentacion=text(value);
+    if(/^OBSERVACIONES? (?:DE (?:LA )?)?(?:ALIMENTACION|AYB)$/.test(label)||/^OBSERVACION (?:DE (?:LA )?)?(?:ALIMENTACION|AYB)$/.test(label))event.observacionAlimentacion=text(value);
+  }
   event.contentHash=hash(JSON.stringify(event));
   return event;
 }
@@ -340,7 +336,7 @@ export async function publishIfReady(rows=null,diff=null,meta={}){
     const metaRef=fireMod.doc(db,META_COLLECTION,'publicacion');
     const remoteMetaSnap=await fireMod.getDoc(metaRef);
     const remoteMeta=remoteMetaSnap.exists()?remoteMetaSnap.data():{};
-    let chunksValid=remoteMeta.dataHash===dataHash&&Number(remoteMeta.count)===events.length&&Number(remoteMeta.chunkCount)>0;
+    let chunksValid=remoteMeta.mobileProjection===1&&remoteMeta.dataHash===dataHash&&Number(remoteMeta.count)===events.length&&Number(remoteMeta.chunkCount)>0;
 
     const lastChunkVerify=Number(localStorage.getItem(LAST_CHUNK_VERIFY_KEY)||0);
     const mustVerify=Boolean(meta.forceRemote||Date.now()-lastChunkVerify>CHUNK_VERIFY_INTERVAL_MS);
@@ -370,6 +366,7 @@ export async function publishIfReady(rows=null,diff=null,meta={}){
       count:events.length,
       chunkCount:chunkResult.chunkCount,
       chunkSize:CHUNK_SIZE,
+      mobileProjection:1,
       chunkHashes:chunkResult.chunkHashes,
       dataHash,
       publishedAt:fireMod.serverTimestamp(),

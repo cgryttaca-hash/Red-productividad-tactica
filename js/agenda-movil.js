@@ -1,5 +1,6 @@
-import {compareOperational,floorInfo,eventWindow,operationalStatus} from './agenda-operations.js';
-import {eventFoodServices,foodFields,presentFoodServices} from './food-alerts-core.js';
+import {chronological,sourceFoodRows,sourceDate,bogotaDate,uniqueRows} from './mobile-record.js';
+import {floorInfo,operationalStatus} from './agenda-operations.js';
+import {eventFoodServices,foodFields} from './food-alerts-core.js';
 import {
   FIREBASE_CONFIG,
   EVENTS_COLLECTION,
@@ -38,7 +39,7 @@ const chunkId=index=>`${CHUNK_PREFIX}${String(index).padStart(4,'0')}`;
 const FILTER_KEY='rptAgendaFiltersV1';
 const pendingChunks=new Map();
 const chunkCache=new Map();
-let latestPublication='';
+let latestPublication='', generation=0;
 function freshness(live){
   window.__RPT_AGENDA_FRESHNESS__={live:Boolean(live&&navigator.onLine),checkedAt:Date.now()};
   queueMicrotask(()=>window.dispatchEvent(new Event('rptAgendaFreshness')));
@@ -103,25 +104,11 @@ async function cacheSet(value){
   }catch(_){}
 }
 
-function dateISO(value){
-  if(!value)return'';
-  if(value instanceof Date&&!Number.isNaN(value.getTime())){
-    return`${value.getFullYear()}-${String(value.getMonth()+1).padStart(2,'0')}-${String(value.getDate()).padStart(2,'0')}`;
-  }
-  const source=text(value);
-  let match=source.match(/^(\d{4})-(\d{2})-(\d{2})/);
-  if(match)return`${match[1]}-${match[2]}-${match[3]}`;
-  match=source.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
-  if(match)return`${match[3]}-${String(match[2]).padStart(2,'0')}-${String(match[1]).padStart(2,'0')}`;
-  const date=new Date(source);
-  if(Number.isNaN(date.getTime()))return'';
-  return`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
-}
 function localDate(iso){
   const match=text(iso).match(/^(\d{4})-(\d{2})-(\d{2})$/);
   return match?new Date(+match[1],+match[2]-1,+match[3]):new Date(iso);
 }
-function todayISO(){return dateISO(new Date())}
+const todayISO=bogotaDate;
 function valueFrom(row,keys){
   for(const key of keys){
     if(row?.[key]!==undefined&&row?.[key]!==null)return row[key];
@@ -132,14 +119,17 @@ function eventFromRow(row,index){
   const scenario=text(valueFrom(row,['escenario','ESCENARIO ASIGNADO','ESCENARIO']));
   const floor=floorInfo(scenario).floor,food=eventFoodServices(row);
   return{
-    id:text(row.id||row.__EVENT_ID||index),
-    fechaISO:dateISO(valueFrom(row,['fechaISO','FECHA'])),
+    id:text(row.id||row.__EVENT_ID),
+    rowIndex:index, filaOrigen:row.filaOrigen??row.__FILA_ORIGEN??'',
+    fechaISO:sourceDate(valueFrom(row,['fechaISO','FECHA'])),
     escenario:scenario||'Sin escenario asignado',
     horarioEvento:text(valueFrom(row,['horarioEvento','HORARIO DEL EVENTO','HORARIO'])),
     empresa:text(valueFrom(row,['empresa','NOMBRE DE LA EMPRESA','EMPRESA']))||'Empresa sin registrar',
-    cantidadPersonas:Number(valueFrom(row,['cantidadPersonas','CANTIDAD DE PERSONAS','PAX']))||0,
+    cantidadPersonas:valueFrom(row,['cantidadPersonas','CANTIDAD DE PERSONAS','PAX']),
     horarioAyB:food.schedule,foodGroups:foodFields(row),
     descripcionAlimentacion:food.description,
+    ubicacionAlimentacion:text(row.ubicacionAlimentacion),
+    observacionAlimentacion:text(row.observacionAlimentacion),
     acomodacion:text(valueFrom(row,['acomodacion','ACOMODACION','ACOMODACIÓN'])),
     modalidadServicio:text(valueFrom(row,['modalidadServicio','MODALIDAD DE SERVICIO','MODALIDAD'])),
     medioPago:text(valueFrom(row,['medioPago','MEDIO DE PAGO','PAGO'])),
@@ -150,7 +140,7 @@ function eventFromRow(row,index){
     piso:floor===3?'Tercer piso':floor===2?'Segundo piso':'Otros escenarios'
   };
 }
-function compareEvents(a,b){return compareOperational(a,b);}
+
 function formatDate(iso,options){
   const date=localDate(iso);
   return Number.isNaN(date.getTime())?'Fecha sin registrar':date.toLocaleDateString('es-CO',options);
@@ -160,38 +150,6 @@ function formatDateTime(value){
   return Number.isNaN(date.getTime())?'—':date.toLocaleString('es-CO',{dateStyle:'short',timeStyle:'short'});
 }
 function serviceValue(value,fallback='Sin registrar'){return text(value).trim()||fallback}
-function compactSpaces(value){
-  return text(value)
-    .replace(/\u00a0/g,' ')
-    .replace(/\s+/g,' ')
-    .trim();
-}
-function serviceLines(value){
-  return text(value)
-    .replace(/\r/g,'')
-    .split(/\n+/)
-    .map(compactSpaces)
-    .filter(Boolean);
-}
-function scheduleEntries(value){
-  const source=text(value).replace(/\r/g,'\n').trim();
-  if(!source)return[];
-  const timeStart=/^\s*\d{1,2}:\d{2}\s*(?:A\.?\s*M\.?|P\.?\s*M\.?)\s*-/i;
-  const entries=[];
-  let current='';
-  serviceLines(source).forEach(line=>{
-    if(timeStart.test(line)){
-      if(current)entries.push(compactSpaces(current));
-      current=line;
-    }else if(current){
-      current=`${current} ${line}`;
-    }else{
-      current=line;
-    }
-  });
-  if(current)entries.push(compactSpaces(current));
-  return entries;
-}
 function meaningfulFood(value){
   const source=normalize(value).toUpperCase();
   if(!source)return false;
@@ -200,7 +158,7 @@ function meaningfulFood(value){
 function hasFood(event){
   return meaningfulFood(event.horarioAyB)||meaningfulFood(event.descripcionAlimentacion);
 }
-function foodPairs(event){const paired=presentFoodServices(event);return[...paired.services.map(item=>({time:item.originalTime,description:item.text})),...paired.unassigned.map(value=>({time:'Sin horario asociado en el origen',description:value}))];}
+const foodPairs=sourceFoodRows;
 function foodStatusMarkup(event){
   return hasFood(event)
     ?'<span class="food-status is-with"><i></i>Con alimentación</span>'
@@ -215,14 +173,6 @@ function foodMarkup(event){
       <span>${esc(item.description)}</span>
     </div>`).join('')}</div>`;
 }
-function dataHash(events){
-  return events.map(event=>[
-    event.id,event.fechaISO,event.empresa,event.cantidadPersonas,event.escenario,event.horarioEvento,
-    event.horarioAyB,event.descripcionAlimentacion,event.acomodacion,event.modalidadServicio,
-    event.medioPago,event.observacion,event.estado,JSON.stringify(event.foodGroups||[])
-  ].join('|')).join('||');
-}
-
 function setConnection(message,connected=false){
   $('mobileConnectionText').textContent=message;
   $('mobileConnectionDot').classList.toggle('is-connected',connected);
@@ -247,7 +197,7 @@ function filteredEvents(){
     if(exactDate&&event.fechaISO!==exactDate)return false;
     if(!exactDate&&state.view==='today'&&event.fechaISO!==today)return false;
     if(!exactDate&&state.view==='upcoming'&&event.fechaISO<=today)return false;
-    if(query&&!`${event.empresa} ${event.escenario} ${event.estado} ${event.acomodacion}`.toLowerCase().includes(query))return false;
+    if(query&&!normalize([event.empresa,event.escenario,event.estado,event.acomodacion].join(' ')).toLowerCase().includes(query))return false;
     if(floor&&event.piso!==floor)return false;
     if(food==='with'&&!hasFood(event))return false;
     if(food==='without'&&hasFood(event))return false;
@@ -260,7 +210,7 @@ function eventRows(events){
     <div class="event-table-header" aria-hidden="true">
       <span>Empresa</span><span>Salón y piso</span><span>Acomodación</span><span>Personas</span><span>Servicio</span>
     </div>
-    ${events.map(event=>`<button class="event-summary-row" type="button" data-id="${esc(event.id)}">
+    ${events.map(event=>`<button class="event-summary-row" type="button" data-id="${esc(event.id)}" data-row="${event.rowIndex}">
       <span class="event-summary-company">
         <strong>${esc(event.empresa)}</strong>
         <small>${esc(event.horarioEvento||'Horario por confirmar')} · <span data-operation-state>${esc(operationalStatus(event))}</span></small>
@@ -274,26 +224,16 @@ function eventRows(events){
         <strong>${esc(serviceValue(event.acomodacion,'Sin registrar'))}</strong>
       </span>
       <span class="event-summary-pax">
-        <strong>${event.cantidadPersonas.toLocaleString('es-CO')}</strong>
+        <strong>${esc(serviceValue(event.cantidadPersonas))}</strong>
         <small>personas</small>
       </span>
       <span class="event-summary-food">${foodStatusMarkup(event)}</span>
     </button>`).join('')}
   </div>`;
 }
-function floorSection(title,events,type){
-  if(!events.length)return'';
-  return`<section class="floor-section ${type==='third'?'is-third':''}">
-    <div class="floor-heading">
-      <div><span class="floor-marker">${type==='third'?'03':'02'}</span><div><small>Programación de la fecha</small><h3>${title}</h3></div></div>
-      <b>${events.length}</b>
-    </div>
-    ${eventRows(events)}
-  </section>`;
-}
 function render(){
   updateHeader();
-  const data=filteredEvents().sort((a,b)=>a.fechaISO.localeCompare(b.fechaISO)||compareEvents(a,b));
+  const data=filteredEvents().sort(chronological);
   const agenda=$('mobileAgenda');
   if(!data.length){
     agenda.innerHTML=`<div class="agenda-empty"><strong>${state.all.length?'No hay eventos para los filtros seleccionados.':'Aún no hay información publicada.'}</strong><p>${state.all.length?'Selecciona otra vista, fecha o búsqueda.':'La agenda se actualizará automáticamente cuando el equipo principal publique el Excel.'}</p></div>`;
@@ -305,20 +245,16 @@ function render(){
     groups.get(event.fechaISO).push(event);
   });
   agenda.innerHTML=[...groups.entries()].map(([date,events])=>{
-    const second=events.filter(event=>event.piso==='Segundo piso').sort(compareEvents);
-    const third=events.filter(event=>event.piso==='Tercer piso').sort(compareEvents);
     const currentDate=localDate(date);
     return`<article class="date-group">
       <header class="date-group-header">
         <div>
-          <span class="date-block"><strong>${String(currentDate.getDate()).padStart(2,'0')}</strong><span>${currentDate.toLocaleDateString('es-CO',{month:'short'}).replace('.','')}</span></span>
+          <span class="date-block"><strong>${date?String(currentDate.getDate()).padStart(2,'0'):'—'}</strong><span>${date?currentDate.toLocaleDateString('es-CO',{month:'short'}).replace('.',''):''}</span></span>
           <div><h2>${esc(formatDate(date,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</h2><p>Selecciona una empresa para consultar el detalle completo.</p></div>
         </div>
         <span class="date-group-count">${events.length} eventos</span>
       </header>
-      ${floorSection('Segundo piso',second,'second')}
-      ${floorSection('Tercer piso',third,'third')}
-      ${floorSection('Otros escenarios',events.filter(event=>event.piso==='Otros escenarios'),'other')}
+      ${eventRows(events)}
     </article>`;
   }).join('');
 }
@@ -334,9 +270,11 @@ function openDetail(event){
     ${normalField('Escenario asignado',event.escenario)}
     ${normalField('Piso',event.piso)}
     ${normalField('Horario del evento',event.horarioEvento)}
-    ${normalField('Cantidad de personas',event.cantidadPersonas.toLocaleString('es-CO'))}
+    ${normalField('Cantidad de personas',serviceValue(event.cantidadPersonas))}
     ${normalField('Acomodación del espacio',event.acomodacion)}
     <div class="detail-food-card"><div class="detail-food-heading"><small>Alimentación</small>${foodStatusMarkup(event)}</div>${foodMarkup(event)}</div>
+    ${event.ubicacionAlimentacion?normalField('Ubicación de alimentación',event.ubicacionAlimentacion):''}
+    ${event.observacionAlimentacion?normalField('Observación de alimentación',event.observacionAlimentacion,true):''}
     ${normalField('Modalidad de servicio',event.modalidadServicio)}
     ${normalField('Medio de pago',event.medioPago)}
     ${normalField('Estado',event.estado)}
@@ -355,19 +293,19 @@ function closeDetail(){
 }
 
 async function applyEvents(events,updatedAt,notify=true,cloudHash='',live=true){
-  const normalized=events.map(eventFromRow).filter(event=>event.fechaISO);
-  const nextHash=dataHash(normalized);
+  const normalized=uniqueRows(events).map(eventFromRow);
+  const nextHash=JSON.stringify(normalized);
   const changed=Boolean(state.lastHash&&nextHash!==state.lastHash);
   state.all=normalized;
   state.lastHash=nextHash;
   state.cloudHash=cloudHash||state.cloudHash;
   state.updatedAt=updatedAt||state.updatedAt;
   freshness(live);
-  const renderKey=JSON.stringify(normalized);
+  const renderKey=nextHash;
   window.__RPT_AGENDA_ALERT_EVENTS__=events;
   if(!changed&&state._renderedHash===renderKey){updateHeader();return;}
   state._renderedHash=renderKey;
-  cacheSet({
+  if(live)cacheSet({
     events:state.all,
     alertEvents:events,
     updatedAt:state.updatedAt,
@@ -378,16 +316,18 @@ async function applyEvents(events,updatedAt,notify=true,cloudHash='',live=true){
   window.__RPT_AGENDA_EVENTS__=state.all;
   window.dispatchEvent(new CustomEvent('rptAgendaDataReady',{detail:{events:state.all,updatedAt:state.updatedAt}}));
   render();
-  if(state.selected){const selected=state.all.find(event=>event.id===state.selected.id);if(selected)openDetail(selected);else closeDetail();}
+  if(state.selected){const previous=state.selected;
+    const matches=state.all.filter(event=>event.id&&event.id===previous.id&&event.hojaOrigen===previous.hojaOrigen&&event.filaOrigen===previous.filaOrigen&&event.empresa===previous.empresa);
+    if(matches.length===1)openDetail(matches[0]);else closeDetail();}
 }
 async function loadChunks(meta,notify=false,live=true){
   const count=Number(meta?.chunkCount)||0;
   const expectedCount=Number(meta?.count)||0;
-  if(meta.schemaVersion===6&&expectedCount===0){chunkCache.clear();await applyEvents([],meta.publishedAt||meta.clientPublishedAt,notify,meta.dataHash||'',live);return true;}
-  if(!count)return false;
-  const publication=`${meta.dataHash||''}:${count}:${expectedCount}`;
+  const publication=JSON.stringify([meta.dataHash,count,expectedCount,meta.chunkHashes]);
   latestPublication=publication;
-  if(meta.dataHash&&state.cloudHash===meta.dataHash&&state.all.length===expectedCount&&window.__RPT_AGENDA_ALERT_EVENTS__?.length===expectedCount){
+  if(meta.count===0&&(meta.schemaVersion===6||meta.chunkCount===0)){state.appliedPublication=publication;chunkCache.clear();await applyEvents([],meta.publishedAt||meta.clientPublishedAt,notify,meta.dataHash||'',live);return true;}
+  if(!count)return false;
+  if(state.appliedPublication===publication&&meta.dataHash&&state.cloudHash===meta.dataHash&&window.__RPT_AGENDA_ALERT_EVENTS__?.length===expectedCount){
     state.updatedAt=meta.publishedAt||meta.clientPublishedAt||state.updatedAt;
     freshness(live);
     return true;
@@ -418,6 +358,7 @@ async function loadChunks(meta,notify=false,live=true){
     notify,
     meta.dataHash||'',pending.live
   );
+  state.appliedPublication=publication;
   return true;
   })().finally(()=>pendingChunks.delete(publication));
   pending.promise=loading;
@@ -425,16 +366,20 @@ async function loadChunks(meta,notify=false,live=true){
   return loading;
 }
 async function loadLegacyCollection(notify=false,live=true){
+  const ticket=generation;
   const snapshot=await state.sdk.fireMod.getDocs(state.sdk.fireMod.collection(state.db,EVENTS_COLLECTION));
+  if(ticket!==generation)return;
   const events=snapshot.docs.map(doc=>({id:doc.id,...doc.data()}));
   await applyEvents(events,state.updatedAt,notify,`legacy:${events.length}`,live&&!snapshot.metadata?.fromCache);
 }
 async function refreshFromCloud({notify=false,force=false}={}){
   if(state.refreshing||!state.db)return;
   state.refreshing=true;
+  const ticket=generation;
   try{
     const read=state.sdk.fireMod.getDocFromServer||state.sdk.fireMod.getDoc;
     const metaSnap=await read(state.sdk.fireMod.doc(state.db,META_COLLECTION,'publicacion'));
+    if(ticket!==generation)return;
     const meta=metaSnap.exists()?metaSnap.data():{};
     state.meta=meta;
     const loaded=await loadChunks(meta,notify);
@@ -442,15 +387,10 @@ async function refreshFromCloud({notify=false,force=false}={}){
     if(!state.all.length)setNotice('Todavía no se han publicado eventos desde el equipo principal.','');
   }catch(error){
     console.warn('Agenda refresh:',error);
+    if(ticket!==generation)return;
     freshness(false);
     setConnection('Reintentando conexión…',false);
-    const cached=await cacheGet();
-    if(cached?.events?.length){
-      state.all=cached.events;
-      state.updatedAt=cached.updatedAt;
-      state.lastHash=cached.hash||dataHash(cached.events);
-      state.cloudHash=cached.cloudHash||'';
-      render();
+    if(state.all.length){
       setNotice('Mostrando la última información guardada mientras se restablece la conexión.','');
     }else{
       setNotice('No fue posible descargar la agenda. El sistema volverá a intentarlo automáticamente.','error');
@@ -464,16 +404,8 @@ async function initializeFirebase(){
   state.initialized=true;
   window.dispatchEvent(new CustomEvent('rptLoading',{detail:{id:'firebase-agenda',busy:true}}));
   const cached=await cacheGet();
-  if(cached?.events?.length){
-    state.all=cached.events;
-    state.updatedAt=cached.updatedAt;
-    state.lastHash=cached.hash||dataHash(cached.events);
-    state.cloudHash=cached.cloudHash||'';
-    window.__RPT_AGENDA_EVENTS__=state.all;
-    window.__RPT_AGENDA_ALERT_EVENTS__=cached.alertEvents||[];
-    window.dispatchEvent(new CustomEvent('rptAgendaDataReady',{detail:{events:state.all,updatedAt:state.updatedAt}}));
-    render();
-    freshness(false);
+  if(Array.isArray(cached?.events)){
+    await applyEvents(cached.alertEvents?.length?cached.alertEvents:cached.events,cached.updatedAt,false,cached.cloudHash,false);
   }
   try{
     const [appMod,authMod,fireMod]=await Promise.all([
@@ -495,6 +427,7 @@ async function initializeFirebase(){
     const initialFallback=setTimeout(()=>{if(!firstSnapshot)refreshFromCloud();},8000);
     state.initialFallback=initialFallback;
     state.metaUnsubscribe=fireMod.onSnapshot(metaRef,{includeMetadataChanges:true},async snapshot=>{
+      generation++;
       firstSnapshot=true;
       clearTimeout(initialFallback);
       const meta=snapshot.exists()?snapshot.data():{};
@@ -549,7 +482,7 @@ $('mobileRefresh').addEventListener('click',()=>refreshFromCloud({notify:true,fo
 $('mobileAgenda').addEventListener('click',event=>{
   const row=event.target.closest('.event-summary-row');
   if(!row)return;
-  const item=state.all.find(record=>record.id===row.dataset.id);
+  const item=state.all[Number(row.dataset.row)];
   if(item)openDetail(item);
 });
 $('mobileCopyDetail').addEventListener('click',async()=>{
@@ -558,7 +491,7 @@ $('mobileCopyDetail').addEventListener('click',async()=>{
   const detail=[
     event.empresa,formatDate(event.fechaISO,{weekday:'long',day:'numeric',month:'long',year:'numeric'}),
     `${event.escenario} · ${event.piso}`,`Horario: ${event.horarioEvento||'Sin registrar'}`,
-    `Personas: ${event.cantidadPersonas}`,`Acomodación: ${serviceValue(event.acomodacion)}`,
+    `Personas: ${serviceValue(event.cantidadPersonas)}`,`Acomodación: ${serviceValue(event.acomodacion)}`,
     `Alimentación:\n${food}`,`Estado: ${serviceValue(event.estado)}`
   ].join('\n');
   try{await navigator.clipboard.writeText(detail);$('mobileCopyDetail').textContent='Detalle copiado';setTimeout(()=>$('mobileCopyDetail').textContent='Copiar detalle',1400);}
@@ -601,4 +534,4 @@ render();
 window.RPTPageLoad?.ready();
 initializeFirebase();
 
-const operationClock=setInterval(()=>{if(document.hidden)return;const indexed=new Map(state.all.map(event=>[event.id,event]));document.querySelectorAll('.event-summary-row[data-id]').forEach(row=>{const event=indexed.get(row.dataset.id),label=row.querySelector('[data-operation-state]');if(event&&label)label.textContent=operationalStatus(event);});},30000);window.addEventListener('pagehide',()=>clearInterval(operationClock),{once:true});
+const operationClock=setInterval(()=>{if(document.hidden)return;document.querySelectorAll('.event-summary-row[data-id]').forEach(row=>{const event=state.all[Number(row.dataset.row)],label=row.querySelector('[data-operation-state]');if(event&&label)label.textContent=operationalStatus(event);});},30000);window.addEventListener('pagehide',()=>clearInterval(operationClock),{once:true});

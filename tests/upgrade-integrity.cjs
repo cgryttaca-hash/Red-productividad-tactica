@@ -1,0 +1,37 @@
+const fs=require('node:fs'),http=require('node:http'),path=require('node:path'),assert=require('node:assert/strict');
+const {chromium}=require(process.env.RPT_PLAYWRIGHT||'playwright');
+const base=path.resolve(__dirname,'../../../final-613/app/dist'),target=path.resolve(__dirname,'../dist'),checks=[];
+const types={'.js':'text/javascript','.css':'text/css','.htm':'text/html','.html':'text/html','.json':'application/json','.woff2':'font/woff2','.svg':'image/svg+xml','.png':'image/png'};
+let root=base,incomplete=false;
+const server=http.createServer((req,res)=>{
+  const url=new URL(req.url,'http://localhost'),name=url.pathname.slice(1)||'index.html',file=path.resolve(root,name);
+  if(!file.startsWith(root+path.sep)||!fs.existsSync(file))return res.writeHead(404).end();
+  res.writeHead(200,{'Cache-Control':'no-store','Content-Type':types[path.extname(file)]||'application/octet-stream'});
+  if(incomplete&&name==='js/pwa-release.js'&&url.searchParams.has('__rpt_release'))return res.end('// archivo incompleto');
+  res.end(fs.readFileSync(file));
+});
+async function check(name,test){await test();checks.push({name,result:'passed'});console.log('OK',name);}
+(async()=>{
+ await new Promise(r=>server.listen(8793,'127.0.0.1',r));
+ const browser=await chromium.launch({channel:'chrome',headless:true});
+ try{
+  const ctx=await browser.newContext(),p=await ctx.newPage();
+  await ctx.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());
+  await p.goto('http://127.0.0.1:8793/login.html');
+  await p.waitForFunction(()=>!!navigator.serviceWorker.controller);
+  await p.evaluate(async()=>{const a=await import('./js/local-auth.js');await a.ensureDefaultAdmin();const c=a.getDefaultCredentials();await a.login(c.username,c.password);localStorage.setItem('eventData','[]');});
+  await p.goto('http://127.0.0.1:8793/index.html');await p.waitForFunction(()=>window.RPTPageLoad?.state.ready&&!!window.RPTUpdates);
+  await check('Una descarga incompleta conserva activa la instalación anterior',async()=>{
+    root=target;incomplete=true;await p.evaluate(()=>window.RPTUpdates.check());
+    await p.waitForFunction(()=>window.RPTUpdates?.state.failure?.code==='INTEGRITY',null,{timeout:45000});
+    const s=await p.evaluate(()=>RPTUpdates.status());assert.equal(s.active.version,'6.1.3');assert.equal(s.failure.resource,'js/pwa-release.js');
+  });
+  await check('Reintentar tras una publicación completa instala 6.1.4 y conserva los datos locales',async()=>{
+    incomplete=false;await p.evaluate(()=>window.RPTUpdates.check());
+    await p.waitForFunction(()=>window.RPTUpdates?.version==='6.1.4'&&window.RPTPageLoad?.state.ready,null,{timeout:70000});
+    const result=await p.evaluate(async()=>({s:await RPTUpdates.status(),rows:localStorage.getItem('eventData')}));
+    assert.equal(result.rows,'[]');assert.equal(result.s.active.version,'6.1.4');assert.ok(result.s.active.verified);assert.equal(result.s.previous.version,'6.1.3');assert.ok(result.s.details.reused>0);
+  });
+  await ctx.close();
+ }finally{await browser.close();server.close();fs.writeFileSync(path.join(__dirname,'artifacts','upgrade-integrity.json'),JSON.stringify({checks},null,2));}
+})().catch(e=>{console.error(e);process.exitCode=1;server.close();});

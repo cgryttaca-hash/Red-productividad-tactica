@@ -1,0 +1,12 @@
+{
+  "checks": [
+    {
+      "name": "Una descarga incompleta conserva activa la instalación anterior",
+      "result": "passed"
+    },
+    {
+      "name": "Reintentar tras una publicación completa instala 6.1.4 y conserva los datos locales",
+      "result": "passed"
+    }
+  ]
+}

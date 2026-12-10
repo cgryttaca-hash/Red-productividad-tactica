@@ -1,0 +1,9 @@
+{
+  "entorno": "Emuladores de Firebase Authentication y Firestore",
+  "aprobadas": [
+    "Sin sesión, sesión anónima, token incorrecto y perfil ausente",
+    "Permisos de consulta, revocación y campos privados",
+    "Selección compartida desde su propio registro y cambios de origen",
+    "La cuenta suspendida en Auth pierde acceso incluso con un token previo"
+  ]
+}

@@ -1,3 +1,4 @@
+import {displayRelease} from './release-info.js';
 import {requireControlAccess} from './admin-records.js';
 import {SYSTEM_VERSION} from './system-version.js';
 import {getSystemLogs} from './system-log.js';
@@ -25,7 +26,7 @@ function renderLogs(){
 const labels={checking:'Comprobando actualización',current:'Sistema actualizado',available:'Actualización disponible y verificada',downloading:'Descargando y verificando',verifying:'Verificando integridad',ready:'Actualización preparada',preparing:'Actualización en preparación',activating:'Actualización en progreso',activated:'Versión activada',completed:'Actualización confirmada',error:'Error de comprobación'};
 function renderUpdates(){
  const updates=window.RPTUpdates,state=updates?.state||{};$('configuredRelease').textContent=SYSTEM_VERSION;
- $('availableRelease').textContent=state.phase==='current'?state.version||SYSTEM_VERSION:state.newVersion||'Pendiente de comprobación';$('technicalUpdateState').textContent=labels[state.phase]||'Pendiente de comprobación';$('technicalCheckedAt').textContent=state.checkedAt?formatBogota(state.checkedAt):'Sin comprobación registrada';
+ $('availableRelease').textContent=state.phase==='current'?displayRelease(state.version)||SYSTEM_VERSION:displayRelease(state.newVersion)||'Pendiente de comprobación';$('technicalUpdateState').textContent=labels[state.phase]||'Pendiente de comprobación';$('technicalCheckedAt').textContent=state.checkedAt?formatBogota(state.checkedAt):'Sin comprobación registrada';
  $('automaticMode').textContent='Detección automática al iniciar, recuperar conexión y durante el uso. '+(updates?.automatic===false?'La activación automática está desactivada en las preferencias actuales.':'La activación conserva la protección de ediciones pendientes.');$('technicalUpdateError').textContent=state.phase==='error'?state.message||'La verificación no se completó. Se conserva la versión activa.':'';
  const progress=$('technicalUpdateProgress'),visible=['downloading','verifying'].includes(state.phase)&&state.total>0;progress.hidden=!visible;if(visible){progress.max=state.total;progress.value=state.verified||state.done||0;}$('technicalResources').textContent=visible?`${state.verified||state.done||0} de ${state.total} recursos verificados`:'';$('checkSystemUpdate').disabled=['checking','downloading','verifying','preparing','activating'].includes(state.phase);
 }

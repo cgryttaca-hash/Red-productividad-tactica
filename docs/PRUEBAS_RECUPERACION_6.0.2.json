@@ -1,0 +1,49 @@
+{
+  "checks": [
+    {
+      "name": "Preparar cuenta local previa con contraseña propia y programación guardada",
+      "result": "passed"
+    },
+    {
+      "name": "Reproducir el bloqueo real de 6.0.1 por API sin configurar",
+      "result": "passed"
+    },
+    {
+      "name": "Abrir recuperación pública aunque la ventana principal esté bloqueada",
+      "result": "passed"
+    },
+    {
+      "name": "La recuperación respeta otras ventanas y no fuerza pérdida de trabajo",
+      "result": "passed"
+    },
+    {
+      "name": "Instalar 6.0.2 y recuperar Inicio con la sesión anterior",
+      "result": "passed"
+    },
+    {
+      "name": "Conservar los registros anteriores de IndexedDB",
+      "result": "passed"
+    },
+    {
+      "name": "Agenda de Eventos lee la programación local anterior",
+      "result": "passed"
+    },
+    {
+      "name": "Minuta conserva programación y filas manuales",
+      "result": "passed"
+    },
+    {
+      "name": "Ctrl + M acepta la contraseña local anterior, sin API nueva",
+      "result": "passed"
+    },
+    {
+      "name": "Cerrar sesión e ingresar con la contraseña propia conservada",
+      "result": "passed"
+    },
+    {
+      "name": "Agenda Móvil conserva la presentación publicada y no pide la API privada",
+      "result": "passed"
+    }
+  ],
+  "pageErrors": []
+}
