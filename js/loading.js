@@ -16,7 +16,7 @@ function initial(){
   const spinner=document.createElement('span');spinner.className='rpt-loading-spinner';spinner.setAttribute('aria-hidden','true');
   const error=document.createElement('p');error.className='rpt-loading-error';
   const retry=document.createElement('button');retry.type='button';retry.id='rptPageRetry';retry.textContent='Reintentar carga';retry.addEventListener('click',()=>location.reload());
-  const recover=document.createElement('a');recover.id='rptPageRecover';recover.href='restablecer_6_1_2.htm';recover.textContent='Recuperar acceso';recover.style.color='#f2d7a5';
+  const recover=document.createElement('a');recover.id='rptPageRecover';recover.href='recuperar_acceso.htm';recover.textContent='Recuperar acceso';recover.style.color='#f2d7a5';
   content.append(mark,brand,label,spinner,error,retry,recover);preloader.replaceChildren(content);
  }
  preloader.hidden=state.ready&&!state.error&&!document.documentElement.matches('.auth-pending,.maintenance-pending');

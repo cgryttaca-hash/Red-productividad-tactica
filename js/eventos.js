@@ -1,7 +1,5 @@
 let dataRows = [];
 let currentFilter = 'Actuales';
-let selectedCompany = null;
-let chartMes = null, chartAnio = null, chartEstado = null;
 
 function showPreloader(){
   document.getElementById('agendaPreloader')?.classList.remove('preloader-hide');
@@ -231,77 +229,6 @@ function updateDashboard(rows){
     return `${separator}<span class="summary-item"><strong>${escapeHtml(label)}:</strong>&nbsp;${escapeHtml(value)}</span>`;
   }).join('');
 }
-function destroyCharts(){ [chartMes,chartAnio,chartEstado].forEach(c=>c?.destroy()); chartMes=chartAnio=chartEstado=null; }
-
-let chartLibraries;
-function loadChartScript(name){
-  return new Promise((resolve,reject)=>{
-    const script=document.createElement('script');
-    script.src='assets/vendor/'+name;
-    script.onload=resolve;
-    script.onerror=()=>{script.remove();reject(new Error('No se pudo cargar la gráfica.'));};
-    document.head.append(script);
-  });
-}
-function updateCharts(rows){
-  const cont = document.getElementById('chartContainer');
-  cont.style.display = currentFilter === 'Grafica' ? 'grid' : 'none';
-  destroyCharts(); if(cont.style.display === 'none') return;
-  if(!window.Chart || !window.ChartDataLabels){
-    if(!chartLibraries){
-      chartLibraries=(async()=>{
-        if(!window.Chart) await loadChartScript('chart-4.6.1.min.js');
-        if(!window.ChartDataLabels) await loadChartScript('chartjs-datalabels-2.2.0.min.js');
-        if(currentFilter==='Grafica') applyFilters();
-      })().catch(error=>showToast(error.message,'error')).finally(()=>{chartLibraries=null;});
-    }
-    return;
-  }
-  try{ if(Chart && ChartDataLabels) Chart.register(ChartDataLabels); }catch(e){}
-
-  const xMes={}, xAnio={}, xEstado={}, xEmp={};
-  rows.forEach(r=>{
-    if(!(r.FECHA instanceof Date)) return;
-    const esc = (r['ESCENARIO ASIGNADO']||'').toLowerCase();
-    if(esc.includes('tercer piso')) return;
-    const m = r.FECHA.toLocaleString('es-ES',{month:'short'});
-    const y = r.FECHA.getFullYear();
-    xMes[m]=(xMes[m]||0)+1; xAnio[y]=(xAnio[y]||0)+1;
-    const e = r.ESTADO||'Sin estado'; xEstado[e]=(xEstado[e]||0)+1;
-    const n = (r['NOMBRE DE LA EMPRESA']||'Desconocida').trim();
-    if(n) xEmp[n]=(xEmp[n]||0)+1;
-  });
-
-  const ordMes = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
-  const datosMes = Object.entries(xMes).sort((a,b)=>ordMes.indexOf(a[0].slice(0,3)) - ordMes.indexOf(b[0].slice(0,3)));
-  chartMes = new Chart(document.getElementById('chartMes'),{
-    type:'bar', data:{labels:datosMes.map(e=>e[0]),datasets:[{label:'Eventos',data:datosMes.map(e=>e[1]),backgroundColor:'#2563eb'}]},
-    options:{responsive:true,maintainAspectRatio:false,plugins:{title:{display:true,text:'📅 Por mes'},legend:{display:false},datalabels:{display:true}}}
-  });
-
-  const datosAnio = Object.entries(xAnio).sort((a,b)=>a[0]-b[0]);
-  chartAnio = new Chart(document.getElementById('chartAnio'),{
-    type:'line', data:{labels:datosAnio.map(e=>e[0]),datasets:[{label:'Eventos',data:datosAnio.map(e=>e[1]),borderColor:'#f59e0b',backgroundColor:'#f59e0b33',tension:0.3,fill:true}]},
-    options:{responsive:true,maintainAspectRatio:false,plugins:{title:{display:true,text:'📊 Por año'},legend:{display:false},datalabels:{display:true}}}
-  });
-
-  chartEstado = new Chart(document.getElementById('chartEstado'),{
-    type:'pie', data:{labels:Object.keys(xEstado),datasets:[{data:Object.values(xEstado),backgroundColor:['#fef3c7','#ffedd5','#fde68a','#dcfce7','#fee2e2','#e2e8f0']}]},
-    options:{responsive:true,maintainAspectRatio:false,plugins:{title:{display:true,text:'🎯 Por estado'},datalabels:{display:true}}}
-  });
-
-  const list = document.getElementById('empresasList'); list.innerHTML='';
-  const top = Object.entries(xEmp).sort((a,b)=>b[1]-a[1]).slice(0,5);
-  top.forEach(([n,v])=>{
-    const li = document.createElement('li');
-    li.innerHTML = `<span>${escapeHtml(n)}</span> ${v}`;
-    li.onclick=()=>{selectedCompany=selectedCompany===n?null:n;applyFilters();};
-    if(selectedCompany===n) li.classList.add('active');
-    list.appendChild(li);
-  });
-}
-
-
 function getScenarioSortRank(row){
   const esc = normalizeText(row?.['ESCENARIO ASIGNADO'] || '');
   if(esc.includes('SALON') && !esc.includes('TERCER PISO')) return 1;
@@ -385,7 +312,6 @@ function applyFilters(){
     ok = ok && window.RPTEventQuery.matchesCategory(r,currentFilter,{hasCustomDateRange,now:hoy});
     if(paymentFilter) ok = ok && normalizeText(r['MEDIO DE PAGO']).includes(paymentFilter);
     if(floorFilter) ok = ok && getFloorLabel(r) === floorFilter;
-    if(selectedCompany) ok = ok && r['NOMBRE DE LA EMPRESA'] === selectedCompany;
     if(hideNoFood){
       const alimentacionText = normalizeText(`${r['HORARIO AYB'] || ''} ${r['DESCRIPCION ALIMENTACION'] || ''}`);
       if(alimentacionText.includes('SIN ALIMENTACION')) ok = false;
@@ -396,10 +322,7 @@ function applyFilters(){
   const visualRows = sortRowsByScenarioWithinDate(rows);
 
   renderTable(visualRows);
-  const graficaAviso = document.getElementById('graficaAviso');
-  if(graficaAviso) graficaAviso.hidden = currentFilter !== 'Grafica';
   updateDashboard(rows);
-  updateCharts(rows);
   document.getElementById('captionFiltro').textContent = buildFilterSummary(rows);
 }
 
@@ -670,7 +593,6 @@ function processWorkbook(workbook){
   localStorage.setItem('eventDataSheets', JSON.stringify(loadedSheetNames));
   localStorage.setItem('eventDataUpdatedAt', new Date().toISOString());
 
-  selectedCompany = null;
   setActiveFilter('Actuales');
   applyFilters();
 
@@ -801,7 +723,6 @@ document.getElementById('resetBtn').addEventListener('click',()=>{
   const chk=document.getElementById('hideNoFood');
   if(chk) chk.checked=false;
   syncFoodFilterStatus();
-  selectedCompany=null;
   setActiveFilter('Actuales');
   applyFilters();
   showToast('Filtros restablecidos correctamente.', 'success');

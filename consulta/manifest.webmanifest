@@ -1,7 +1,6 @@
 {
   "name": "Red de Productividad Táctica · Consulta privada",
   "short_name": "RPT Consulta",
-  "id": "./index.html",
   "description": "Consulta privada de la programación y la Minuta · Versión 1.0",
   "start_url": "./index.html",
   "scope": "./",

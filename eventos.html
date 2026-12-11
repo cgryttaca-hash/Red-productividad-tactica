@@ -82,21 +82,7 @@
 
     <section id="dashboard" class="dashboard summary-line" aria-label="Resumen de filtros"></section>
 
-    <div id="graficaAviso" class="notice" hidden>
-      ⚠️ Nota: Los eventos de Tercer piso no se incluyen en estas gráficas.
-    </div>
-
-    <section id="chartContainer" class="grid" aria-label="Gráficas de eventos">
-      <div class="chart-box"><canvas id="chartMes"></canvas></div>
-      <div class="chart-box"><canvas id="chartAnio"></canvas></div>
-      <div class="chart-box"><canvas id="chartEstado"></canvas></div>
-      <div class="chart-box">
-        <h4>Empresas frecuentes</h4>
-        <ul id="empresasList" class="top-empresas"></ul>
-      </div>
-    </section>
-
-    <section class="table-card" aria-label="Tabla de eventos">
+<section class="table-card" aria-label="Tabla de eventos">
       <div class="table-wrapper">
         <table id="dataTable">
           <caption id="captionFiltro"></caption>
@@ -142,5 +128,5 @@
   
 
 
-<script defer src="js/admin-shortcut.js"></script><script defer src="js/secondary-start.js"></script></body>
+<script defer src="js/admin-shortcut.js"></script><script defer src="js/secondary-start.js"></script><script type="module" src="js/storage-notice.js"></script></body>
 </html>

@@ -3,8 +3,6 @@ function privateAccess(){if(window.RPTNavigation?.mobile())throw new Error('Esta
 const USERS_KEY = 'rptAuthUsersV1';
 const SESSION_KEY = 'rptAuthSessionV1';
 const DEVICE_KEY = 'rptAuthDeviceV1';
-const DEFAULT_ADMIN_USERNAME = 'Admin';
-const DEFAULT_ADMIN_PASSWORD = 'Admin2026';
 const PBKDF2_ITERATIONS = 120000;
 
 const encoder = new TextEncoder();
@@ -81,32 +79,27 @@ function cleanUser(user){
   return safe;
 }
 
-export async function ensureDefaultAdmin(){
+export function needsFirstAdmin(){
   privateAccess();
-  const users = readJson(USERS_KEY, []);
-  // En una recuperación, conservar las cuentas existentes, aunque se renombró Admin.
-  if(Array.isArray(users)&&users.length>0)return;
-  if(users.some(user => normalizeUsername(user.username) === normalizeUsername(DEFAULT_ADMIN_USERNAME))){
-    return;
-  }
-  const salt = randomSalt();
-  const passwordHash = await deriveHash(DEFAULT_ADMIN_PASSWORD, salt);
-  const now = new Date().toISOString();
-  users.push({
-    id:`usr_${Date.now().toString(36)}`,
-    username:DEFAULT_ADMIN_USERNAME,
-    normalizedUsername:normalizeUsername(DEFAULT_ADMIN_USERNAME),
-    displayName:'Administrador',
-    role:'admin',
-    active:true,
-    salt,
-    passwordHash,
-    createdAt:now,
-    updatedAt:now,
-    lastLoginAt:null,
-    passwordChangedAt:null
+  const raw=localStorage.getItem(USERS_KEY);
+  if(raw===null)return true;
+  let users;
+  try{users=JSON.parse(raw);}catch{throw Error('No se pudieron leer las cuentas locales. Revisa la copia de seguridad.');}
+  if(!Array.isArray(users))throw Error('No se pudo validar el registro de cuentas de este equipo.');
+  return users.length===0;
+}
+export async function configureFirstAdmin(username,password){
+  privateAccess();
+  const name=String(username||'').trim();
+  if(!name||typeof password!=='string'||password.length<8)throw Error('Escribe un usuario y una contraseña de al menos ocho caracteres.');
+  if(!navigator.locks?.request)throw Error('La configuración inicial requiere un navegador actualizado con HTTPS.');
+  await navigator.locks.request('rpt-local-first-admin',async()=>{
+    if(!needsFirstAdmin())throw Error('Este equipo ya tiene cuentas configuradas. Inicia sesión.');
+    const salt=randomSalt(),passwordHash=await deriveHash(password,salt),now=new Date().toISOString();
+    if(!needsFirstAdmin())throw Error('Las cuentas cambiaron durante la configuración. Inicia sesión.');
+    writeJson(USERS_KEY,[{id:'usr_'+crypto.randomUUID(),username:name,normalizedUsername:normalizeUsername(name),displayName:name,
+      role:'admin',active:true,salt,passwordHash,createdAt:now,updatedAt:now,lastLoginAt:null,passwordChangedAt:now}]);
   });
-  writeJson(USERS_KEY, users);
 }
 
 export function getSession(){
@@ -135,7 +128,7 @@ export function logout(){
 
 export async function login(username, password){
   privateAccess();
-  await ensureDefaultAdmin();
+  if(needsFirstAdmin())throw Error('Primero configura la cuenta local de este equipo.');
   const users = readJson(USERS_KEY, []);
   const normalizedUsername = normalizeUsername(username);
   const userIndex = users.findIndex(item => item.normalizedUsername === normalizedUsername);
@@ -172,13 +165,13 @@ export async function login(username, password){
 
 export async function listUsers(){
   requireAdministration();
-  await ensureDefaultAdmin();
+  if(needsFirstAdmin())throw Error('Primero configura la cuenta local de este equipo.');
   return readJson(USERS_KEY, []).map(cleanUser);
 }
 
 export async function createUser({username, displayName, password, role='viewer'}){
   requireAdministration();
-  await ensureDefaultAdmin();
+  if(needsFirstAdmin())throw Error('Primero configura la cuenta local de este equipo.');
   const users = readJson(USERS_KEY, []);
   const normalizedUsername = normalizeUsername(username);
   if(!normalizedUsername) throw new Error('Escribe un nombre de usuario.');
@@ -271,36 +264,6 @@ export async function deleteUser(userId){
     throw new Error('No puedes eliminar el único administrador.');
   }
   writeJson(USERS_KEY, users.filter(item => item.id !== userId));
-}
-
-export async function resetDefaultAdmin(){
-  requireAdministration();
-  await ensureDefaultAdmin();
-  const users = readJson(USERS_KEY, []);
-  const index = users.findIndex(item => item.normalizedUsername === normalizeUsername(DEFAULT_ADMIN_USERNAME));
-  if(index === -1) throw new Error('No se encontró el usuario Admin.');
-  const salt = randomSalt();
-  const passwordHash = await deriveHash(DEFAULT_ADMIN_PASSWORD, salt);
-  const now = new Date().toISOString();
-  users[index] = {
-    ...users[index],
-    username:DEFAULT_ADMIN_USERNAME,
-    normalizedUsername:normalizeUsername(DEFAULT_ADMIN_USERNAME),
-    displayName:users[index].displayName || 'Administrador',
-    role:'admin',
-    active:true,
-    salt,
-    passwordHash,
-    passwordChangedAt:now,
-    updatedAt:now
-  };
-  writeJson(USERS_KEY, users);
-  return cleanUser(users[index]);
-}
-
-export function getDefaultCredentials(){
-  privateAccess();
-  return {username:DEFAULT_ADMIN_USERNAME, password:DEFAULT_ADMIN_PASSWORD};
 }
 
 export async function verifyAdministratorPassword(password){

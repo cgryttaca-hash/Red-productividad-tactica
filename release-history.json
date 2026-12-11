@@ -6,6 +6,17 @@
   },
   "releases": [
     {
+      "version": "6.1.5",
+      "displayVersion": "1.0",
+      "date": "2026-12-10",
+      "title": "Edición final 1.0",
+      "changes": [
+        "Configuración privada de la primera cuenta local.",
+        "Limpieza verificada de recursos y caché.",
+        "Aviso informativo y presentación compacta."
+      ]
+    },
+    {
       "version": "6.1.4",
       "displayVersion": "1.0",
       "date": "2026-12-10",
@@ -15,154 +26,6 @@
         "Orden cronológico y fidelidad al registro publicado.",
         "Navegación y actualizaciones simplificadas."
       ]
-    },
-    {
-      "version": "6.1.3",
-      "date": "2026-12-09",
-      "title": "Colores de programación y navegación",
-      "changes": [
-        "Agenda recupera los colores originales según la fecha de Colombia.",
-        "Inicio presenta los tres módulos operativos."
-      ]
-    },
-    {
-      "version": "6.1.2",
-      "date": "2026-12-09",
-      "title": "Escala compacta y detección automática de versiones",
-      "changes": [
-        "Densidad visual recuperada sin cambiar la operación.",
-        "Consulta automática y verificada de la versión publicada al abrir.",
-        "Carga de scripts en paralelo y reutilización de recursos verificados."
-      ]
-    },
-    {
-      "version": "6.1.1",
-      "date": "2026-12-09",
-      "title": "Rediseño corporativo y administración centralizada",
-      "changes": [
-        "Inicio con cuatro accesos y operación conservada.",
-        "Herramientas, calendario e indicadores en el espacio administrativo protegido.",
-        "Sistema visual coherente para operación, consulta móvil y administración."
-      ]
-    },
-    {
-      "version": "6.1.0",
-      "date": "2026-12-08",
-      "title": "Operación y analítica integradas",
-      "changes": [
-        "Dashboard ejecutivo conectado a la programación existente.",
-        "Calendario, agenda del día y métricas con exportación.",
-        "Ocupación condicionada a catálogo y horarios reales."
-      ]
-    },
-    {
-      "version": "6.0.3",
-      "date": "2026-12-08",
-      "title": "Arranque y recuperación sin bloqueo general",
-      "changes": [
-        "Arranque con diagnóstico recuperable y acceso de emergencia.",
-        "Actualizaciones sin reintentos automáticos que inmovilicen la pantalla.",
-        "Conservación de cuentas, Excel, Minuta y Agenda Móvil."
-      ]
-    },
-    {
-      "version": "6.0.2",
-      "date": "2026-12-08",
-      "description": "Recupera el acceso y las funciones originales de 5.0 sin exigir la nueva API empresarial.",
-      "validation": "Recuperación y conservación de datos documentadas en INFORME_RECUPERACION_6.0.2.md.",
-      "files": [
-        {
-          "path": "Acceso, Eventos, Minuta, Agenda Móvil y administración",
-          "change": "Funcionamiento original de la publicación 5.0"
-        },
-        {
-          "path": "recuperar_acceso.htm",
-          "change": "Recuperación pública que puede abrirse aunque la ventana anterior esté bloqueada"
-        },
-        {
-          "path": "sw.js / release.json",
-          "change": "Versión de recuperación verificada y compatible con el gestor PWA"
-        }
-      ]
-    },
-    {
-      "version": "6.0.1",
-      "date": "2026-12-08",
-      "description": "Corrige la integridad al publicar desde Windows en GitHub: finales LF antes de calcular SHA-256.",
-      "validation": "Verificación de bytes, publicación por Git y prueba PWA documentadas en el informe 6.0.1.",
-      "files": [
-        {
-          "path": "tools/build.py",
-          "change": "Normalizar antes de calcular hashes y escribir metadatos sin conversión automática de saltos de línea"
-        },
-        {
-          "path": ".gitattributes",
-          "change": "Finales LF explícitos y formatos binarios protegidos"
-        },
-        {
-          "path": "release.json / sw.js",
-          "change": "Regenerados a partir de los bytes finales"
-        },
-        {
-          "path": "js/release-info.js / js/system-version.js",
-          "change": "Versión 6.0.1 coherente con el descriptor"
-        },
-        {
-          "path": "tests/integrity_publish.py",
-          "change": "Regresión Windows → Git con core.autocrlf true y false"
-        }
-      ]
-    },
-    {
-      "version": "6.0.0",
-      "date": "2026-12-08",
-      "description": "Sesiones y permisos de servidor, programación versionada, administración, calendario y diseño corporativo.",
-      "validation": "Pruebas locales; servicios de producción pendientes de configuración y despliegue.",
-      "files": [
-        {
-          "path": "functions/",
-          "change": "API nueva de autenticación, permisos, sesiones, usuarios, datos, respaldos y auditoría"
-        },
-        {
-          "path": "js/core/",
-          "change": "Acceso protegido antes de ejecutar controladores, API y apariencia"
-        },
-        {
-          "path": "js/services/",
-          "change": "Fuente oficial con revisión, conflictos y migración"
-        },
-        {
-          "path": "js/enterprise-admin.js",
-          "change": "Centro de control con ocho secciones operativas"
-        },
-        {
-          "path": "js/enterprise-events.js",
-          "change": "Calendario, filtros, formularios y exportación"
-        },
-        {
-          "path": "css/enterprise-v6.css",
-          "change": "Componentes, apariencia adaptable y modo oscuro"
-        },
-        {
-          "path": "js/excel-sync.js",
-          "change": "Lector conservado; confirmación, validación de servidor y respaldo antes de reemplazar"
-        },
-        {
-          "path": "js/agenda-movil.js",
-          "change": "Consistencia de publicación vacía; regla alimentaria conservada"
-        },
-        {
-          "path": "firestore.rules / storage.rules",
-          "change": "Separación entre publicación pública y datos privados"
-        }
-      ]
-    },
-    {
-      "version": "5.0.0",
-      "date": "2026-12-05",
-      "description": "Base oficial entregada: modernización visual y funcionamiento anterior.",
-      "validation": "ZIP original preservado; recuperación manual disponible.",
-      "files": []
     }
   ]
 }
