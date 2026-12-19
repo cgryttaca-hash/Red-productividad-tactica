@@ -1,10 +1,12 @@
 # Instalación y actualización de Red de Productividad Táctica 1.0
 
-Esta edición consolida la primera entrega 1.0. La aplicación muestra **1.0**. El gestor conserva la secuencia técnica y reconoce esta entrega como **6.1.8**. Un equipo que inicia la descarga con una versión 6.x puede mostrar ese número antes de pasar a 1.0.
+Esta edición consolida la primera entrega 1.0. La aplicación muestra **1.0**. El gestor conserva la secuencia técnica y reconoce esta entrega como **6.1.9**. Un equipo que inicia la descarga con una versión 6.x puede mostrar ese número antes de pasar a 1.0.
+
+Consulta [Ventanas y temporadas](docs/VENTANAS_6.1.9.md) para publicar la configuración desde Ctrl + M.
 
 ## Ejecutar una copia local
 
-Descomprime RPT_6.1.8_PROYECTO.zip, abre una terminal en la carpeta que contiene `package.json` y ejecuta los siguientes comandos con Python 3.
+Descomprime RPT_6.1.9_PROYECTO.zip, abre una terminal en la carpeta que contiene `package.json` y ejecuta los siguientes comandos con Python 3.
 
 ```sh
 python tools/build.py
@@ -70,7 +72,7 @@ firebase deploy --only functions:agendaPush,functions:dispatchFoodAlert,function
 
 ## Preparar la próxima versión
 
-1. En `package.json`, avanzar la versión comercial y la compilación. Por ejemplo, la próxima corrección puede identificarse como **1.0.1** con compilación **6.1.8**. Registrar ambos valores y los cambios al comienzo de `release-history.json`.
+1. En `package.json`, avanzar la versión comercial y la compilación. Por ejemplo, la próxima corrección puede identificarse como **1.0.1** con compilación **6.1.9**. Registrar ambos valores y los cambios al comienzo de `release-history.json`.
 2. Desde la raíz del proyecto, ejecutar `python tools/build.py`. Cada recurso se normaliza y verifica antes de copiarlo a `dist`. El constructor exige que la versión y el historial coincidan y que la compilación avance.
 3. Publicar el contenido verificado de `dist`, preservando el archivo de datos mutable existente. Una compilación publicada debe conservar sus bytes. Si se corrige un archivo, crear otra compilación.
 4. Si falla la verificación, corregir el archivo señalado o completar la publicación. Volver a **Comprobar actualización**. El gestor conserva la versión activa. **Volver a la versión anterior** requiere acceso administrativo y una copia anterior verificada en ese equipo.

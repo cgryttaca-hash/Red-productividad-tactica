@@ -6,6 +6,16 @@
   },
   "releases": [
     {
+      "version": "6.1.9",
+      "displayVersion": "1.0",
+      "date": "2026-12-19",
+      "title": "Publicación desde Super Admin",
+      "changes": [
+        "Disponibilidad de ventanas en todos los dispositivos conectados.",
+        "Temporadas del inicio por mes, fechas o elección manual."
+      ]
+    },
+    {
       "version": "6.1.8",
       "displayVersion": "1.0",
       "date": "2026-12-19",

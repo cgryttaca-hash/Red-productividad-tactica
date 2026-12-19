@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="css/enterprise-refinements.css" media="screen">
 <link rel="stylesheet" href="css/interface-polish.css" media="screen">
 <link rel="stylesheet" href="css/technical-workspace.css"><link rel="icon" type="image/svg+xml" href="assets/ui/settings.svg"><link rel="stylesheet" href="css/interaction-polish.css" media="screen"><script src="js/page-start.js"></script><link rel="stylesheet" href="css/enterprise-v5.css" media="screen">
-<link rel="stylesheet" href="css/operations.css" media="screen"><link rel="stylesheet" href="css/corporate-611.css" media="screen"><link rel="stylesheet" href="css/rpt-1.css" media="screen"></head>
+<link rel="stylesheet" href="css/operations.css" media="screen"><link rel="stylesheet" href="css/corporate-611.css" media="screen"><link rel="stylesheet" href="css/rpt-1.css" media="screen"><link rel="stylesheet" href="css/site-admin.css" media="screen"></head>
 <body class="rpt-visual-610">
 <header class="tool-header"><div class="tool-header-inner">
 <a class="tool-brand" href="administracion.html"><strong>GESTIÓN DE EVENTOS</strong><small>Configuración general</small></a>
@@ -31,6 +31,7 @@
 <section class="tool-hero"><div><span class="tool-eyebrow">ADMINISTRACIÓN DEL SISTEMA</span><h1>Configuración</h1><p>Configura los escenarios, programa mantenimientos y comprueba la versión instalada.</p></div>
 <div class="tool-actions"><button class="btn" data-install-app hidden type="button">Instalar aplicación</button></div></section>
 
+<section id="siteAdmin"></section>
 <section id="operationsSettings"></section><section id="maintenanceAdminUI"></section>
 <section class="card" style="margin-top:20px"><header class="card-header"><div><span>ACTUALIZACIONES</span><h2>Versiones verificadas</h2><p>La descarga es automática. La activación espera a que termines de editar en todas las pestañas.</p></div></header><div class="card-body"><div class="grid cols-2"><p>Versión activa: <strong id="activeRelease">Comprobando…</strong></p><p>Versión anterior: <strong id="previousRelease">Comprobando…</strong></p></div><div class="tool-actions"><button id="checkSystemUpdate" type="button" class="btn primary">Comprobar actualización</button><button id="restoreSystemVersion" type="button" class="btn" disabled>Volver a la versión anterior</button><a class="btn" href="recuperacion.html">Recuperación</a></div><p id="updateSystemMessage" class="message info" role="status" aria-live="polite">Preparando el gestor…</p></div></section>
 
@@ -41,6 +42,6 @@
 </section>
 <footer class="version-footer"><span>Configuración protegida para administradores.</span><span>Los cambios de mantenimiento se guardan en Firebase.</span></footer>
 </main>
-<script type="module" src="js/configuracion.js"></script><script type="module" src="js/pwa.js"></script>
+<script type="module" src="js/configuracion.js"></script><script type="module" src="js/site-admin.js"></script><script type="module" src="js/pwa.js"></script>
 <script type="module" src="js/loading.js"></script>
 <script defer src="js/admin-shortcut.js"></script><script type="module" src="js/operations-settings.js"></script><script type="module" src="js/corporate-ui.js"></script><script type="module" src="js/storage-notice.js"></script></body></html>

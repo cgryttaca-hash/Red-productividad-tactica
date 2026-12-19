@@ -1,6 +1,9 @@
 rules_version = '2';
 service cloud.firestore {
  match /databases/{database}/documents {
+  match /eventos_meta/mantenimiento {
+    allow create, update: if request.auth != null && request.auth.uid == 'demo-rpt-owner';
+  }
   match /eventos_meta/{document} { allow read: if request.auth != null; }
   match /eventos_publicos/{document} { allow read: if request.auth != null; }
  }

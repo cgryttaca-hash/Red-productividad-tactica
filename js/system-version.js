@@ -1,6 +1,6 @@
 export const SYSTEM_VERSION = '1.0';
 export const RELEASE_DATE = '2026-12-19';
-export const RELEASE_NAME = "Actualización visual y Navidad en el inicio";
+export const RELEASE_NAME = "Publicación desde Super Admin";
 export const PROTECTED_MODULES = Object.freeze({
   "eventos.html": "83754eb7111a44d864efb69200b7075633c430139808a6be92ebb8b14b444886",
   "js/eventos.js": "f57c3a5fe7bee765e97f4620475c178204f7fdea5149047c9594920245595606",

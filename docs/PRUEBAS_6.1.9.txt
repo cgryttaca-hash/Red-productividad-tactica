@@ -1,0 +1,63 @@
+Red de Productividad Táctica 1.0 · Compilación 6.1.9
+19 de diciembre de 2026
+
+GUÍA DE USO
+
+Después de publicar el ZIP web una vez, entra con Ctrl + M, valida tu contraseña y abre Configuración y mantenimiento. En Ventanas y temporadas conecta la cuenta propietaria de Firebase si aún no está conectada. Activa o desactiva los accesos, elige el modo y pulsa Publicar en todos los dispositivos. Revisa el resumen y pulsa Confirmar y enviar.
+
+Cada publicación distribuye una configuración. Los cambios no requieren otro ZIP mientras uses los temas y ventanas disponibles. Los equipos con la versión 6.1.9 conectados al mismo Firebase aplican la configuración recibida. Los demás la reciben al abrir o reconectar. La confirmación indica que el servidor recibió los cambios. No contabiliza los dispositivos que los han aplicado.
+
+Las ventanas controladas son Agenda de Eventos, Minuta, Agenda Móvil y Agendas para copiar. El bloqueo de Minuta cubre su pantalla para compartir. El Centro operativo y el acceso mediante Ctrl + M permanecen disponibles. Los bloqueos programados de mantenimiento se gestionan por separado.
+
+Los temas disponibles son Institucional, Halloween y Navidad. Solo aparecen en el inicio. El modo automático usa Halloween en octubre y Navidad en diciembre inicialmente. Puedes asignar un tema a cada mes, fijar uno manualmente o elegirlo por fechas. El intervalo incluye el último día según la hora de Bogotá.
+
+PRUEBAS
+
+Se probaron perfiles separados en Chrome con Firebase Authentication y Firestore en emuladores locales. Se usaron cuentas de ensayo y los siguientes controles pasaron.
+
+• Ctrl + M y validación de la cuenta propietaria local de ensayo
+• cliente sin permiso de escritura, Inicio, Minuta y móvil conectados
+• bloqueo en vivo, enlaces directos y conservación del borrador
+• sin ventanas conserva Ctrl + M, campos del documento intactos
+• reactivación sin recargar y recepción al reconectar
+• intervalo inclusivo, validación de fechas, tema manual e impedimento de sobrescritura
+
+También se comprobaron los 12 meses, los cuatro límites del intervalo, la apertura de Agendas, Minuta y su vista para compartir por enlace directo, el calendario, los atajos, los renglones de alimentación, la lectura de XLSX de prueba, la carga del sistema y la protección de cambios pendientes. Se probó la actualización desde 6.1.7 y 6.1.8 con una descarga incompleta y después con el paquete correcto.
+
+Se revisaron 669 referencias internas sin faltantes. Se verificaron las 207 huellas de recursos dentro de ambos ZIP. Se conservaron los archivos operativos de Agenda, Minuta y Agenda Móvil, el importador, las credenciales y la configuración de Firebase.
+
+CAMBIOS EN LA PUBLICACIÓN
+
+Se conservaron 194 archivos idénticos a 6.1.8. Los 12 archivos modificados son
+
+administracion.html
+configuracion.html
+css/navidad.css
+js/admin-shortcut.js
+js/maintenance-client.js
+js/maintenance-guard.js
+js/operating-center.js
+js/release-info.js
+js/system-version.js
+release-history.json
+release.json
+sw.js
+
+Los cinco archivos nuevos son
+
+assets/operations/luna.svg
+css/site-admin.css
+js/site-access.js
+js/site-admin.js
+js/site-control.js
+
+El proyecto incluye también los cambios de versión y documentación, las pruebas y una regla exclusiva de los emuladores para la cuenta de ensayo.
+
+ALCANCE
+
+Primera publicación manual del ZIP web en la misma ruta del sitio, conservando data/eventos_publicos.json y los archivos propios del despliegue. El ZIP de proyecto contiene datos de ejemplo. No se publicó el sitio ni se modificaron Firebase ni sus reglas de producción. El documento eventos_meta/mantenimiento necesita permitir la lectura a los clientes autorizados y que la cuenta propietaria escriba el campo siteControl. No publiques las reglas de emulación.
+
+El bloqueo es un control de la interfaz, incluidos sus accesos por URL. No elimina los datos locales ni cambia los permisos de lectura del servidor. Un dispositivo sin conexión no puede recibir órdenes nuevas. Usa su última configuración conocida y, si no dispone de ella, conserva la disponibilidad anterior.
+
+SHA-256 del ZIP de publicación
+98eced37acab18ad99d3dd888f020fc391e2766c2a91b91ae99ad8455d258af6

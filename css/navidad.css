@@ -73,3 +73,22 @@
   .diciembre .corp-home::before,.diciembre .corp-home::after,
   .diciembre .corp-home-intro::before,.diciembre .corp-home-intro::after {display:none}
 }
+
+@media screen {
+  html[data-page=index].octubre body.corp-home {min-height:100vh;background:linear-gradient(150deg,#ebe8f6,#fff5ea 66%,#f4e4d8)!important}
+  html.octubre .corp-home-intro {position:relative;isolation:isolate;overflow:hidden}
+  html.octubre .corp-home-intro::before {
+    content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
+    background:url('../assets/operations/luna.svg') right bottom / auto 100% no-repeat,linear-gradient(110deg,#1e193681,#3b265bb5);
+  }
+  html.octubre .corp-home-intro .corp-eyebrow{color:#ffda8f}
+  html.octubre .corp-home .corp-home-icon {background:#fff0db}
+  html.rpt-corporate-611 .corp-home .corp-home-accesses[data-visible="0"] {display:none}
+  #rptNoWindows{padding:18px;border:1px solid #d3e2ed;border-radius:12px;background:white;color:#18374f}
+  @media(min-width:741px){
+    html.rpt-corporate-611 .corp-home .corp-home-accesses[data-visible="2"] {grid-template-columns:repeat(2,minmax(0,1fr))}
+    html.rpt-corporate-611 .corp-home .corp-home-accesses[data-visible="1"] {grid-template-columns:minmax(0,1fr)}
+  }
+  @media(max-width:1000px){html.octubre .corp-home-intro::before{background-size:47% auto,cover}}
+  @media(max-width:700px){html.octubre .corp-home-intro::before{background-size:32% auto,cover;background-position:right -8px top 0,center}}
+}

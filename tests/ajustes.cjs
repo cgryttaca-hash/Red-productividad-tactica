@@ -87,7 +87,7 @@ async function agenda(browser){
 }
 async function updates(browser){
  const p=await start(browser,true);
- await p.waitForFunction(()=>navigator.serviceWorker.controller&&window.RPTUpdates?.state.publishedVersion==='6.1.8');
+ await p.waitForFunction(()=>navigator.serviceWorker.controller&&window.RPTUpdates?.state.publishedVersion==='6.1.9');
  served=path.resolve(__dirname,'../../qa-release-next/dist');
  await p.evaluate(()=>RPTUpdates.check());await p.waitForSelector('#pwaApplyUpdate:enabled',{timeout:60000});
  const banner=p.locator('#pwaUpdateNotice');
@@ -108,7 +108,7 @@ async function updates(browser){
    assert.match(await card.innerText(),/1\.0\.1/);
    await p.screenshot({path:path.join(out,'espera-'+width+'.png')});
  }
- await p.waitForFunction(()=>window.RPTUpdates?.version==='6.1.9'&&window.RPTPageLoad.state.ready,null,{timeout:45000});
+ await p.waitForFunction(()=>window.RPTUpdates?.version==='6.1.10'&&window.RPTPageLoad.state.ready,null,{timeout:45000});
  console.log('OK cuenta atrás centrada, aviso anterior oculto, reapertura automática verificada en la simulación');
 }
 (async()=>{fs.mkdirSync(out,{recursive:true});await new Promise(r=>server.listen(9557,'127.0.0.1',r));const browser=await chromium.launch({channel:'chrome',headless:true});

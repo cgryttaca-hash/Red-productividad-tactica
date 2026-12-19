@@ -19,7 +19,7 @@
  window.__RPT_COPY_AGENDA_SHORTCUT__=true;
  document.addEventListener('keydown',event=>{
   if(event.defaultPrevented||event.isComposing||!event.ctrlKey||event.altKey||event.shiftKey||event.metaKey||event.key.toLowerCase()!=='a')return;
-  if(!window.RPTNavigation?.session()||window.RPTNavigation.safePage('agendas.html')!=='agendas.html')return;
+  if(document.documentElement.classList.contains('rpt-off-agendas')||!window.RPTNavigation?.session()||window.RPTNavigation.safePage('agendas.html')!=='agendas.html')return;
   if(location.pathname.endsWith('/agendas.html')||event.composedPath().some(node=>node instanceof Element&&(node.matches('input,textarea,select,[role="textbox"],[role="combobox"]')||node.isContentEditable)))return;
   event.preventDefault();if(event.repeat)return;
   const agenda=window.open('agendas.html','rptAgendasProgramadas');

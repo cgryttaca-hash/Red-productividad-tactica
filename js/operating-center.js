@@ -1,9 +1,20 @@
 const byId=id=>document.getElementById(id);
-const mesColombia=new Intl.DateTimeFormat('en-US',{month:'numeric',timeZone:'America/Bogota'});
+import {subscribe} from './maintenance-client.js';
+import {controls,themeAt} from './site-control.js';
+let settings=controls();
+function season(){
+ const theme=themeAt(settings);
+ document.documentElement.classList.toggle('diciembre',theme==='navidad');
+ document.documentElement.classList.toggle('octubre',theme==='halloween');
+}
+subscribe(state=>{settings=controls(state.config?.siteControl);season();});
 function clock(){const now=new Date();
- document.documentElement.classList.toggle('diciembre',mesColombia.format(now)==='12');
+ season();
  byId('todayLabel').textContent=now.toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long',timeZone:'America/Bogota'});byId('reloj').textContent=now.toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit',timeZone:'America/Bogota'});}
-clock();const timer=setInterval(()=>{if(!document.hidden)clock();},30000);window.addEventListener('pagehide',()=>clearInterval(timer),{once:true});document.addEventListener('visibilitychange',()=>{if(!document.hidden)clock();});
+function startClock(){clock();return setInterval(()=>{if(!document.hidden)clock();},30000);}
+let timer=startClock();
+window.addEventListener('pagehide',()=>clearInterval(timer));
+window.addEventListener('pageshow',e=>{if(e.persisted)timer=startClock();});document.addEventListener('visibilitychange',()=>{if(!document.hidden)clock();});
 byId('logoutButton').addEventListener('click',async()=>{const{logout}=await import('./local-auth.js');logout();location.replace('login.html');});
 function script(path){return new Promise((resolve,reject)=>{const node=document.createElement('script');node.src=path;node.onload=resolve;node.onerror=reject;document.head.append(node);});}
 let excelStarted=false,firebaseStarted=false,backgroundTask,backgroundAgain=false;
