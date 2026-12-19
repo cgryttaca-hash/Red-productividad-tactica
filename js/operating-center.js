@@ -1,5 +1,8 @@
 const byId=id=>document.getElementById(id);
-function clock(){const now=new Date();byId('todayLabel').textContent=now.toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long',timeZone:'America/Bogota'});byId('reloj').textContent=now.toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit',timeZone:'America/Bogota'});}
+const mesColombia=new Intl.DateTimeFormat('en-US',{month:'numeric',timeZone:'America/Bogota'});
+function clock(){const now=new Date();
+ document.documentElement.classList.toggle('diciembre',mesColombia.format(now)==='12');
+ byId('todayLabel').textContent=now.toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long',timeZone:'America/Bogota'});byId('reloj').textContent=now.toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit',timeZone:'America/Bogota'});}
 clock();const timer=setInterval(()=>{if(!document.hidden)clock();},30000);window.addEventListener('pagehide',()=>clearInterval(timer),{once:true});document.addEventListener('visibilitychange',()=>{if(!document.hidden)clock();});
 byId('logoutButton').addEventListener('click',async()=>{const{logout}=await import('./local-auth.js');logout();location.replace('login.html');});
 function script(path){return new Promise((resolve,reject)=>{const node=document.createElement('script');node.src=path;node.onload=resolve;node.onerror=reject;document.head.append(node);});}

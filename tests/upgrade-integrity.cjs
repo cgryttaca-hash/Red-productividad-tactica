@@ -1,7 +1,7 @@
 const fs=require('node:fs'),http=require('node:http'),path=require('node:path'),assert=require('node:assert/strict');
 const {chromium}=require(process.env.RPT_PLAYWRIGHT||'playwright');
-const from=process.env.RPT_UPGRADE_FROM||'6.1.6';
-const base=path.resolve(process.env.RPT_UPGRADE_BASE||path.join(__dirname,from==='6.1.5'?'../../v615':'../../v616')),target=path.resolve(__dirname,'../dist'),checks=[];
+const from=process.env.RPT_UPGRADE_FROM||'6.1.7';
+const base=path.resolve(process.env.RPT_UPGRADE_BASE||path.join(__dirname,from==='6.1.7'?'../../v617':'../../v616')),target=path.resolve(__dirname,'../dist'),checks=[];
 const types={'.js':'text/javascript','.css':'text/css','.htm':'text/html','.html':'text/html','.json':'application/json','.woff2':'font/woff2','.svg':'image/svg+xml','.png':'image/png'};
 let root=base,incomplete=false;
 const server=http.createServer((req,res)=>{
@@ -27,11 +27,11 @@ async function check(name,test){await test();checks.push({name,result:'passed'})
     await p.waitForFunction(()=>window.RPTUpdates?.state.failure?.code==='INTEGRITY',null,{timeout:45000});
     const s=await p.evaluate(()=>RPTUpdates.status());assert.equal(s.active.version,from);assert.equal(s.failure.resource,'css/rpt-1.css');
   });
-  await check('Reintentar tras una publicación completa instala 6.1.7 y conserva los datos locales',async()=>{
+  await check('Reintentar tras una publicación completa instala 6.1.8 y conserva los datos locales',async()=>{
     incomplete=false;await p.evaluate(()=>window.RPTUpdates.check());
-    await p.waitForFunction(()=>window.RPTUpdates?.version==='6.1.7'&&window.RPTPageLoad?.state.ready,null,{timeout:70000});
+    await p.waitForFunction(()=>window.RPTUpdates?.version==='6.1.8'&&window.RPTPageLoad?.state.ready,null,{timeout:70000});
     const result=await p.evaluate(async()=>({s:await RPTUpdates.status(),rows:localStorage.getItem('eventData')}));
-    assert.equal(result.rows,'[]');assert.equal(result.s.active.version,'6.1.7');assert.ok(result.s.active.verified);assert.equal(result.s.previous.version,from);assert.ok(result.s.details.reused>0);
+    assert.equal(result.rows,'[]');assert.equal(result.s.active.version,'6.1.8');assert.ok(result.s.active.verified);assert.equal(result.s.previous.version,from);assert.ok(result.s.details.reused>0);
   });
   await ctx.close();
  }finally{await browser.close();server.close();fs.writeFileSync(path.join(__dirname,'artifacts','upgrade-integrity-'+from+'.json'),JSON.stringify({checks},null,2));}

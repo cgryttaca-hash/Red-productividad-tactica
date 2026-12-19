@@ -6,6 +6,16 @@
   },
   "releases": [
     {
+      "version": "6.1.8",
+      "displayVersion": "1.0",
+      "date": "2026-12-19",
+      "title": "Actualización visual y Navidad en el inicio",
+      "changes": [
+        "Pantalla de carga durante la actualización del sistema.",
+        "Copos de nieve en el Centro operativo durante diciembre."
+      ]
+    },
+    {
       "version": "6.1.7",
       "displayVersion": "1.0",
       "date": "2026-12-19",

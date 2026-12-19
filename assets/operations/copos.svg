@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 440" fill="none">
+  <defs>
+    <path id="branch" d="M0 0V-20M-5-16L0-11L5-16M-4-10L0-6L4-10" />
+    <path id="leaf" d="M0 0V-19M-6-15L0-9L6-15M0-19l-2 3 2 3 2-3Z"/>
+    <g id="ice" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.45">
+      <use href="#branch"/><use href="#branch" transform="rotate(60)"/><use href="#branch" transform="rotate(120)"/>
+      <use href="#branch" transform="rotate(180)"/><use href="#branch" transform="rotate(240)"/><use href="#branch" transform="rotate(300)"/>
+    </g>
+    <g id="star" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.15">
+      <use href="#leaf"/><use href="#leaf" transform="rotate(60)"/><use href="#leaf" transform="rotate(120)"/>
+      <use href="#leaf" transform="rotate(180)"/><use href="#leaf" transform="rotate(240)"/><use href="#leaf" transform="rotate(300)"/>
+      <path d="M0-6L5.2-3V3L0 6L-5.2 3V-3Z"/>
+    </g>
+    <path id="light" fill="currentColor" d="M0-6Q.4-.4 5 0Q.4.4 0 6Q-.4.4-5 0Q-.4-.4 0-6Z"/>
+  </defs>
+  <g color="#699ec3">
+    <use href="#star" transform="translate(43 94) rotate(-9) scale(1.07)"/>
+    <use href="#ice" transform="translate(179 192) rotate(16) scale(.68)"/>
+    <use href="#ice" transform="translate(423 66) rotate(23) scale(.49)"/>
+    <use href="#star" transform="translate(530 268) rotate(26) scale(.8)"/>
+    <use href="#ice" transform="translate(89 370) rotate(8) scale(.46)"/>
+    <use href="#ice" transform="translate(364 322) rotate(-17) scale(.92)"/>
+  </g>
+  <g color="#94b9d3">
+    <use href="#ice" transform="translate(290 39) scale(.52)"/>
+    <use href="#star" transform="translate(339 152) rotate(7) scale(.64)"/>
+    <use href="#ice" transform="translate(42 263) rotate(-12) scale(.48)"/>
+    <use href="#star" transform="translate(230 355) rotate(27) scale(.76)"/>
+    <use href="#ice" transform="translate(517 400) rotate(5) scale(.6)"/>
+  </g>
+  <g color="#cfaa68">
+    <use href="#light" x="137" y="40"/><use href="#light" x="272" y="245"/>
+    <use href="#light" x="560" y="168"/><use href="#light" x="440" y="367"/>
+    <use href="#light" x="389" y="195"/><use href="#light" x="52" y="326"/>
+  </g>
+</svg>

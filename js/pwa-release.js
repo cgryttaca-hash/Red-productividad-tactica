@@ -1,7 +1,7 @@
 import {readPublishedRelease,compareVersions} from './release-probe.js';
 import {isInstalledContext,isAppleMobile} from './pwa-context.js';
 import {RELEASE_VERSION,displayRelease,rememberLabel} from './release-info.js';
-import {reasons,lock,unlock} from './update-safety.js';
+import {reasons,lock,unlock,prepareUpdateStyles} from './update-safety.js';
 const appRoot=new URL('../',import.meta.url);
 if(!window.__RPT_PWA_STARTED__){
   window.__RPT_PWA_STARTED__=true;
@@ -26,10 +26,19 @@ if(!window.__RPT_PWA_STARTED__){
   function detailsState(details){if(!details)return;const changed=state.detectedAt!==details.detectedAt,activated=[...(details.history||[])].reverse().find(e=>e.phase==='activated')?.at;update({startedAt:changed?details.detectedAt:state.startedAt||details.detectedAt,finishedAt:details.phase==='activated'?Math.max(activated||0,state.last?.version===details.changes?.toVersion?state.last.finishedAt||0:0)||null:changed?null:state.finishedAt,newVersion:details.changes?.toVersion||state.newVersion,changes:details.changes,detectedAt:details.detectedAt,downloaded:details.downloaded,verified:details.verified,total:details.total,history:details.history||[]});}
   function installationState(){const value={installed:isInstalledContext(),justInstalled,canPrompt:Boolean(deferredPrompt&&!isInstalledContext()&&!isAppleMobile())};const before=JSON.stringify(window.__RPT_PWA_STATE__);window.__RPT_PWA_STATE__=value;document.querySelectorAll('[data-install-app]').forEach(button=>button.hidden=!value.canPrompt);if(before!==JSON.stringify(value))window.dispatchEvent(new CustomEvent('rptPwaStateChanged',{detail:value}));}
   function rpc(worker,type,extra={}){return new Promise((resolve,reject)=>{if(!worker)return reject(new Error('No hay un gestor activo. Abre la aplicación con HTTPS y conexión.'));const channel=new MessageChannel(),timer=setTimeout(()=>{channel.port1.close();reject(new Error('No se pudo comprobar esta versión. Guarda tu trabajo, cierra las pestañas del sistema y vuelve a abrirlo.'));},type==='RPT_RELEASE_STATUS'?3500:45000);channel.port1.onmessage=event=>{clearTimeout(timer);channel.port1.close();resolve(event.data);};worker.postMessage({type,...extra},[channel.port2]);});}
-  function showNotice(text){if(!notice){notice=document.createElement('div');notice.id='pwaUpdateNotice';notice.setAttribute('role','status');const description=document.createElement('span');description.id='pwaUpdateDescription';const apply=document.createElement('button');apply.id='pwaApplyUpdate';apply.type='button';apply.textContent='Aplicar actualización';apply.addEventListener('click',applyUpdate);const later=document.createElement('button');later.type='button';later.textContent='Más tarde';later.addEventListener('click',()=>{notice.hidden=true;if(notice.dataset.release)sessionStorage.setItem('rptUpdateDismissed',notice.dataset.release);});notice.append(description,apply,later);document.body.append(notice);}notice.hidden=false;byId('pwaUpdateDescription').textContent=text;byId('pwaApplyUpdate').disabled=!registration?.waiting&&!switchTarget;}
+  function showNotice(text){
+    if(window.RPTUpdateGuard?.locked)return;
+    prepareUpdateStyles();
+    if(!notice){notice=document.createElement('div');notice.id='pwaUpdateNotice';notice.setAttribute('role','status');const description=document.createElement('span');description.id='pwaUpdateDescription';const apply=document.createElement('button');apply.id='pwaApplyUpdate';apply.type='button';apply.textContent='Aplicar actualización';apply.addEventListener('click',applyUpdate);const later=document.createElement('button');later.type='button';later.textContent='Más tarde';later.addEventListener('click',()=>{notice.hidden=true;if(notice.dataset.release)sessionStorage.setItem('rptUpdateDismissed',notice.dataset.release);});notice.append(description,apply,later);document.body.append(notice);}notice.hidden=false;byId('pwaUpdateDescription').textContent=text;byId('pwaApplyUpdate').disabled=!registration?.waiting&&!switchTarget;}
   function announceRelease(text,key){
     const fresh=lastOffered!==key;lastOffered=key;
-    if(fresh&&sessionStorage.getItem('rptUpdateDismissed')!==key)showNotice(text);
+    if(window.RPTUpdateGuard?.locked)return;
+    // La aplicación automática pasa directamente a la pantalla de carga.
+    if(preferences.automatic!==false&&!document.hidden&&!reasons().length&&!automaticAttempts.has(registration?.waiting)){
+      if(notice)notice.hidden=true;
+      return;
+    }
+    if((fresh||!notice||notice.hidden)&&sessionStorage.getItem('rptUpdateDismissed')!==key)showNotice(text);
     else if(notice){byId('pwaUpdateDescription').textContent=text;byId('pwaApplyUpdate').disabled=!registration?.waiting&&!switchTarget;}
     if(notice)notice.dataset.release=key;
   }
@@ -46,7 +55,7 @@ if(!window.__RPT_PWA_STARTED__){
     if(nonce&&window.RPTUpdateGuard.locked&&(result.code==='IN_PROGRESS'||result.message==='Otra actualización está en curso.'))return;
     finishAttempt(result.message,{error:result.code==='INCOMPLETE'||result.code==='ACTIVATION_FAILED'});
   }
-  async function applyUpdate(){if(applying||window.RPTUpdateGuard?.locked)return;applying=true;try{const pending=reasons();if(pending.length){update({phase:'available',until:null});info(pending.join(' '));showNotice(pending.join(' '));return;}const latest=await navigator.serviceWorker.getRegistration(appRoot.href);if(latest)registration=latest;if(switchTarget&&!registration?.waiting){const target=switchTarget;if(lock({version:target})){await new Promise(resolve=>setTimeout(resolve,10000));if(!window.RPTUpdateGuard.locked||reasons().length){finishAttempt('La versión está lista. Guarda los cambios y vuelve a intentar.');return;}sessionStorage.setItem('rptExpectedRelease',target);location.reload();}return;}const worker=registration?.waiting;if(!worker){update({phase:'current',until:null});info('No hay una actualización pendiente.');return;}const candidate=(await rpc(worker,'RPT_RELEASE_STATUS')).candidate;
+  async function applyUpdate(){if(applying||window.RPTUpdateGuard?.locked)return;applying=true;try{const pending=reasons();if(pending.length){update({phase:'available',until:null});info(pending.join(' '));showNotice(pending.join(' '));return;}const latest=await navigator.serviceWorker.getRegistration(appRoot.href);if(latest)registration=latest;if(switchTarget&&!registration?.waiting){const target=switchTarget;if(lock({version:displayRelease(target)})){await new Promise(resolve=>setTimeout(resolve,10000));if(!window.RPTUpdateGuard.locked||reasons().length){finishAttempt('La versión está lista. Guarda los cambios y vuelve a intentar.');return;}sessionStorage.setItem('rptExpectedRelease',target);location.reload();}return;}const worker=registration?.waiting;if(!worker){update({phase:'current',until:null});info('No hay una actualización pendiente.');return;}const candidate=(await rpc(worker,'RPT_RELEASE_STATUS')).candidate;
     if(!candidate?.verified||compareVersions(candidate.version,RELEASE_VERSION)<=0){info('No hay una versión más reciente verificada para aplicar.');return;}
     if(publishedRelease&&(publishedRelease.version!==candidate.version||publishedRelease.digest!==candidate.digest)){info('La descarga no corresponde a la publicación comprobada. Se conserva la versión activa.',true);return;}
     applyResult(await rpc(worker,'RPT_RELEASE_APPLY'));}catch(error){finishAttempt(error.message,{error:true,revoke:true});}finally{applying=false;}}

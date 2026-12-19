@@ -1,0 +1,45 @@
+Red de Productividad Táctica 1.0 · Compilación 6.1.8
+19 de diciembre de 2026
+
+Pantalla de actualización
+El logotipo, el indicador de carga y la cuenta regresiva ocupan la pantalla al activar una actualización. El aspecto se incluye en el propio actualizador para evitar que se muestre como texto suelto si faltan los estilos de una página. El modo manual conserva las acciones Aplicar actualización y Más tarde. Las acciones se ocultan al iniciar la carga. Se conserva la protección del trabajo pendiente.
+
+La copia que ya está abierta dibuja la transición hacia 6.1.8. Puede mostrar su aspecto anterior. La nueva presentación se observa en las actualizaciones que se inician con 6.1.8 activa.
+
+Navidad en el Centro operativo
+El fondo de copos se activa durante diciembre con la hora de Bogotá. Los adornos no interceptan clics. Con movimiento reducido se muestran estáticos. Al terminar diciembre se recupera el fondo habitual. No se añadieron adornos a los demás módulos.
+
+Pruebas locales en Chrome
+• Inicio en 1366, 820, 390 y 320 píxeles. Se comprobaron los tres accesos, la ausencia de desplazamiento horizontal, el movimiento reducido, la impresión y el cambio de año con un navegador en otro huso horario.
+• Carga en Inicio, Agenda de Eventos, Minuta y Agenda Móvil en 1366 × 768, 390 × 820 y 640 × 320. Se retiraron los estilos de la página de inicio en una prueba y se verificó que el indicador siguiera centrado y ocultara el aviso anterior.
+• Actualización desde 6.1.6 y 6.1.7. En ambas pruebas una descarga incompleta dejó activa la versión anterior. El reintento correcto instaló 6.1.8 y mantuvo el dato local de ensayo.
+• Actualización posterior simulada, reapertura automática, cancelación con otra ventana pendiente, recuperación de un intento sin respuesta, acceso sin conexión y protección de cambios sin guardar.
+• Regresión de Ctrl + M con validación administrativa, Ctrl + A, Ctrl + Q, importación de un XLSX de ensayo, colores de las fechas, pares de horario y alimentación, impresión, Minuta y Agenda Móvil.
+• Se comprobaron 655 referencias locales y las 202 huellas de los recursos de cada ZIP. El ZIP de publicación contiene 206 archivos, 193 idénticos a la publicación 6.1.7.
+
+Archivos modificados de la publicación
+css/rpt-1.css
+index.html
+js/operating-center.js
+js/pwa-release.js
+js/release-info.js
+js/system-version.js
+js/update-safety.js
+release-history.json
+release.json
+sw.js
+
+Nuevos archivos de la publicación
+assets/operations/copos.svg
+assets/operations/cristales.svg
+css/navidad.css
+
+El proyecto incluye además la versión de package.json, la guía y las pruebas actualizadas. Se conservaron los archivos operativos de Agenda, Minuta, Agenda Móvil, Excel, Firebase y notificaciones.
+
+Publicación
+Descomprime RPT_6.1.8_PUBLICACION.zip y publica su contenido completo en la misma ruta del sitio, incluidos .gitattributes y .nojekyll. Conserva data/eventos_publicos.json existente. Se omitió esa ruta del ZIP web para proteger la programación. El ZIP de proyecto contiene un archivo de ejemplo y no se utiliza como reemplazo del sitio.
+
+Las pruebas se ejecutaron en perfiles temporales con datos de ensayo y servidores locales. No se publicó en GitHub ni se accedió al Excel del usuario o a Firebase de producción. No se comprobó el envío real de notificaciones ni la instalación en dispositivos físicos.
+
+SHA-256 de la publicación
+8fb398f17e5279c0586d8d449284934e1e0ab60991ad8038e970b4e4246757d7

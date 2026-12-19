@@ -1,10 +1,10 @@
 # Instalación y actualización de Red de Productividad Táctica 1.0
 
-Esta edición consolida la primera entrega 1.0. La aplicación muestra **1.0**. El gestor conserva la secuencia técnica y reconoce esta entrega como **6.1.7**. Un equipo que inicia la descarga con una versión 6.x puede mostrar ese número antes de pasar a 1.0.
+Esta edición consolida la primera entrega 1.0. La aplicación muestra **1.0**. El gestor conserva la secuencia técnica y reconoce esta entrega como **6.1.8**. Un equipo que inicia la descarga con una versión 6.x puede mostrar ese número antes de pasar a 1.0.
 
 ## Ejecutar una copia local
 
-Descomprime RPT_6.1.7_PROYECTO.zip, abre una terminal en la carpeta que contiene `package.json` y ejecuta los siguientes comandos con Python 3.
+Descomprime RPT_6.1.8_PROYECTO.zip, abre una terminal en la carpeta que contiene `package.json` y ejecuta los siguientes comandos con Python 3.
 
 ```sh
 python tools/build.py
