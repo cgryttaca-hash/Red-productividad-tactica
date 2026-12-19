@@ -104,6 +104,7 @@ function publicEvent(row,index){
   event.piso=/TERCER|PISO\s*3|\b3\d{2}\b/i.test(event.escenario)?'Tercer piso':'Segundo piso';
   for(const [key,value] of Object.entries(row)){
     const label=key.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toUpperCase();
+    if(/^UBICACION (?:DEL )?SERVICIO$/.test(label))event.ubicacionAlimentacion=text(value);
     if(/^UBICACION (?:DE (?:LA )?)?(?:ALIMENTACION|AYB)$/.test(label))event.ubicacionAlimentacion=text(value);
     if(/^OBSERVACIONES? (?:DE (?:LA )?)?(?:ALIMENTACION|AYB)$/.test(label)||/^OBSERVACION (?:DE (?:LA )?)?(?:ALIMENTACION|AYB)$/.test(label))event.observacionAlimentacion=text(value);
   }

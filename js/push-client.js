@@ -132,7 +132,7 @@ export async function inspectPush({ synchronize = false } = {}) {
     value = await request('/subscriptions', { method: 'POST', token: await token(), body });
     if (body.subscription.endpoint !== subscription.endpoint) await request('/subscriptions', { method: 'DELETE', token: await token(), body: { endpoint: subscription.endpoint } });
   }
-  return { state: value.registered ? value.sendVerified ? 'active' : 'registered' : 'unregistered', permission, subscribed: true, registered: value.registered === true };
+  return { state: value.registered ? 'registered' : 'unregistered', permission, subscribed: true, registered: value.registered === true };
 }
 
 export function enablePush() {
@@ -159,9 +159,7 @@ export function enablePush() {
     const value = await request('/subscriptions', { method: 'POST', token: await token(), body });
     if (value.registered !== true) throw new Error('La suscripción existe en el navegador pero no quedó confirmada por el servidor.');
     setNotificationSettings({ enabled: true, mobile: true });
-    if (value.sendVerified) return { state: 'active', permission: 'granted', subscribed: true, registered: true, transport: value.transport };
-    try { return await testPush(); }
-    catch (error) { return { state: 'registered', subscribed: true, registered: true, detail: `El envío aún no está verificado. ${error.message}` }; }
+    return { state: 'registered', permission: 'granted', subscribed: true, registered: true, transport: value.transport };
   })().finally(() => { enabling = null; });
   return enabling;
 }
@@ -184,11 +182,5 @@ export async function disablePush() {
 }
 
 export async function testPush() {
-  if (!isInstalledContext() || !('Notification' in window) || Notification.permission !== 'granted') throw new Error('Abre la aplicación instalada y autoriza las notificaciones antes de probar el envío.');
-  const worker = await registration();
-  const subscription = await worker.pushManager.getSubscription();
-  if (!subscription) return { state: 'inactive', registered: false, subscribed: false };
-  const result = await request('/test', { method: 'POST', token: await token(), body: { endpoint: subscription.endpoint } });
-  if (result.accepted !== true) throw new Error('El proveedor no confirmó el envío de prueba.');
-  return { state: 'active', registered: true, subscribed: true, detail: 'Prueba aceptada por el proveedor; comprueba su llegada en este dispositivo.' };
+  return inspectPush({ synchronize: true });
 }

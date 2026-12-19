@@ -14,7 +14,7 @@ function el(tag,text,cls){const node=document.createElement(tag);if(text!==undef
 const host=document.getElementById('operationsSettings');
 if(host&&window.RPTAdminAccess?.hasAccess()){
  requireControlAccess();let original=localStorage.getItem(SETTINGS_KEY),saved;try{saved=original?validateSettings(JSON.parse(original)):null;}catch(_){}
- host.className='op-settings';host.append(el('span','CAPACIDAD Y DISPONIBILIDAD','op-eyebrow'),el('h2','Escenarios y horarios reales'),el('p','Esta configuración local permite calcular ocupación sin suponer horarios ni salones. No cambia las reservas, el Excel, Firebase ni sus conexiones. Las combinaciones permiten detectar cruces entre un salón conjunto y sus espacios físicos.','op-note'));
+ host.className='op-settings';host.append(el('span','CAPACIDAD Y DISPONIBILIDAD','op-eyebrow'),el('h2','Escenarios y horarios reales'),el('p','Registra los horarios, la capacidad y las combinaciones de los salones de este equipo.','op-note'));
  const form=el('form');form.id='opSettingsForm';const input=(name,label,type='textarea')=>{const wrap=el('label'),node=el(type==='textarea'?'textarea':'input');node.name=name;node.id='opSetting-'+name;if(type!=='textarea')node.type=type;wrap.append(el('span',label),node);form.append(wrap);return node;};
  const rooms=input('rooms','Escenarios físicos: un nombre exacto del Excel por línea');rooms.required=true;rooms.value=saved?.rooms.join('\n')||'';
  const combinations=input('combinations','Combinaciones opcionales: nombre del escenario conjunto = salón físico 1 ; salón físico 2');combinations.placeholder='Ejemplo de formato: Salón conjunto = Salón A ; Salón B';combinations.value=saved?.combinations.map(g=>g.name+' = '+g.rooms.join(' ; ')).join('\n')||'';

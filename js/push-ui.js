@@ -1,4 +1,4 @@
-import { enablePush, disablePush, inspectPush, preparePush, testPush } from './push-client.js';
+import { enablePush, disablePush, inspectPush, preparePush } from './push-client.js';
 import { isInstalledContext } from './pwa-context.js';
 import { PUSH_CONFIG } from './push-config.js';
 
@@ -6,7 +6,6 @@ const status = document.getElementById('agendaPushStatus');
 const summary = document.getElementById('agendaPushSummary');
 const enableButton = document.getElementById('agendaEnablePush');
 const disableButton = document.getElementById('agendaDisablePush');
-const testButton = document.getElementById('agendaTestPush');
 const checkButton = document.getElementById('agendaCheckPush');
 let busy = false;
 let readiness;
@@ -17,8 +16,8 @@ function show(value) {
     'not-installed': 'Puedes consultar la agenda en este navegador. Para activar notificaciones, instala la aplicación y ábrela desde su icono.',
     inactive: 'Notificaciones no activadas. Si quieres recibir alertas de alimentación, pulsa Activar notificaciones.',
     configuring: 'Comprobando la configuración del servicio…',
-    active: 'Avisos activos: registro confirmado y envío aceptado por el servicio. La recepción depende de la conexión y del dispositivo.',
-    registered: 'Dispositivo registrado. Pulsa Comprobar estado para verificar la conexión del servicio.',
+    active: 'Suscripción confirmada. Los avisos de alimentación se programan 15 minutos antes de cada servicio.',
+    registered: 'Suscripción confirmada. Los avisos de alimentación se programan 15 minutos antes de cada servicio.',
     unregistered: 'Las notificaciones necesitan volver a activarse en este dispositivo.',
     denied: 'Permiso bloqueado. Habilita Notificaciones para esta aplicación en los ajustes del navegador o del sistema y vuelve a abrirla.',
     unsupported: 'Este contexto no admite notificaciones. En iPhone/iPad usa una PWA de Inicio y una versión compatible.',
@@ -29,7 +28,7 @@ function show(value) {
   status.textContent = `${descriptions[value.state] || descriptions.error}${value.detail&&value.state!=='unconfigured' ? ` ${value.detail}` : ''}`;
   status.classList.toggle('push-status-error', value.state==='error');
   status.dataset.state = value.state;
-  summary.textContent = value.state === 'active' ? 'Avisos externos activos' : value.state === 'registered' ? 'Avisos externos: comprobar envío' : 'Instalación y avisos externos opcionales';
+  summary.textContent = value.state === 'active' ? 'Avisos externos activos' : value.state === 'registered' ? 'Suscripción de alimentación registrada' : 'Instalación y avisos externos opcionales';
   const installed = isInstalledContext();
   document.getElementById('agendaPushActions').hidden = !installed || value.state==='unconfigured';
   enableButton.hidden = ['active', 'registered', 'denied', 'unsupported'].includes(value.state);
@@ -59,7 +58,7 @@ async function check({ synchronize = false } = {}) {
 
 enableButton.addEventListener('click', () => run(enablePush));
 disableButton.addEventListener('click', () => run(disablePush));
-checkButton.addEventListener('click', () => run(async () => { const value=await check({ synchronize: true }); return value.state==='registered'?testPush():value; }));
+checkButton.addEventListener('click', () => run(() => check({ synchronize: true })));
 function resume() { if (!document.hidden && Date.now() - lastCheck > 60000) { lastCheck = Date.now(); run(() => check({ synchronize: true })); } }
 window.addEventListener('rptPwaReady', resume);
 window.addEventListener('rptPwaStateChanged', () => { if (!isInstalledContext()) show({ state: 'not-installed' }); else { lastCheck = 0; resume(); } });

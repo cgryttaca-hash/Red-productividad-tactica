@@ -6,6 +6,18 @@
   },
   "releases": [
     {
+      "version": "6.1.6",
+      "displayVersion": "1.0",
+      "date": "2026-12-13",
+      "title": "Red de Productividad Táctica · Edición integral",
+      "changes": [
+        "Diseño adaptable y unificado en los módulos de escritorio y móvil.",
+        "Acceso administrativo centralizado con validación de contraseña.",
+        "Exportación de la selección de Agenda y conservación de detalles del servicio.",
+        "Comprobación de suscripción y avisos de alimentación."
+      ]
+    },
+    {
       "version": "6.1.5",
       "displayVersion": "1.0",
       "date": "2026-12-10",

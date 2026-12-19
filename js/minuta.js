@@ -180,6 +180,8 @@ function normalizeEvent(row){
     alimentacion,
     horarioAyB,
     observaciones,
+    ubicacionServicio:cleanMultiline(getAny(row,['UBICACION ALIMENTACION','UBICACION DE LA ALIMENTACION','UBICACION AYB','UBICACION DEL SERVICIO','UBICACION SERVICIO','ubicacionAlimentacion'])),
+    observacionServicio:cleanMultiline(getAny(row,['OBSERVACION ALIMENTACION','OBSERVACIONES ALIMENTACION','OBSERVACION AYB','observacionAlimentacion'])),
     medioPago:text(medioPago).trim(),
     modalidadServicio:text(modalidadServicio).trim(),
     raw:row
@@ -228,6 +230,8 @@ function makeFoodDetailCell(evento){
   td.textContent = hasFood
     ? (evento.alimentacion || 'ALIMENTACIÓN SIN DETALLE').toUpperCase()
     : 'NO APLICA';
+  if(hasFood && evento.ubicacionServicio) td.append(document.createElement('br'), 'Ubicación: ' + evento.ubicacionServicio);
+  if(hasFood && evento.observacionServicio) td.append(document.createElement('br'), 'Observación: ' + evento.observacionServicio);
   return td;
 }
 
@@ -289,7 +293,7 @@ function renderEventsTable(rows){
       makeCell(evento.empresa || 'Evento sin empresa', 'company-cell'),
       makeCell(rangoHorario, 'time-cell range-cell'),
       makeCell(evento.salon || 'No registra', 'room-cell'),
-      makeCell(evento.acomodacion || 'No registra', 'accommodation-cell'),
+      makeCell([evento.acomodacion || 'No registra', evento.observaciones && 'Observación: ' + evento.observaciones].filter(Boolean).join('\n'), 'accommodation-cell'),
       makeCell(evento.modalidadServicio || 'No registra', 'service-mode-cell'),
       makeCell(`${evento.pax || 0}`, 'pax-cell'),
       makeCell(evento.medioPago || 'No registra', 'payment-cell'),
@@ -385,8 +389,8 @@ function renderMinute(){
   if($('summaryZona')) $('summaryZona').textContent = zona.length.toLocaleString('es-CO');
   $('summaryConAlim').textContent = conAlim.toLocaleString('es-CO');
   $('summarySinAlim').textContent = sinAlim.toLocaleString('es-CO');
-  $('badgeSegundo').textContent = `${segundo.length} eventos`;
-  $('badgeTercero').textContent = `${tercero.length} eventos`;
+  $('badgeSegundo').textContent = `${segundo.length} evento${segundo.length===1?'':'s'}`;
+  $('badgeTercero').textContent = `${tercero.length} evento${tercero.length===1?'':'s'}`;
   if($('badgeZona')) $('badgeZona').textContent = `${zona.length} eventos`;
   $('targetDateLabel').textContent = formatLongDate(targetDate).toUpperCase();
   if($('minuteDatePicker')) $('minuteDatePicker').value = formatInputDate(targetDate);

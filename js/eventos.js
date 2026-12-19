@@ -1,4 +1,28 @@
 let dataRows = [];
+let exportRows = [];
+
+
+function exportAgendaExcel(){
+  if(!exportRows.length || window.RPTNavigation?.session()?.role !== 'admin') return;
+  if(!window.XLSX){
+    showToast('No se pudo cargar la herramienta de Excel. Vuelve a abrir la Agenda.', 'error');
+    return;
+  }
+  const book = XLSX.utils.book_new();
+  const sheets = new Map();
+  for(const row of exportRows){
+    const sheet = row.HOJA_ORIGEN || 'Agenda';
+    const record = Object.fromEntries(Object.entries(row).filter(([key]) => key !== 'HOJA_ORIGEN' && !key.startsWith('__')));
+    const day = eventDayForColor(row);
+    if(day !== null) record.FECHA = new Date(day * dayLength).toISOString().slice(0,10);
+    if(!sheets.has(sheet)) sheets.set(sheet, []);
+    sheets.get(sheet).push(record);
+  }
+  for(const [name, records] of sheets){
+    XLSX.utils.book_append_sheet(book, XLSX.utils.json_to_sheet(records, {cellDates:true}), name);
+  }
+  XLSX.writeFile(book, 'Agenda-de-Eventos.xlsx');
+}
 let currentFilter = 'Actuales';
 
 function showPreloader(){
@@ -155,6 +179,10 @@ window.addEventListener('pagehide', () => clearTimeout(midnightTimer));
 document.addEventListener('visibilitychange', () => { if(!document.hidden) checkColorDate(); });
 
 function renderTable(rows){
+  exportRows = rows;
+  const exportButton = document.getElementById('exportAgendaExcel');
+  exportButton.hidden = window.RPTNavigation?.session()?.role !== 'admin';
+  exportButton.disabled = !rows.length;
   const tbody = document.getElementById('tbody'); tbody.innerHTML = '';
   if(dataRows.length === 0){ showToast('Carga un archivo para continuar', 'error'); syncPreviewTable(); return; }
   if(rows.length === 0){ showToast('No hay eventos que coincidan con los filtros', 'info'); syncPreviewTable(); return; }
@@ -287,6 +315,17 @@ function sortRowsByScenarioWithinDate(rows){
   return sortedRows;
 }
 
+function hasAgendaFood(row){
+  const absent = /^(?:SIN ALIMENTACION|SIN SERVICIO|NO (?:TIENE|REQUIERE|INCLUYE) ALIMENTACION|NO APLICA|NINGUN[OA]|N\/?A|NO|0)[.!\s]*$/;
+  const fields = Object.keys(row).filter(key => /^(?:DESCRIPCION ALIMENTACION|HORARIO AYB)(?: \d+)?$/.test(key));
+  return fields.some(key => {
+    const suffix = key.match(/ \d+$/)?.[0] || '';
+    const description = normalizeText(row['DESCRIPCION ALIMENTACION' + suffix]);
+    const schedule = normalizeText(row['HORARIO AYB' + suffix]);
+    return (description || schedule) && !absent.test(description) && !absent.test(schedule);
+  });
+}
+
 function applyFilters(){
   const s = document.getElementById('search').value.trim().toLowerCase();
   const df = document.getElementById('dateFrom').value ? startOfDay(parseInputDate(document.getElementById('dateFrom').value)) : null;
@@ -312,10 +351,7 @@ function applyFilters(){
     ok = ok && window.RPTEventQuery.matchesCategory(r,currentFilter,{hasCustomDateRange,now:hoy});
     if(paymentFilter) ok = ok && normalizeText(r['MEDIO DE PAGO']).includes(paymentFilter);
     if(floorFilter) ok = ok && getFloorLabel(r) === floorFilter;
-    if(hideNoFood){
-      const alimentacionText = normalizeText(`${r['HORARIO AYB'] || ''} ${r['DESCRIPCION ALIMENTACION'] || ''}`);
-      if(alimentacionText.includes('SIN ALIMENTACION')) ok = false;
-    }
+    if(hideNoFood && !hasAgendaFood(r)) return false;
     return ok;
   });
 
@@ -471,6 +507,8 @@ function canonicalHeader(header){
   if(h.includes('PAX')) return 'CANTIDAD DE PERSONAS';
   if(h.includes('HORARIO') && (h.includes('AYB') || h.includes('A&B') || h.includes('A Y B'))) return 'HORARIO AYB';
   if(h.includes('DESCRIPCION') && h.includes('ALIMENTACION')) return 'DESCRIPCION ALIMENTACION';
+  if(/^OBSERVACION(?:ES)? (?:DE (?:LA )?)?(?:ALIMENTACION|AYB|(?:DEL )?SERVICIO)$/.test(h)) return 'OBSERVACION ALIMENTACION';
+  if(/^UBICACION /.test(h)) return h;
   if(h.includes('ALIMENTACION')) return 'DESCRIPCION ALIMENTACION';
   if(h.includes('ACOMODACION')) return 'ACOMODACION';
   if(h.includes('MODALIDAD') && h.includes('SERVICIO')) return 'MODALIDAD DE SERVICIO';
@@ -637,6 +675,7 @@ function syncPreviewTable(){
 
   const clonedTable = sourceTable.cloneNode(true);
   clonedTable.id = 'previewDataTable';
+  clonedTable.querySelector('tbody').id = 'previewTableBody';
   previewHost.innerHTML = '';
   previewHost.appendChild(clonedTable);
 }
@@ -817,6 +856,10 @@ function resetInactivityTimer(){
 
 window.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btnInicio')?.addEventListener('click', volverAlInicio);
+  document.getElementById('exportAgendaExcel')?.addEventListener('click', () => {
+    try { exportAgendaExcel(); }
+    catch { showToast('No se pudo generar el archivo de Excel.', 'error'); }
+  });
   document.getElementById('btnPrint')?.addEventListener('click', () => window.print());
 
   ['click','mousemove','keydown','scroll','touchstart','input','change'].forEach(eventName => {

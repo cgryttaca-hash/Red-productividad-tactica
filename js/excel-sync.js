@@ -165,6 +165,7 @@
     if(normalized.includes('ACOMODACION')) return 'ACOMODACION';
     if(normalized.includes('MODALIDAD')) return 'MODALIDAD DE SERVICIO';
     if(normalized.includes('MEDIO')&&normalized.includes('PAGO')) return 'MEDIO DE PAGO';
+    if(/^OBSERVACION(?:ES)? (?:DE (?:LA )?)?(?:ALIMENTACION|AYB|(?:DEL )?SERVICIO)$/.test(normalized)) return 'OBSERVACION ALIMENTACION';
     if(normalized.includes('OBSERVACION')) return 'OBSERVACION';
     if(normalized.includes('ESTADO')||normalized.includes('STATUS')) return 'ESTADO';
     if(normalized.includes('DESARROLLO')&&normalized.includes('ACTIVIDAD')) return 'DESARROLLO ACTIVIDAD';
