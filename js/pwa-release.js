@@ -59,7 +59,7 @@ if(!window.__RPT_PWA_STARTED__){
     if(value.type==='RPT_RELEASE_FAILURE')reportFailure(value.failure);
     if(value.type==='RPT_RELEASE_PROGRESS'){update({phase:value.phase,done:value.done,total:value.total,downloaded:value.downloaded,verified:value.verified,lastResource:value.resource,newVersion:value.version,history:[...(state.history||[]),{phase:value.phase,at:value.at,downloaded:value.downloaded,verified:value.verified,resource:value.resource}].slice(-80),...(value.phase==='downloading'?{failure:null,message:'',startedAt:value.at,finishedAt:null,until:null}:{})});const task=byId('updateLockTask');if(task&&value.phase==='activating')task.textContent='Activando la versión y actualizando páginas…';}
 
-    if(value.type==='RPT_RELEASE_PREPARE'){const pending=reasons();const safe=(!nonce||nonce===value.nonce)&&pending.length===0&&lock({until:value.until,version:value.version});if(safe){nonce=value.nonce;preparingWorker=event.source;const startedAt=state.newVersion===value.version&&state.startedAt?state.startedAt:value.startedAt||Date.now();sessionStorage.setItem('rptUpdateOperation',JSON.stringify({startedAt,target:value.version,until:value.until}));update({phase:'preparing',startedAt,finishedAt:null,until:value.until,newVersion:value.version});}event.source?.postMessage({type:'RPT_RELEASE_VOTE',nonce:value.nonce,safe,protocol:3,reasons:pending});}
+    if(value.type==='RPT_RELEASE_PREPARE'){const pending=reasons();const safe=(!nonce||nonce===value.nonce)&&pending.length===0&&lock({until:value.until,version:displayRelease(value.version)});if(safe){nonce=value.nonce;preparingWorker=event.source;const startedAt=state.newVersion===value.version&&state.startedAt?state.startedAt:value.startedAt||Date.now();sessionStorage.setItem('rptUpdateOperation',JSON.stringify({startedAt,target:value.version,until:value.until}));update({phase:'preparing',startedAt,finishedAt:null,until:value.until,newVersion:value.version});}event.source?.postMessage({type:'RPT_RELEASE_VOTE',nonce:value.nonce,safe,protocol:3,reasons:pending});}
     if(value.type==='RPT_RELEASE_CANCEL'&&(!nonce||nonce===value.nonce))finishAttempt(value.message);
     if(value.type==='RPT_RELEASE_SWITCH'&&nonce===value.nonce){switchTarget=value.version;update({phase:'activating'});if(value.kind!=='rollback'&&event.source===navigator.serviceWorker.controller)reloadSafe();}
     if(value.type==='RPT_RELEASE_ACTIVATED'&&switchTarget&&window.RPTUpdateGuard.locked)reloadSafe();
@@ -117,7 +117,9 @@ if(!window.__RPT_PWA_STARTED__){
         if(displayRelease(published.version)===published.version){
           try{
             const source=published.assets.find(asset=>asset.path==='release-history.json');
-            const response=await fetch(new URL('release-history.json',appRoot),{cache:'no-store',signal:AbortSignal.timeout(5000)});
+            const historyUrl=new URL('release-history.json',appRoot);
+            historyUrl.searchParams.set('__rpt_check',published.digest);
+            const response=await fetch(historyUrl,{cache:'no-store',signal:AbortSignal.timeout(5000)});
             if(response.ok && source){
               const bytes=await response.arrayBuffer();
               const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');

@@ -6,6 +6,17 @@
   },
   "releases": [
     {
+      "version": "6.1.7",
+      "displayVersion": "1.0",
+      "date": "2026-12-19",
+      "title": "Ajustes de acceso, alimentación y actualización",
+      "changes": [
+        "Tres accesos en el inicio.",
+        "Horarios y descripciones A&B alineados por renglón del Excel.",
+        "Aviso de versión y cuenta atrás adaptados a cada pantalla."
+      ]
+    },
+    {
       "version": "6.1.6",
       "displayVersion": "1.0",
       "date": "2026-12-13",

@@ -1,5 +1,5 @@
 function technicalAccess(){return Boolean(window.RPTAdminAccess?.hasAccess());}
-function requestTechnicalAccess(){window.dispatchEvent(new CustomEvent('rptTechnicalAccessRequired',{detail:{message:'La activación o el cambio de archivos y conexiones se realiza en Super Administrador (Ctrl + M).'}}));return false;}
+function requestTechnicalAccess(){window.dispatchEvent(new CustomEvent('rptTechnicalAccessRequired',{detail:{message:'Acción restringida.'}}));return false;}
 import {sourceDate} from './mobile-record.js';
 import {eventFoodServices,foodFields} from './food-alerts-core.js';
 import {

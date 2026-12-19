@@ -469,7 +469,7 @@
   }
 
   function technicalAccess(){return Boolean(window.RPTAdminAccess?.hasAccess());}
-  function requestTechnicalAccess(){window.dispatchEvent(new CustomEvent('rptTechnicalAccessRequired',{detail:{message:'La activación o el cambio de archivos y conexiones se realiza en Super Administrador (Ctrl + M).'}}));return false;}
+  function requestTechnicalAccess(){window.dispatchEvent(new CustomEvent('rptTechnicalAccessRequired',{detail:{message:'Acción restringida.'}}));return false;}
     function ensureUi(){
     if(!technicalAccess())return;
     if(document.documentElement.dataset.syncUi==='background'||(document.documentElement.dataset.syncUi==='admin'&&!window.RPTAdminAccess?.hasAccess()))return;

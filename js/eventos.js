@@ -90,22 +90,41 @@ function highlightText(text){
     .replace(/(salon\s*\d*|\bsalon\b)/gi, '<span class="hl-salon">$1</span>');
 }
 
-function formatMultilineCell(value){
-  const normalized = text(value)
-    .replace(/<br\s*\/?\s*>/gi, '\n')
-    .replace(/_x000D_/gi, '\n')
-    .replace(/_x000A_/gi, '\n')
-    .replace(/\r\n/g, '\n')
-    .replace(/\r/g, '\n')
-    .replace(/\u2028|\u2029/g, '\n');
-
-  if(!normalized.trim()) return '';
-
-  return normalized.split('\n').map(line => {
-    const cleanLine = line.replace(/\t+/g, ' ').replace(/\s{2,}/g, ' ').trim();
-    return `<div class="multi-line-item">${cleanLine ? escapeHtml(cleanLine) : '&nbsp;'}</div>`;
+function formatMealCells(schedule, description){
+  const times = normalizeMultilineText(schedule).split('\n');
+  const details = normalizeMultilineText(description).split('\n');
+  const count = Math.max(times.length, details.length);
+  const column = lines => Array.from({length:count}, (_, index) => {
+    const content = (lines[index] || '').trim();
+    return '<div class="multi-line-item" style="--meal-index:' + index + '">' +
+      (content ? escapeHtml(content) : '&nbsp;') + '</div>';
   }).join('');
+  return '<td class="horario-ayb multiline-cell">' + column(times) + '</td>' +
+    '<td class="desc-food multiline-cell">' + column(details) + '</td>';
 }
+
+// En papel el ancho es finito. Un renglón largo aumenta la altura de su pareja.
+window.addEventListener('beforeprint', () => {
+  for(const schedule of document.querySelectorAll('#dataTable td.horario-ayb')){
+    if(schedule.colSpan === 2) continue;
+    const details = schedule.nextElementSibling;
+    const pairs = document.createElement('div');
+    pairs.className = 'meal-print-grid';
+    for(const [index, time] of Array.from(schedule.children).entries()){
+      pairs.append(time.cloneNode(true), details.children[index].cloneNode(true));
+    }
+    schedule.colSpan = 2;
+    schedule.append(pairs);
+  }
+});
+
+window.addEventListener('afterprint', () => {
+  for(const pairs of document.querySelectorAll('#dataTable .meal-print-grid')){
+    pairs.parentElement.colSpan = 1;
+    pairs.remove();
+  }
+});
+
 
 function normalizeMultilineText(value){
   return text(value)
@@ -203,8 +222,7 @@ function renderTable(rows){
 <td class="event-time-cell center-wrap">${formatCenteredCell(r['HORARIO DEL EVENTO'])}</td>
 <td class="company-cell center-wrap">${formatCenteredCell(r['NOMBRE DE LA EMPRESA'])}</td>
 <td class="people-cell center-wrap">${formatCenteredCell(r['CANTIDAD DE PERSONAS'])}</td>
-<td class="horario-ayb multiline-cell">${formatMultilineCell(r['HORARIO AYB'] || '')}</td>
-<td class="desc-food multiline-cell">${formatMultilineCell(r['DESCRIPCION ALIMENTACION'] || '')}</td>
+${formatMealCells(r['HORARIO AYB'], r['DESCRIPCION ALIMENTACION'])}
 <td class="accommodation-cell center-wrap">${formatCenteredCell(r['ACOMODACION'])}</td>
 <td class="service-mode-cell center-wrap">${formatCenteredCell(r['MODALIDAD DE SERVICIO'])}</td>
 <td class="payment-cell center-wrap">${formatCenteredCell(r['MEDIO DE PAGO'])}</td>

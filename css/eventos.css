@@ -675,8 +675,8 @@ body.preview-open{overflow:hidden;}
   #dataTable th:nth-child(3), #dataTable td:nth-child(3){width:7% !important;}
   #dataTable th:nth-child(4), #dataTable td:nth-child(4){width:12% !important;}
   #dataTable th:nth-child(5), #dataTable td:nth-child(5){width:4% !important;}
-  #dataTable th:nth-child(6), #dataTable td:nth-child(6){width:12% !important;}
-  #dataTable th:nth-child(7), #dataTable td:nth-child(7){width:20% !important;}
+  #dataTable th:nth-child(6), #dataTable td:nth-child(6){width:14% !important;}
+  #dataTable th:nth-child(7), #dataTable td:nth-child(7){width:18% !important;}
   #dataTable th:nth-child(8), #dataTable td:nth-child(8){width:6% !important;}
   #dataTable th:nth-child(9), #dataTable td:nth-child(9){width:7% !important;}
   #dataTable th:nth-child(10), #dataTable td:nth-child(10){width:6% !important;}
@@ -717,4 +717,16 @@ body{
 .table-wrapper{
     width:100%;
     overflow-x:auto;
+}
+
+
+.meal-print-grid {display:none}
+@media print {
+  #dataTable td.horario-ayb[colspan="2"] {width:32% !important}
+  #dataTable td.horario-ayb[colspan="2"] > .multi-line-item,
+  #dataTable td.horario-ayb[colspan="2"] + td.desc-food {display:none !important}
+  #dataTable .meal-print-grid {display:grid;grid-template-columns:minmax(0,14fr) minmax(0,18fr)}
+  #dataTable .meal-print-grid .multi-line-item {overflow-wrap:anywhere;padding:1px 2px}
+  #dataTable .meal-print-grid .multi-line-item:nth-child(even) {border-left:1px solid #9aa7b8}
+  #pwaUpdateNotice,#rptUpdateLock {display:none!important}
 }

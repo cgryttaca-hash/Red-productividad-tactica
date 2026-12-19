@@ -6,7 +6,6 @@
   loading=true;
   try{const module=await import('./admin-modal.js');module.openAdministrationAccess();}finally{loading=false;}
  }
- document.getElementById('openSuperAdmin')?.addEventListener('click',openAccess);
  document.addEventListener('keydown',event=>{
   if(event.defaultPrevented||event.isComposing||!event.ctrlKey||event.altKey||event.shiftKey||event.metaKey||event.key.toLowerCase()!=='m')return;
   if(event.composedPath().some(node=>node instanceof Element&&(node.matches('input,textarea,select,[role="textbox"],[role="combobox"]')||node.isContentEditable)))return;

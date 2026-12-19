@@ -168,7 +168,7 @@ button.corp-home-access{width:100%;font:inherit;color:inherit;text-align:left;cu
     color:#fff;
   }
   .corp-home .corp-home-intro p {font-size:15px;line-height:1.6;color:#e1ebf2;max-width:394px;text-wrap:pretty}
-  .corp-home .corp-home-accesses {grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+  .corp-home .corp-home-accesses {grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
   html.rpt-corporate-611 .corp-home .corp-home-access {
     padding:23px;
     min-height:232px;
@@ -292,7 +292,7 @@ button.corp-home-access{width:100%;font:inherit;color:inherit;text-align:left;cu
   .private-consulta #workspace {padding:16px}
   .private-consulta :is(button,input) {border-radius:9px}
   @media (max-width:980px) {
-    .corp-home .corp-home-accesses {grid-template-columns:repeat(2,minmax(0,1fr))}
+    .corp-home .corp-home-accesses {gap:12px}
     html.rpt-corporate-611 .corp-home .corp-home-access {min-height:190px;padding:18px}
     html.rpt-corporate-611 .access-shell .corp-login-intro {padding:32px}
     html.rpt-corporate-611 .corp-home-intro {background-position:60% center}
@@ -318,7 +318,7 @@ button.corp-home-access{width:100%;font:inherit;color:inherit;text-align:left;cu
     html.rpt-corporate-611 body .corp-admin-search {padding:14px}
     html.rpt-corporate-611 .agenda-app .agenda-toolbar {padding:8px}
   }
-  @media(max-width:560px) {
+  @media(max-width:740px) {
     .corp-home .corp-home-accesses {grid-template-columns:1fr}
     html.rpt-corporate-611 .corp-home .corp-home-access {
       display:grid;grid-template-columns:42px 1fr 16px;align-items:center;column-gap:13px;
@@ -385,3 +385,180 @@ button.corp-home-access{width:100%;font:inherit;color:inherit;text-align:left;cu
     html.rpt-corporate-611 .corp-home .corp-home-intro p {max-width:270px}
   }
 }
+
+
+/* El aviso y la cuenta atrás se comparten también con el inicio y el ingreso. */
+@media screen {
+  #pwaUpdateNotice {
+    position: fixed;
+    inset: auto 14px max(16px, env(safe-area-inset-bottom));
+    z-index: 60000;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    box-sizing: border-box;
+    max-width: 740px;
+    max-height: calc(100dvh - 36px);
+    overflow: auto;
+    margin: auto;
+    padding: 14px 16px;
+    color: #fff;
+    background: #10283f;
+    border: 1px solid #36526c;
+    border-radius: 14px;
+    box-shadow: 0 8px 32px #10283f33;
+    font: 500 14px/1.5 Inter, system-ui, sans-serif;
+  }
+  #pwaUpdateNotice[hidden], body[inert] #pwaUpdateNotice { display: none !important; }
+  #pwaUpdateDescription {
+    flex: 1 1 300px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    border-left: 3px solid #b99b62;
+    padding-left: 12px;
+  }
+  #pwaUpdateNotice button {
+    min-height: 40px;
+    padding: 9px 14px;
+    background: transparent;
+    color: white;
+    border: 1px solid #8aa1b5;
+    border-radius: 9px;
+    font: 600 13px/1.35 Inter, system-ui, sans-serif;
+  }
+  #pwaUpdateNotice #pwaApplyUpdate { background: white; color: #10283f; border-color: white; }
+  #pwaUpdateNotice button:hover:not(:disabled) { background: #245c81; color: white; }
+  #pwaUpdateNotice #pwaApplyUpdate:hover:not(:disabled) { background: #eaf1f6; }
+  #pwaUpdateNotice button:focus-visible { outline: 3px solid #d9b87e; }
+  #rptUpdateLock {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483646;
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    overflow: auto;
+    padding: 18px;
+    color: #10283f;
+    background: #0a2036cf;
+    backdrop-filter: blur(5px);
+    text-align: center;
+    font: 400 14px/1.5 Inter, system-ui, sans-serif;
+  }
+  #rptUpdateLock .update-lock-card {
+    box-sizing: border-box;
+    width: min(100%, 420px);
+    padding: clamp(20px, 5vw, 34px);
+    border-radius: 19px;
+    background: #fff;
+    box-shadow: 0 22px 80px #06182c55;
+  }
+  #rptUpdateLock h2 {
+    margin: 16px 0 8px;
+    font: 650 clamp(20px, 4vw, 24px)/1.2 Inter, system-ui, sans-serif;
+    letter-spacing: -.035em;
+    color: #10283f;
+  }
+  #rptUpdateLock p { margin: 0; color: #476276; text-wrap: balance; }
+  #rptUpdateLock #updateCountdown {
+    display: block;
+    margin: 14px 0;
+    font: 650 29px/1.2 Inter, system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    color: #245c81;
+  }
+  #rptUpdateLock .update-spinner {
+    display: block;
+    box-sizing: border-box;
+    width: 40px;
+    height: 40px;
+    margin: 0 auto;
+    border: 4px solid #e3ebf1;
+    border-top-color: #245c81;
+    border-right-color: #b99b62;
+    border-radius: 50%;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    #rptUpdateLock .update-spinner { animation: rpt-release-spin 1s linear infinite; }
+    @keyframes rpt-release-spin { to { transform: rotate(360deg); } }
+  }
+  @media (max-width: 620px) {
+    #pwaUpdateNotice { inset-inline: 10px; padding: 14px; gap: 10px; }
+    #pwaUpdateDescription { flex-basis: 100%; }
+    #pwaUpdateNotice button { flex: 1 1 auto; min-height: 44px; padding-inline: 9px; }
+  }
+}
+
+
+/* La altura de un servicio se comparte con su descripción de la misma fila. */
+@media screen and (min-width:981px) {
+  html[data-page=eventos] :is(#dataTable,#previewDataTable) {
+    table-layout: auto !important;
+  }
+  html[data-page=eventos] :is(#dataTable,#previewDataTable) td.multiline-cell {
+    vertical-align: top !important;
+    overflow-wrap: normal !important;
+    word-break: normal !important;
+  }
+  html[data-page=eventos] :is(#dataTable,#previewDataTable) .multi-line-item {
+    min-width: max-content;
+    white-space: pre !important;
+    line-height: 1.45 !important;
+    overflow-wrap: normal !important;
+    word-break: normal !important;
+  }
+  html[data-page=eventos] :is(.preview-table-wrapper,.table-wrapper) {overflow-x:auto}
+}
+
+@media screen and (max-width:980px) {
+  html[data-page=eventos] :is(#dataTable,#previewDataTable).corp-responsive-table tbody tr {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  html[data-page=eventos] :is(#dataTable,#previewDataTable).corp-responsive-table td.multiline-cell {
+    display:contents !important;
+  }
+  html[data-page=eventos] .corp-responsive-table td.multiline-cell::before {
+    grid-row:auto;
+    grid-column:auto;
+    order:1;
+    padding:6px;
+  }
+  html[data-page=eventos] .corp-responsive-table td.multiline-cell .multi-line-item {
+    grid-column:auto;
+    order:calc(2 + var(--meal-index));
+    min-width:0;
+    line-height:1.45;
+    padding:5px 6px;
+    border-top:1px solid #10283f19;
+    overflow-wrap:anywhere;
+    white-space:normal;
+  }
+  html[data-page=eventos] .corp-responsive-table tr > td:nth-child(n+8) {order:2147483647}
+}
+@media screen and (min-width:701px) and (max-width:980px) {
+  html[data-page=eventos] .corp-responsive-table td.horario-ayb::before,
+  html[data-page=eventos] .corp-responsive-table td.horario-ayb .multi-line-item {grid-column:1}
+  html[data-page=eventos] .corp-responsive-table td.desc-food::before,
+  html[data-page=eventos] .corp-responsive-table td.desc-food .multi-line-item {grid-column:2}
+}
+@media screen and (max-width:700px) {
+  html[data-page=eventos] :is(#dataTable,#previewDataTable).corp-responsive-table tbody tr {
+    grid-template-columns:minmax(0,1fr);
+  }
+  html[data-page=eventos] .corp-responsive-table td.horario-ayb::before {
+    content:"HORARIO AYB Y ALIMENTACIÓN";
+    padding:6px 0 3px;
+  }
+  html[data-page=eventos] .corp-responsive-table td.desc-food::before {display:none}
+  html[data-page=eventos] .corp-responsive-table td.horario-ayb .multi-line-item {
+    padding:7px 0 1px;
+    font-weight:650;
+  }
+  html[data-page=eventos] .corp-responsive-table td.desc-food .multi-line-item {
+    border-top:0;
+    padding:0 0 7px;
+  }
+}
+

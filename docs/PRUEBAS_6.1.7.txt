@@ -1,0 +1,45 @@
+Red de Productividad Táctica 1.0
+Compilación 6.1.7 · 19 de diciembre de 2026
+
+Qué se corrigió
+• El inicio muestra Agenda de Eventos, Minuta y Agenda Móvil. Para acceder a la administración, inicia sesión y pulsa Ctrl + M fuera de los campos de escritura. Se conservan los permisos y la contraseña de la cuenta administradora local.
+• Cada renglón de HORARIO AYB conserva su pareja en DESCRIPCION ALIMENTACION. En escritorio la tabla admite desplazamiento horizontal cuando el texto es largo. En teléfono la descripción se coloca debajo de su horario. En papel, si un texto necesita más espacio, la pareja siguiente empieza a la misma altura.
+• El aviso se coloca en la parte inferior. Al aplicar la actualización aparece una cuenta regresiva centrada y se ocultan las acciones anteriores. Se comprueba la etiqueta de la nueva entrega contra el historial publicado.
+
+Pruebas locales en Chrome
+• Se comprobaron la contraseña, el rechazo de una cuenta de consulta, el enlace directo sin validación y los atajos Ctrl + M, Ctrl + A y Ctrl + Q.
+• Se reprodujeron los tres horarios de la captura, incluido 12:30 AM ALMUERZO CATERING, con descripciones de ensayo. Se midieron posiciones en 320, 390, 820, 1024, 1366, 1440 y 1920 píxeles. Se verificaron la vista previa, el PDF, una descripción larga y una línea interior vacía.
+• Se probó la importación de un XLSX de ensayo con altas, edición, eliminación y reimportación. Se comprobaron los colores de fecha, Minuta con Coworking y las funciones locales de Agenda Móvil.
+• Se partió de cada uno de los dos ZIP originales. Una descarga incompleta dejó activa la copia anterior. Al reintentar con el paquete completo se activó 6.1.7 y se conservó el registro local de prueba.
+• Se simuló la siguiente actualización para observar el nuevo aviso y la reapertura automática. La etiqueta 1.0.1 de las capturas corresponde solo a esa simulación. Se comprobaron la protección de cambios pendientes y la apertura sin conexión.
+• Se revisaron 652 referencias internas sin faltantes y se verificaron las 199 huellas de recursos dentro de ambos ZIP. El paquete web tiene los mismos 203 nombres de archivo que la publicación 6.1.6. Se conservaron 190 archivos idénticos.
+
+Alcance
+Las pruebas utilizaron perfiles temporales, datos de ejemplo y servidores locales. No se publicó en GitHub ni se modificaron datos operativos. Quedan fuera de estas pruebas el Excel real del usuario, la instalación física, Firebase de producción y la recepción de notificaciones reales.
+
+Publicación
+Descomprime RPT_6.1.7_PUBLICACION.zip. Publica juntos los archivos en la ruta habitual de index.html, incluidos .gitattributes y .nojekyll. Conserva data/eventos_publicos.json del sitio, que se excluye del ZIP web para proteger la programación. No sustituyas los datos con el archivo de ejemplo del proyecto. La primera actualización puede mostrar todavía el aviso de la versión instalada hasta que se active 6.1.7.
+
+Archivos web modificados respecto de 6.1.6
+css/eventos.css
+css/rpt-1.css
+index.html
+js/admin-shortcut.js
+js/eventos.js
+js/excel-sync.js
+js/firebase-sync.js
+js/pwa-release.js
+js/release-info.js
+js/system-version.js
+release-history.json
+release.json
+sw.js
+
+En js/excel-sync.js y js/firebase-sync.js solo cambió el texto de acceso restringido. Los archivos de Minuta y Agenda Móvil, la configuración de Firebase, las credenciales y la importación conservan su funcionamiento. El proyecto incluye también la fuente de sw.js en js/release-worker.js, la guía, los metadatos de versión y las pruebas actualizadas.
+
+Originales verificados por SHA-256
+Red-productividad-tactica-main.zip  ·  6.1.5  ·  b972bc078086a1e2ce81e2d317eebbc929a29a1c8a488eb9aa37b48853215f31
+RPT_6.1.6_PUBLICACION.zip  ·  6.1.6  ·  79d071e1e1970898ed3db9c43bc1eb33447df2c312a5e829a8d61fd39ed14c56
+
+SHA-256 del ZIP de publicación
+93ce2c6d901e5daf1ed88c68657e863066f302bad200ebf18a6c860a6a48508e

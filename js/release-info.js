@@ -1,4 +1,4 @@
-export const RELEASE_VERSION='6.1.6';
-const labels={"6.1.6": "1.0", "6.1.5": "1.0", "6.1.4": "1.0"};
+export const RELEASE_VERSION='6.1.7';
+const labels={"6.1.7": "1.0", "6.1.6": "1.0", "6.1.5": "1.0", "6.1.4": "1.0"};
 export const displayRelease=value=>labels[value]||value;
 export const rememberLabel=(build,label)=>labels[build]=label;

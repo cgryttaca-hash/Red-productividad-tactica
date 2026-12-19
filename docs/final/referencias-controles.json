@@ -1,0 +1,590 @@
+{
+  "referencias": {
+    "HTML": 494,
+    "PWA": 16,
+    "módulos JS": 113,
+    "CSS": 25
+  },
+  "controlesHTML": {
+    "administracion.html": [
+      {
+        "tipo": "button",
+        "id": "logoutButton"
+      },
+      {
+        "tipo": "input",
+        "id": "adminToolSearch"
+      },
+      {
+        "tipo": "button",
+        "id": "backToAdminDirectory"
+      },
+      {
+        "tipo": "button",
+        "id": "control-tab-system"
+      },
+      {
+        "tipo": "button",
+        "id": "control-tab-updates"
+      },
+      {
+        "tipo": "button",
+        "id": "control-tab-activity"
+      },
+      {
+        "tipo": "button",
+        "id": "checkSystemUpdate"
+      }
+    ],
+    "agenda_movil.html": [
+      {
+        "tipo": "button",
+        "id": "mobileTextSize"
+      },
+      {
+        "tipo": "button",
+        "id": "mobileRefresh"
+      },
+      {
+        "tipo": "button",
+        "id": "agendaInstallButton"
+      },
+      {
+        "tipo": "button",
+        "id": ""
+      },
+      {
+        "tipo": "button",
+        "id": ""
+      },
+      {
+        "tipo": "button",
+        "id": ""
+      },
+      {
+        "tipo": "input",
+        "id": "mobileSearch"
+      },
+      {
+        "tipo": "input",
+        "id": "mobileDateFilter"
+      },
+      {
+        "tipo": "select",
+        "id": "mobileFloorFilter"
+      },
+      {
+        "tipo": "select",
+        "id": "mobileFoodFilter"
+      },
+      {
+        "tipo": "select",
+        "id": "mobileStatusFilter"
+      },
+      {
+        "tipo": "button",
+        "id": "agendaEnablePush"
+      },
+      {
+        "tipo": "button",
+        "id": "agendaDisablePush"
+      },
+      {
+        "tipo": "button",
+        "id": "agendaCheckPush"
+      },
+      {
+        "tipo": "button",
+        "id": "mobileCloseDetail"
+      },
+      {
+        "tipo": "button",
+        "id": "mobileCopyDetail"
+      }
+    ],
+    "agendas.html": [
+      {
+        "tipo": "button",
+        "id": "logoutButton"
+      },
+      {
+        "tipo": "button",
+        "id": ""
+      },
+      {
+        "tipo": "button",
+        "id": ""
+      },
+      {
+        "tipo": "button",
+        "id": ""
+      },
+      {
+        "tipo": "button",
+        "id": ""
+      },
+      {
+        "tipo": "input",
+        "id": "agendasSearch"
+      },
+      {
+        "tipo": "input",
+        "id": "agendasDate"
+      },
+      {
+        "tipo": "button",
+        "id": "agendasRefresh"
+      },
+      {
+        "tipo": "button",
+        "id": "agendasPrevious"
+      },
+      {
+        "tipo": "button",
+        "id": "agendasNext"
+      }
+    ],
+    "asistente.html": [
+      {
+        "tipo": "button",
+        "id": ""
+      },
+      {
+        "tipo": "button",
+        "id": ""
+      },
+      {
+        "tipo": "button",
+        "id": ""
+      },
+      {
+        "tipo": "button",
+        "id": ""
+      },
+      {
+        "tipo": "button",
+        "id": ""
+      },
+      {
+        "tipo": "button",
+        "id": ""
+      },
+      {
+        "tipo": "form",
+        "id": "assistantQuery"
+      },
+      {
+        "tipo": "input",
+        "id": "assistantFrom"
+      },
+      {
+        "tipo": "input",
+        "id": "assistantTo"
+      },
+      {
+        "tipo": "input",
+        "id": "assistantCompany"
+      },
+      {
+        "tipo": "input",
+        "id": "assistantRoom"
+      },
+      {
+        "tipo": "input",
+        "id": "assistantStatus"
+      },
+      {
+        "tipo": "select",
+        "id": "assistantAction"
+      },
+      {
+        "tipo": "button",
+        "id": ""
+      },
+      {
+        "tipo": "button",
+        "id": "assistantTomorrow"
+      },
+      {
+        "tipo": "button",
+        "id": "assistantAll"
+      },
+      {
+        "tipo": "textarea",
+        "id": "assistantQuestion"
+      },
+      {
+        "tipo": "button",
+        "id": "assistantAsk"
+      },
+      {
+        "tipo": "form",
+        "id": "assistantLogin"
+      },
+      {
+        "tipo": "input",
+        "id": "assistantEmail"
+      },
+      {
+        "tipo": "input",
+        "id": "assistantPassword"
+      },
+      {
+        "tipo": "button",
+        "id": ""
+      },
+      {
+        "tipo": "button",
+        "id": "assistantCopy"
+      },
+      {
+        "tipo": "button",
+        "id": "assistantDownload"
+      },
+      {
+        "tipo": "textarea",
+        "id": "assistantOutput"
+      }
+    ],
+    "configuracion.html": [
+      {
+        "tipo": "button",
+        "id": "logoutButton"
+      },
+      {
+        "tipo": "button",
+        "id": ""
+      },
+      {
+        "tipo": "button",
+        "id": "checkSystemUpdate"
+      },
+      {
+        "tipo": "button",
+        "id": "restoreSystemVersion"
+      }
+    ],
+    "consulta/index.html": [
+      {
+        "tipo": "button",
+        "id": "exit"
+      },
+      {
+        "tipo": "form",
+        "id": "login"
+      },
+      {
+        "tipo": "input",
+        "id": "email"
+      },
+      {
+        "tipo": "input",
+        "id": "password"
+      },
+      {
+        "tipo": "button",
+        "id": ""
+      },
+      {
+        "tipo": "button",
+        "id": "retry"
+      },
+      {
+        "tipo": "input",
+        "id": "search"
+      },
+      {
+        "tipo": "input",
+        "id": "date"
+      },
+      {
+        "tipo": "button",
+        "id": ""
+      },
+      {
+        "tipo": "button",
+        "id": "close"
+      }
+    ],
+    "eventos.html": [
+      {
+        "tipo": "input",
+        "id": "hideNoFood"
+      },
+      {
+        "tipo": "button",
+        "id": "btnInicio"
+      },
+      {
+        "tipo": "input",
+        "id": "fileInput"
+      },
+      {
+        "tipo": "button",
+        "id": "btnLoad"
+      },
+      {
+        "tipo": "button",
+        "id": "btnPrint"
+      },
+      {
+        "tipo": "button",
+        "id": "resetBtn"
+      },
+      {
+        "tipo": "button",
+        "id": "toggleFiltersBtn"
+      },
+      {
+        "tipo": "button",
+        "id": "btnPreview"
+      },
+      {
+        "tipo": "button",
+        "id": ""
+      },
+      {
+        "tipo": "button",
+        "id": ""
+      },
+      {
+        "tipo": "button",
+        "id": ""
+      },
+      {
+        "tipo": "button",
+        "id": ""
+      },
+      {
+        "tipo": "input",
+        "id": "search"
+      },
+      {
+        "tipo": "input",
+        "id": "dateFrom"
+      },
+      {
+        "tipo": "input",
+        "id": "dateTo"
+      },
+      {
+        "tipo": "select",
+        "id": "paymentFilter"
+      },
+      {
+        "tipo": "button",
+        "id": "closePreview"
+      }
+    ],
+    "index.html": [
+      {
+        "tipo": "button",
+        "id": "logoutButton"
+      }
+    ],
+    "informacion.html": [
+      {
+        "tipo": "button",
+        "id": "refreshInformation"
+      }
+    ],
+    "laboratorio.html": [
+      {
+        "tipo": "button",
+        "id": "logoutButton"
+      },
+      {
+        "tipo": "input",
+        "id": "labFile"
+      }
+    ],
+    "login.html": [
+      {
+        "tipo": "form",
+        "id": "loginForm"
+      },
+      {
+        "tipo": "input",
+        "id": "username"
+      },
+      {
+        "tipo": "input",
+        "id": "password"
+      },
+      {
+        "tipo": "button",
+        "id": "togglePassword"
+      },
+      {
+        "tipo": "input",
+        "id": "confirmFirstPassword"
+      },
+      {
+        "tipo": "button",
+        "id": "loginButton"
+      }
+    ],
+    "mantenimiento.html": [
+      {
+        "tipo": "button",
+        "id": "maintenanceCheck"
+      }
+    ],
+    "minuta.html": [
+      {
+        "tipo": "button",
+        "id": "btnBack"
+      },
+      {
+        "tipo": "button",
+        "id": "btnPrevDate"
+      },
+      {
+        "tipo": "input",
+        "id": "minuteDatePicker"
+      },
+      {
+        "tipo": "button",
+        "id": "btnNextDate"
+      },
+      {
+        "tipo": "button",
+        "id": "btnNextEvents"
+      },
+      {
+        "tipo": "button",
+        "id": "btnPrint"
+      },
+      {
+        "tipo": "button",
+        "id": "addCoworkRow"
+      },
+      {
+        "tipo": "button",
+        "id": ""
+      },
+      {
+        "tipo": "button",
+        "id": "closeNextEventsModal"
+      }
+    ],
+    "minuta_compartir.html": [
+      {
+        "tipo": "button",
+        "id": "closeShare"
+      },
+      {
+        "tipo": "textarea",
+        "id": "shareMessage"
+      },
+      {
+        "tipo": "button",
+        "id": "nativeShare"
+      },
+      {
+        "tipo": "button",
+        "id": "copyMessage"
+      }
+    ],
+    "offline.html": [
+      {
+        "tipo": "button",
+        "id": ""
+      }
+    ],
+    "recuperacion.html": [
+      {
+        "tipo": "button",
+        "id": "checkSystemUpdate"
+      },
+      {
+        "tipo": "button",
+        "id": "restoreSystemVersion"
+      },
+      {
+        "tipo": "form",
+        "id": "updatePreferencesForm"
+      },
+      {
+        "tipo": "input",
+        "id": "automaticUpdates"
+      },
+      {
+        "tipo": "button",
+        "id": ""
+      }
+    ],
+    "recuperar_acceso.htm": [
+      {
+        "tipo": "button",
+        "id": "recoverAccess"
+      }
+    ],
+    "usuarios.html": [
+      {
+        "tipo": "button",
+        "id": "logoutButton"
+      },
+      {
+        "tipo": "form",
+        "id": "createUserForm"
+      },
+      {
+        "tipo": "input",
+        "id": "newDisplayName"
+      },
+      {
+        "tipo": "input",
+        "id": "newUsername"
+      },
+      {
+        "tipo": "input",
+        "id": "newPassword"
+      },
+      {
+        "tipo": "select",
+        "id": "newRole"
+      },
+      {
+        "tipo": "button",
+        "id": ""
+      },
+      {
+        "tipo": "form",
+        "id": "changeOwnPasswordForm"
+      },
+      {
+        "tipo": "input",
+        "id": "ownNewPassword"
+      },
+      {
+        "tipo": "button",
+        "id": ""
+      }
+    ],
+    "validacion.html": [
+      {
+        "tipo": "button",
+        "id": "logoutButton"
+      },
+      {
+        "tipo": "button",
+        "id": "refreshValidation"
+      },
+      {
+        "tipo": "button",
+        "id": "exportValidation"
+      },
+      {
+        "tipo": "select",
+        "id": "severityFilter"
+      },
+      {
+        "tipo": "input",
+        "id": "issueSearch"
+      }
+    ]
+  },
+  "recursos": 198,
+  "huella": "84cfc999aa2196a11720ae5d27e4f1226a42c1d54c756f85c23ecfd9bbf1d7e1"
+}
