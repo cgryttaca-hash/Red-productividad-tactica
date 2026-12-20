@@ -3,6 +3,8 @@ from pathlib import Path
 import json,hashlib,shutil,re
 
 app=Path(__file__).resolve().parent.parent
+import runpy
+runpy.run_path(str(app/'tools/catalog.py'))
 TEXT_SUFFIXES={'.html','.htm','.css','.js','.json','.webmanifest','.svg','.txt','.xml','.map'}
 TEXT_NAMES={'.gitattributes','.nojekyll'}
 sha=lambda data:hashlib.sha256(data).hexdigest()

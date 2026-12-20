@@ -10,7 +10,7 @@ let timer, checking = false, pending = false;
 
 async function checkFoodAlerts() {
   clearTimeout(timer);
-  if (document.hidden) return;
+  if (document.hidden||document.documentElement.hasAttribute('data-shield')) return;
   if (checking) { pending = true; return; }
   checking = true;
   try {

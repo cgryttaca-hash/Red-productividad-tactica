@@ -405,7 +405,7 @@ function renderMinute(){
 }
 
 function loadFromEventStorage(showMessage=false){
-  const stored = localStorage.getItem(STORAGE_EVENTOS);
+  const stored = JSON.stringify(window.RPT.rows);
 
   if(!stored){
     allEvents = [];
@@ -435,12 +435,12 @@ function saveCoworking(){
   const rows = [...document.querySelectorAll('#tbodyCoworking tr')].map(tr => {
     return [...tr.querySelectorAll('td[contenteditable="true"]')].map(td => td.innerText.trim());
   });
-  localStorage.setItem(STORAGE_COWORK, JSON.stringify(rows));
+  window.RPT.saveWork(rows);
 }
 
 function loadCoworking(){
   const tbody = $('tbodyCoworking');
-  const stored = localStorage.getItem(STORAGE_COWORK);
+  const stored = window.RPT.cowork;
   if(!stored) return false;
   try{
     const rows = JSON.parse(stored);
@@ -458,7 +458,7 @@ function addCoworkRow(values=null){
 
   labels.forEach((label, index) => {
     const cell = document.createElement('td');
-    cell.contentEditable = 'true';
+    cell.contentEditable = String(window.RPT.can('minuta.edit'));
     cell.dataset.label = label;
     cell.textContent = values ? (values[index] || '') : index === 0 ? window.RPTMinuteTime.displayDate(window.RPTMinuteTime.tomorrowISO()) : '';
     tr.appendChild(cell);
@@ -466,7 +466,7 @@ function addCoworkRow(values=null){
 
   const action = document.createElement('td');
   action.className = 'no-print';
-  action.innerHTML = '<button class="row-delete" type="button">Eliminar</button>';
+  if(window.RPT.can('minuta.edit'))action.innerHTML = '<button class="row-delete" type="button">Eliminar</button>';
   tr.appendChild(action);
   tbody.appendChild(tr);
 }
@@ -492,43 +492,6 @@ function preparePrintFit(){
   const density = minutePrintDensity(eventRows, coworkRows);
   if(density) document.body.classList.add(density);
 }
-
-function createMinutePrintSnapshot(dateISO, generatedAt=Date.now()){
-  let source;
-  try{
-    const stored = localStorage.getItem(STORAGE_EVENTOS);
-    if(stored === null) throw new Error('missing');
-    source = JSON.parse(stored);
-    if(!Array.isArray(source)) throw new Error('invalid');
-  }catch(_){
-    throw new Error('No se pudieron leer los eventos guardados. Comprueba el Excel antes de compartir la Minuta.');
-  }
-  const targetDate = window.RPTMinuteTime.localDate(dateISO);
-  const events = minuteEventsForDate(source.map(normalizeEvent).filter(event => event.fecha), targetDate);
-  const clone = $('printRoot').cloneNode(true);
-  const second = events.filter(event => event.piso === 'segundo').sort(sortForMinute);
-  const third = events.filter(event => event.piso === 'tercero' || event.piso === 'zona').sort(sortForMinute);
-  for(const [id, rows] of [['listaSegundo', second], ['listaTercero', third]]){
-    clone.querySelector(`#${id}`).replaceChildren(rows.length ? renderEventsTable(rows) : createEmpty('Sin eventos programados para esta sección.'));
-  }
-  clone.querySelector('#badgeSegundo').textContent = `${second.length} eventos`;
-  clone.querySelector('#badgeTercero').textContent = `${third.length} eventos`;
-  clone.querySelector('#targetDateLabel').textContent = formatLongDate(targetDate).toUpperCase();
-  clone.querySelector('#minuteDatePicker').value = dateISO;
-  clone.querySelector('#summaryTotal').textContent = String(events.length);
-  clone.querySelector('#summaryPax').textContent = String(events.reduce((total, event) => total + (parseInt(event.pax, 10) || 0), 0));
-  clone.querySelector('#generatedAt').textContent = `Generado: ${new Date(generatedAt).toLocaleString('es-CO', {timeZone:window.RPTMinuteTime.TIME_ZONE})}`;
-  const coworkRows = clone.querySelectorAll('#tbodyCoworking tr').length;
-  if(!coworkRows){
-    const row = document.createElement('tr');
-    const cell = document.createElement('td'); cell.colSpan = 7; cell.textContent = 'Sin registros de Coworking.'; row.append(cell);
-    clone.querySelector('#tbodyCoworking').append(row);
-  }
-  const density = minutePrintDensity(events.length, Math.max(1, coworkRows));
-  return {node:clone, dateISO, generatedAt, eventCount:events.length, coworkRows, bodyClass:`printing-events ${density}`};
-}
-
-window.RPTMinuteExport = Object.freeze({snapshot:createMinutePrintSnapshot, notify:showToast});
 
 window.addEventListener('afterprint', () => {
   document.body.classList.remove('printing-events', 'print-compact', 'print-dense', 'print-ultra');
@@ -622,7 +585,7 @@ function bindEvents(){
   $('addCoworkRow').addEventListener('click', () => { addCoworkRow(); saveCoworking(); });
   $('tbodyCoworking').addEventListener('input', saveCoworking);
   $('tbodyCoworking').addEventListener('click', event => {
-    if(event.target.classList.contains('row-delete')){
+    if(window.RPT.can('minuta.edit')&&event.target.classList.contains('row-delete')){
       const rows = document.querySelectorAll('#tbodyCoworking tr');
       if(rows.length <= 1){
         event.target.closest('tr').querySelectorAll('[contenteditable="true"]').forEach(td => td.textContent = '');
@@ -648,7 +611,7 @@ function bindEvents(){
   });
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('rpt:authorized', () => {
   selectedMinuteDate = addDays(new Date(), 1);
   bindEvents();
   if(!loadCoworking()){
@@ -658,3 +621,5 @@ document.addEventListener('DOMContentLoaded', () => {
   loadFromEventStorage(false);
   hideLoader();
 });
+
+window.addEventListener('rpt:cowork',()=>{if(!loadCoworking())$('tbodyCoworking').replaceChildren()});

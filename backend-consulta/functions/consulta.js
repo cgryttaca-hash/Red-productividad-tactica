@@ -6,19 +6,12 @@ const fields = ['fechaISO','empresa','escenario','horarioEvento','acomodacion','
   'modalidadServicio','medioPago','horarioAyB','descripcionAlimentacion'];
 const detail = ['estado','observacion','desarrolloActividad','ubicacionAlimentacion','observacionAlimentacion'];
 function fault(status) { return Object.assign(new Error('Consulta no disponible'), {status}); }
-function grants(profile) {
-  if (profile?.active !== true) throw fault(403);
-  const permissions = new Set(Array.isArray(profile.permissions) ? profile.permissions : []);
-  if (['superadmin','admin','operator','viewer'].includes(profile.role)) {
-    permissions.add('events.read');
-    permissions.add('minuta.read');
-    if (profile.role !== 'viewer') {
-      permissions.add('events.export');
-      permissions.add('minuta.export');
-    }
-  }
-  return Object.fromEntries([...views].filter(([,p]) => permissions.has(p+'.read'))
-    .map(([view,p]) => [view, {share:permissions.has(p+'.export')}]));
+const {access}=require('./access');
+function grants(rights){
+ if(!rights)throw fault(403);
+ const modules={eventos:'eventos',agenda:'agenda_movil',minuta:'minuta'};
+ return Object.fromEntries(Object.entries(modules).filter(([,m])=>rights.can(m))
+   .map(([view,m])=>[view,{share:rights.can(m==='eventos'?'eventos.export':m==='minuta'?'minuta.print':'agenda_movil.mobileCopyDetail')}]));
 }
 function project(rows, view) {
   const seen = new Set();
@@ -71,12 +64,12 @@ function handler({auth,db}) {
       const view=req.query.view||'session';
       if (view!=='session'&&!views.has(view)) throw fault(400);
       const result=await db.runTransaction(async tx=>{
-        const allowed=grants((await tx.get(db.doc('rpt_users/'+user.uid))).data());
+        const rights=await access(db,user,tx),allowed=grants(rights);
         if (!Object.keys(allowed).length) throw fault(403);
         if (view==='session') return {views:allowed};
         if (!allowed[view]) throw fault(403);
         if (req.query.share && !allowed[view].share) throw fault(403);
-        const rows=project(await published(db,tx),view);
+        const rows=project((await published(db,tx)).filter(rights.matches),view);
         if (req.query.share) {
           const record=rows.find(r=>r.key===req.query.share);
           if(!record) throw fault(404);

@@ -89,11 +89,11 @@ async function token() {
     const auth = authModule.getAuth(app);
     try { await authModule.setPersistence(auth, authModule.browserLocalPersistence); } catch (_) { }
     if (typeof auth.authStateReady === 'function') await auth.authStateReady();
-    if (!auth.currentUser) await authModule.signInAnonymously(auth);
+    if (!auth.currentUser||auth.currentUser.isAnonymous) throw Error('Ingresa con una cuenta habilitada para recibir avisos.');
     return { auth, authModule };
   })().catch(error => { authPromise = null; throw error; });
   const { auth, authModule } = await authPromise;
-  if (!auth.currentUser) await authModule.signInAnonymously(auth);
+  if (!auth.currentUser||auth.currentUser.isAnonymous) throw Error('Ingresa con una cuenta habilitada para recibir avisos.');
   return auth.currentUser.getIdToken();
 }
 

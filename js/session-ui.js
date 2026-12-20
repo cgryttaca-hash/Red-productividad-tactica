@@ -20,5 +20,4 @@ if(session){
 
 logoutButton?.addEventListener('click',()=>{
   logout();
-  location.replace('login.html');
 });

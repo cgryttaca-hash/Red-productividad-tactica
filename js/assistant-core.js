@@ -1,6 +1,6 @@
 (function(scope){
   const ZONE='America/Bogota';
-  const ACTIONS=['list','summary','issues','duplicates','whatsapp','minuta','configuration','suggestions','statistics'];
+  const ACTIONS=['list','summary','issues','duplicates','minuta','configuration','suggestions','statistics'];
   const text=value=>value===null||value===undefined?'':String(value).trim();
   const fold=value=>text(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es');
   function date(value){
@@ -45,13 +45,9 @@
     }
     const duplicates=[...groups.values()].filter(ids=>ids.length>1);
     const knownPax=events.filter(event=>event.pax!==null).reduce((sum,event)=>sum+event.pax,0);
-    const title={list:'Consulta de eventos',summary:'Resumen operativo',issues:'Campos por revisar',duplicates:'Posibles duplicados',whatsapp:'Mensaje para el equipo',minuta:'Preparación de minuta',configuration:'Comprobación de datos',suggestions:'Sugerencias de operación',statistics:'Estadísticas de los registros'}[query.action];
+    const title={list:'Consulta de eventos',summary:'Resumen operativo',issues:'Campos por revisar',duplicates:'Posibles duplicados',minuta:'Preparación de minuta',configuration:'Comprobación de datos',suggestions:'Sugerencias de operación',statistics:'Estadísticas de los registros'}[query.action];
     const missingPax=events.filter(event=>event.pax===null).length;
     const lines=[title.toUpperCase(),`Fecha de consulta: ${today(now)} · Colombia`,`Rango: ${query.from||'sin inicio'} a ${query.to||'sin fin'}`,`Filtros: empresa ${query.company||'todas'} · salón ${query.room||'todos'} · estado ${query.status||'todos'}`,`Eventos encontrados: ${events.length}`,`Personas registradas: ${knownPax}${missingPax?` · ${missingPax} evento(s) sin cantidad`:''}`,''];
-    if(query.action==='whatsapp'){
-      const hour=Number(new Intl.DateTimeFormat('en',{timeZone:ZONE,hour:'2-digit',hourCycle:'h23'}).format(new Date(now)));
-      lines.push(`Equipo, ${hour>=5&&hour<12?'buenos días':hour>=12&&hour<19?'buenas tardes':'buenas noches'}. Comparto la programación registrada para ${query.from&&query.from===query.to?query.from:'el rango indicado'}.`,'');
-    }
     const calculated=query.action==='statistics'?statistics(events):null;
     if(calculated){
       lines.push('CIFRAS CALCULADAS DESDE LOS REGISTROS · NO SON HECHOS GENERADOS POR IA',`Promedio de PAX por evento con cantidad: ${calculated.averagePax===null?'No disponible':calculated.averagePax.toLocaleString('es-CO',{maximumFractionDigits:1})}`,'PAX corresponde a personas registradas; no acredita asistencia real.');
@@ -62,7 +58,6 @@
     }else if(query.action==='duplicates')lines.push(...(duplicates.length?duplicates.map(ids=>`Coinciden fecha, empresa, salón y horario: ${ids.join(', ')}. Revisar manualmente; no se eliminó nada.`):['No se encontraron coincidencias exactas en fecha, empresa, salón y horario.']));
     else for(const event of events)lines.push(`• ${event.date||'Fecha sin dato'} · ${event.company||'Empresa sin dato'} [${event.id}]`,`  Salón: ${event.room||'Sin dato'} · Horario: ${event.time||'Sin dato'} · PAX: ${event.pax??'Sin dato'} · Estado: ${event.status||'Sin dato'}`,`  Alimentación: ${event.food||'Sin dato'} · Horario A&B: ${event.foodTime||'Sin dato'}`,`  Acomodación: ${event.layout||'Sin dato'} · Servicio: ${event.service||'Sin dato'} · Pago: ${event.payment||'Sin dato'}`,`  Observación: ${event.notes||'Sin dato'}`,'');
     if(!events.length)lines.push('No hay eventos que coincidan. No se completan datos por suposición.');
-    if(query.action==='minuta')lines.push('Para la imagen oficial a color, abre Minuta y pulsa Ctrl + Q. La imagen corresponde a mañana en Colombia e incluye todas las filas de Coworking.');
     return{title,query,count:events.length,knownPax,missingPax,events,issues,duplicates,text:lines.join('\n'),...(calculated?{statistics:calculated}:{})};
   }
   const api=Object.freeze({ACTIONS,ZONE,date,today,tomorrow,normalize,validateQuery,statistics,run});

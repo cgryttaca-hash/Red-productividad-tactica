@@ -66,7 +66,7 @@ function createFoodCoordinator({ repository, queue, loadFeed, subscribers, sendD
     if (!claim) return { skipped: 'already-claimed-or-stale' };
     const result = { accepted: 0, rejected: 0, unknown: 0, skipped: 0 };
     let retryable = false;
-    for await (const batch of subscribers.batches()) {
+    for await (const batch of subscribers.batches(feed.events.find(e=>(e.id||e.__EVENT_ID)===alert.eventId))) {
       for (let index = 0; index < batch.length; index += 5) {
         await Promise.all(batch.slice(index, index + 5).map(async device => {
           if (!isFoodAlertDue(alert, now())) { result.skipped++; return; }

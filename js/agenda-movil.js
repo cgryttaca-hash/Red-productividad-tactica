@@ -1,18 +1,6 @@
 import {chronological,sourceFoodRows,sourceDate,bogotaDate,uniqueRows} from './mobile-record.js';
 import {floorInfo,operationalStatus} from './agenda-operations.js';
 import {eventFoodServices,foodFields} from './food-alerts-core.js';
-import {
-  FIREBASE_CONFIG,
-  EVENTS_COLLECTION,
-  META_COLLECTION
-} from './firebase-config.js';
-
-const SDK='https://www.gstatic.com/firebasejs/12.16.0';
-const FALLBACK_INTERVAL_MS=120000;
-const CHUNK_PREFIX='agenda_chunk_';
-const CACHE_DB='agenda-movil-cache-v3';
-const CACHE_STORE='state';
-const CACHE_KEY='events';
 const $=id=>document.getElementById(id);
 
 const state={
@@ -37,9 +25,7 @@ const normalize=value=>text(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'
 const esc=value=>text(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[char]));
 const chunkId=index=>`${CHUNK_PREFIX}${String(index).padStart(4,'0')}`;
 const FILTER_KEY='rptAgendaFiltersV1';
-const pendingChunks=new Map();
-const chunkCache=new Map();
-let latestPublication='', generation=0;
+
 function freshness(live){
   window.__RPT_AGENDA_FRESHNESS__={live:Boolean(live&&navigator.onLine),checkedAt:Date.now()};
   queueMicrotask(()=>window.dispatchEvent(new Event('rptAgendaFreshness')));
@@ -65,44 +51,6 @@ function relativeTime(value){
   return`Actualizado ${formatDateTime(value)}`;
 }
 
-
-function openCache(){
-  return new Promise((resolve,reject)=>{
-    const request=indexedDB.open(CACHE_DB,1);
-    request.onupgradeneeded=()=>{
-      const db=request.result;
-      if(!db.objectStoreNames.contains(CACHE_STORE))db.createObjectStore(CACHE_STORE);
-    };
-    request.onsuccess=()=>resolve(request.result);
-    request.onerror=()=>reject(request.error);
-  });
-}
-async function cacheGet(){
-  try{
-    const db=await openCache();
-    const value=await new Promise((resolve,reject)=>{
-      const request=db.transaction(CACHE_STORE,'readonly').objectStore(CACHE_STORE).get(CACHE_KEY);
-      request.onsuccess=()=>resolve(request.result||null);
-      request.onerror=()=>reject(request.error);
-    });
-    db.close();
-    return value;
-  }catch(_){
-    return null;
-  }
-}
-async function cacheSet(value){
-  try{
-    const db=await openCache();
-    await new Promise((resolve,reject)=>{
-      const tx=db.transaction(CACHE_STORE,'readwrite');
-      tx.objectStore(CACHE_STORE).put(value,CACHE_KEY);
-      tx.oncomplete=resolve;
-      tx.onerror=()=>reject(tx.error);
-    });
-    db.close();
-  }catch(_){}
-}
 
 function localDate(iso){
   const match=text(iso).match(/^(\d{4})-(\d{2})-(\d{2})$/);
@@ -305,13 +253,6 @@ async function applyEvents(events,updatedAt,notify=true,cloudHash='',live=true){
   window.__RPT_AGENDA_ALERT_EVENTS__=events;
   if(!changed&&state._renderedHash===renderKey){updateHeader();return;}
   state._renderedHash=renderKey;
-  if(live)cacheSet({
-    events:state.all,
-    alertEvents:events,
-    updatedAt:state.updatedAt,
-    hash:state.lastHash,
-    cloudHash:state.cloudHash
-  });
   setNotice(changed&&notify?'La agenda recibió una actualización automática.':'',changed?'success':'');
   window.__RPT_AGENDA_EVENTS__=state.all;
   window.dispatchEvent(new CustomEvent('rptAgendaDataReady',{detail:{events:state.all,updatedAt:state.updatedAt}}));
@@ -320,142 +261,14 @@ async function applyEvents(events,updatedAt,notify=true,cloudHash='',live=true){
     const matches=state.all.filter(event=>event.id&&event.id===previous.id&&event.hojaOrigen===previous.hojaOrigen&&event.filaOrigen===previous.filaOrigen&&event.empresa===previous.empresa);
     if(matches.length===1)openDetail(matches[0]);else closeDetail();}
 }
-async function loadChunks(meta,notify=false,live=true){
-  const count=Number(meta?.chunkCount)||0;
-  const expectedCount=Number(meta?.count)||0;
-  const publication=JSON.stringify([meta.dataHash,count,expectedCount,meta.chunkHashes]);
-  latestPublication=publication;
-  if(meta.count===0&&(meta.schemaVersion===6||meta.chunkCount===0)){state.appliedPublication=publication;chunkCache.clear();await applyEvents([],meta.publishedAt||meta.clientPublishedAt,notify,meta.dataHash||'',live);return true;}
-  if(!count)return false;
-  if(state.appliedPublication===publication&&meta.dataHash&&state.cloudHash===meta.dataHash&&window.__RPT_AGENDA_ALERT_EVENTS__?.length===expectedCount){
-    state.updatedAt=meta.publishedAt||meta.clientPublishedAt||state.updatedAt;
-    freshness(live);
-    return true;
-  }
-  if(pendingChunks.has(publication)){const pending=pendingChunks.get(publication);pending.live=pending.live||live;return pending.promise;}
-  const pending={live,promise:null};
-  const loading=(async()=>{
-  const docs=await Promise.all(
-    Array.from({length:count},async(_,index)=>{
-      const expectedHash=meta.chunkHashes?.[index];
-      const cached=chunkCache.get(index);
-      if(expectedHash&&cached?.chunkHash===expectedHash)return{exists:()=>true,data:()=>({...cached,dataHash:meta.dataHash})};
-      return state.sdk.fireMod.getDoc(state.sdk.fireMod.doc(state.db,META_COLLECTION,chunkId(index)));
-    })
-  );
-  const events=[];
-  docs.forEach((snapshot,index)=>{
-    const block=snapshot.data();
-    if(!snapshot.exists()||!Array.isArray(block?.events)||(block.dataHash&&block.dataHash!==meta.dataHash)||(meta.chunkHashes?.[index]&&block.chunkHash!==meta.chunkHashes[index]))throw new Error('La publicación está cambiando. Se volverá a consultar.');
-    events.push(...block.events);
-    if(block.chunkHash)chunkCache.set(index,{chunkHash:block.chunkHash,events:block.events});
-  });
-  if(events.length!==expectedCount)throw new Error('La publicación no contiene todos los eventos.');
-  if(latestPublication!==publication)return true;
-  await applyEvents(
-    events,
-    meta.publishedAt||meta.clientPublishedAt,
-    notify,
-    meta.dataHash||'',pending.live
-  );
-  state.appliedPublication=publication;
-  return true;
-  })().finally(()=>pendingChunks.delete(publication));
-  pending.promise=loading;
-  pendingChunks.set(publication,pending);
-  return loading;
-}
-async function loadLegacyCollection(notify=false,live=true){
-  const ticket=generation;
-  const snapshot=await state.sdk.fireMod.getDocs(state.sdk.fireMod.collection(state.db,EVENTS_COLLECTION));
-  if(ticket!==generation)return;
-  const events=snapshot.docs.map(doc=>({id:doc.id,...doc.data()}));
-  await applyEvents(events,state.updatedAt,notify,`legacy:${events.length}`,live&&!snapshot.metadata?.fromCache);
-}
-async function refreshFromCloud({notify=false,force=false}={}){
-  if(state.refreshing||!state.db)return;
-  state.refreshing=true;
-  const ticket=generation;
-  try{
-    const read=state.sdk.fireMod.getDocFromServer||state.sdk.fireMod.getDoc;
-    const metaSnap=await read(state.sdk.fireMod.doc(state.db,META_COLLECTION,'publicacion'));
-    if(ticket!==generation)return;
-    const meta=metaSnap.exists()?metaSnap.data():{};
-    state.meta=meta;
-    const loaded=await loadChunks(meta,notify);
-    if(!loaded)await loadLegacyCollection(notify);
-    if(!state.all.length)setNotice('Todavía no se han publicado eventos desde el equipo principal.','');
-  }catch(error){
-    console.warn('Agenda refresh:',error);
-    if(ticket!==generation)return;
-    freshness(false);
-    setConnection('Reintentando conexión…',false);
-    if(state.all.length){
-      setNotice('Mostrando la última información guardada mientras se restablece la conexión.','');
-    }else{
-      setNotice('No fue posible descargar la agenda. El sistema volverá a intentarlo automáticamente.','error');
-    }
-  }finally{
-    state.refreshing=false;state._lastRefreshAt=Date.now();
-  }
-}
-async function initializeFirebase(){
-  if(state.initialized)return;
-  state.initialized=true;
-  window.dispatchEvent(new CustomEvent('rptLoading',{detail:{id:'firebase-agenda',busy:true}}));
-  const cached=await cacheGet();
-  if(Array.isArray(cached?.events)){
-    await applyEvents(cached.alertEvents?.length?cached.alertEvents:cached.events,cached.updatedAt,false,cached.cloudHash,false);
-  }
-  try{
-    const [appMod,authMod,fireMod]=await Promise.all([
-      import(`${SDK}/firebase-app.js`),
-      import(`${SDK}/firebase-auth.js`),
-      import(`${SDK}/firebase-firestore.js`)
-    ]);
-    const app=appMod.getApps().length?appMod.getApps()[0]:appMod.initializeApp(FIREBASE_CONFIG);
-    import('./firebase-app-check.js').then(module=>module.initializeAppCheck()).catch(()=>{});
-    state.auth=authMod.getAuth(app);
-    state.db=fireMod.getFirestore(app);
-    state.sdk={appMod,authMod,fireMod};
-    try{await authMod.setPersistence(state.auth,authMod.browserLocalPersistence);}catch(_){}
-    if(!state.auth.currentUser){
-      try{await authMod.signInAnonymously(state.auth);}catch(error){console.warn('Anonymous auth:',error);}
-    }
-    const metaRef=fireMod.doc(state.db,META_COLLECTION,'publicacion');
-    let firstSnapshot=false;
-    const initialFallback=setTimeout(()=>{if(!firstSnapshot)refreshFromCloud();},8000);
-    state.initialFallback=initialFallback;
-    state.metaUnsubscribe=fireMod.onSnapshot(metaRef,{includeMetadataChanges:true},async snapshot=>{
-      generation++;
-      firstSnapshot=true;
-      clearTimeout(initialFallback);
-      const meta=snapshot.exists()?snapshot.data():{};
-      state.meta=meta;
-      try{
-        const loaded=await loadChunks(meta,true,!snapshot.metadata?.fromCache);
-        if(!loaded)await loadLegacyCollection(true,!snapshot.metadata?.fromCache);
-      }catch(error){
-        console.warn('Realtime agenda:',error);
-        freshness(false);
-        refreshFromCloud({notify:true,force:true});
-      }
-    },error=>{
-      console.warn('Meta listener:',error);
-      refreshFromCloud();
-    });
-    state.fallbackTimer=setInterval(()=>{
-      if(!document.hidden)refreshFromCloud();
-    },FALLBACK_INTERVAL_MS);
-  }catch(error){
-    console.error('Firebase móvil:',error);
-    setConnection('Firebase no pudo iniciar',false);
-    setNotice('No fue posible iniciar la agenda. Se volverá a intentar automáticamente.','error');
-    state.initialized=false;
-    setTimeout(initializeFirebase,30000);
-  }finally{window.dispatchEvent(new CustomEvent('rptLoading',{detail:{id:'firebase-agenda',busy:false}}));}
-}
 
+async function refreshFromCloud(){await window.RPT.sync(true)}
+function renderRemote(){
+ const data=window.RPT.state;
+ applyEvents(data.rows||[],data.published?new Date(data.published).toISOString():'',true,data.mark,true);
+}
+window.addEventListener('eventDataUpdated',renderRemote);
+window.addEventListener('rpt:mobileVerified',()=>freshness(true));
 document.querySelectorAll('.agenda-tab').forEach(button=>button.addEventListener('click',()=>{
   document.querySelectorAll('.agenda-tab').forEach(item=>item.classList.remove('is-active'));
   button.classList.add('is-active');
@@ -512,14 +325,6 @@ window.addEventListener('offline',()=>freshness(false));
 window.addEventListener('online',()=>refreshFromCloud());
 window.addEventListener('focus',()=>{if(Date.now()-(state._lastRefreshAt||0)>60000)refreshFromCloud();},{passive:true});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-(state._lastRefreshAt||0)>60000)refreshFromCloud();});
-window.addEventListener('pageshow',event=>{if(event.persisted&&!state.metaUnsubscribe){state.initialized=false;initializeFirebase();}});
-window.addEventListener('pagehide',()=>{
-  state.metaUnsubscribe?.();
-  state.metaUnsubscribe=null;
-  clearInterval(state.fallbackTimer);
-  clearTimeout(state.initialFallback);
-});
-
 const savedFilters=readFilters();
 if(savedFilters.floor&&$('mobileFloorFilter'))$('mobileFloorFilter').value=savedFilters.floor;
 if(savedFilters.food&&$('mobileFoodFilter'))$('mobileFoodFilter').value=savedFilters.food;
@@ -532,6 +337,6 @@ setInterval(updateHeader,30000);
 updateHeader();
 render();
 window.RPTPageLoad?.ready();
-initializeFirebase();
+renderRemote();
 
 const operationClock=setInterval(()=>{if(document.hidden)return;document.querySelectorAll('.event-summary-row[data-id]').forEach(row=>{const event=state.all[Number(row.dataset.row)],label=row.querySelector('[data-operation-state]');if(event&&label)label.textContent=operationalStatus(event);});},30000);window.addEventListener('pagehide',()=>clearInterval(operationClock),{once:true});

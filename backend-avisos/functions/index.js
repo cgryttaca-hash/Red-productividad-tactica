@@ -1,4 +1,11 @@
 const { initializeApp } = require('firebase-admin/app');
+const {access}=require('./access');
+async function validated(token){
+ const identity=await getAuth().verifyIdToken(token,true);
+ const auth=await access(getFirestore(),identity);
+ if(!auth?.can('agenda_movil'))throw failure('Acceso no autorizado.',403);
+ return identity;
+}
 const { getAuth } = require('firebase-admin/auth');
 const { getMessaging } = require('firebase-admin/messaging');
 const { getFunctions } = require('firebase-admin/functions');
@@ -61,14 +68,20 @@ function store() {
         if (snapshot.exists) transaction.delete(reference);
       });
     },
-    async *batches() {
+    async *batches(event) {
       let cursor;
       while (true) {
         let query = subscriptions.orderBy(FieldPath.documentId()).limit(100);
         if (cursor) query = query.startAfter(cursor);
         const snapshot = await query.get();
         if (snapshot.empty) return;
-        yield snapshot.docs.map(document => ({ id: document.id, ...document.data() }));
+        const devices=snapshot.docs.map(document=>({id:document.id,...document.data()}));
+        const decisions=await Promise.all(devices.map(async d=>{
+          if(!d.uid||!d.updatedAt)return false;
+          const rights=await access(database,{uid:d.uid},database,d.updatedAt);
+          return rights?.can('agenda_movil')&&rights.can('agenda_movil.agendaEnablePush')&&rights.matches(event);
+        }));
+        yield devices.filter((_,i)=>decisions[i]);
         cursor = snapshot.docs[snapshot.docs.length - 1];
       }
     },
@@ -76,7 +89,7 @@ function store() {
   };
 }
 
-exports.agendaPush = onRequest({ region: 'us-central1', secrets: [privateKey], maxInstances: 3, timeoutSeconds: 30, cors: false }, (request, response) => createHandler({ store: store(), verifyToken: token => getAuth().verifyIdToken(token, true), getConfig: () => configuration(false) })(request, response));
+exports.agendaPush = onRequest({ region: 'us-central1', secrets: [privateKey], maxInstances: 3, timeoutSeconds: 30, cors: false }, (request, response) => createHandler({ store: store(), verifyToken: validated, getConfig: () => configuration(false) })(request, response));
 
 function coordinator() {
   const database = getFirestore();

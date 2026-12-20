@@ -3,7 +3,7 @@ let exportRows = [];
 
 
 function exportAgendaExcel(){
-  if(!exportRows.length || window.RPTNavigation?.session()?.role !== 'admin') return;
+  if(!exportRows.length || !window.RPT.can('eventos.export')) return;
   if(!window.XLSX){
     showToast('No se pudo cargar la herramienta de Excel. Vuelve a abrir la Agenda.', 'error');
     return;
@@ -200,7 +200,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden) check
 function renderTable(rows){
   exportRows = rows;
   const exportButton = document.getElementById('exportAgendaExcel');
-  exportButton.hidden = window.RPTNavigation?.session()?.role !== 'admin';
+  exportButton.hidden = !window.RPT.can('eventos.export');
   exportButton.disabled = !rows.length;
   const tbody = document.getElementById('tbody'); tbody.innerHTML = '';
   if(dataRows.length === 0){ showToast('Carga un archivo para continuar', 'error'); syncPreviewTable(); return; }
@@ -645,7 +645,7 @@ function processWorkbook(workbook){
   updatePaymentOptions();
   updateFloorOptions();
 
-  localStorage.setItem('eventData', JSON.stringify(dataRows));
+  localStorage.setItem('eventData', JSON.stringify(dataRows));window.RPT.replaceRows(dataRows);
   localStorage.setItem('eventDataSheets', JSON.stringify(loadedSheetNames));
   localStorage.setItem('eventDataUpdatedAt', new Date().toISOString());
 
@@ -791,7 +791,7 @@ document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{
 }));
 
 function refreshRowsFromSharedStorage(showMessage=false){
-  const guardado = localStorage.getItem('eventData');
+  const guardado = JSON.stringify(window.RPT.rows);
   if(!guardado){
     dataRows = [];
     renderTable([]);
@@ -819,14 +819,14 @@ function refreshRowsFromSharedStorage(showMessage=false){
     return true;
   }catch(error){
     console.error(error);
-    localStorage.removeItem('eventData');
+    
     dataRows = [];
     renderTable([]);
     return false;
   }
 }
 
-window.addEventListener('DOMContentLoaded',()=>{
+window.addEventListener('rpt:authorized',()=>{
   syncFoodFilterStatus();
   syncFilterPanelButton();
   if(refreshRowsFromSharedStorage(false)) showToast('Datos cargados del historial');
@@ -872,7 +872,7 @@ function resetInactivityTimer(){
   inactivityTimer = setTimeout(()=>{if(window.RPTAgendaDialog?.hasPendingChanges())resetInactivityTimer();else volverAlInicio();}, INACTIVITY_LIMIT_MS);
 }
 
-window.addEventListener('DOMContentLoaded', () => {
+window.addEventListener('rpt:authorized', () => {
   document.getElementById('btnInicio')?.addEventListener('click', volverAlInicio);
   document.getElementById('exportAgendaExcel')?.addEventListener('click', () => {
     try { exportAgendaExcel(); }

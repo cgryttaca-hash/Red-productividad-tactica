@@ -61,7 +61,7 @@
 
   function auditContext(){
     let session=null;
-    try{session=JSON.parse(localStorage.getItem('rptAuthSessionV1')||'null');}catch(_){}
+    try{session=window.RPTNavigation?.session();}catch(_){}
     return {
       host: localStorage.getItem('rpt:deviceName') || navigator.userAgentData?.platform || navigator.platform || 'Equipo',
       user: session?.displayName || session?.username || localStorage.getItem('firebase:ownerEmail') || 'Usuario local'
@@ -379,13 +379,13 @@
 
     const previousSerialized=localStorage.getItem('eventData');
     try{
-      localStorage.setItem('eventData',serialized);
+      localStorage.setItem('eventData',serialized);window.RPT?.replaceRows?.(JSON.parse(serialized));
     }catch(error){
       if(error?.name==='QuotaExceededError'||String(error?.message||'').toLowerCase().includes('quota')){
         cleanupLegacyStorage();
         localStorage.removeItem('eventData');
         try{
-          localStorage.setItem('eventData',serialized);
+          localStorage.setItem('eventData',serialized);window.RPT?.replaceRows?.(JSON.parse(serialized));
         }catch(secondError){
           if(previousSerialized!==null){
             try{ localStorage.setItem('eventData',previousSerialized); }catch(_){}

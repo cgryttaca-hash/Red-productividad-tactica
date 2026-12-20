@@ -1,0 +1,887 @@
+[
+ {
+  "id": "index",
+  "label": "Inicio",
+  "admin": true
+ },
+ {
+  "id": "eventos",
+  "label": "Agenda de Eventos",
+  "admin": false
+ },
+ {
+  "id": "calendario",
+  "label": "Calendario de Eventos",
+  "admin": false
+ },
+ {
+  "id": "minuta",
+  "label": "Minuta",
+  "admin": false
+ },
+ {
+  "id": "agenda_movil",
+  "label": "Agenda Móvil",
+  "admin": false
+ },
+ {
+  "id": "agendas",
+  "label": "Agendas",
+  "admin": false
+ },
+ {
+  "id": "cumpleanos",
+  "label": "Cumpleaños",
+  "admin": false
+ },
+ {
+  "id": "minuta.print",
+  "label": "Minuta · Imprimir",
+  "admin": false
+ },
+ {
+  "id": "agendas.print",
+  "label": "Agendas · Imprimir",
+  "admin": false
+ },
+ {
+  "id": "eventos.print",
+  "label": "Agenda de Eventos · Imprimir",
+  "admin": false
+ },
+ {
+  "id": "calendario.print",
+  "label": "Calendario de Eventos · Imprimir",
+  "admin": false
+ },
+ {
+  "id": "cumpleanos.print",
+  "label": "Cumpleaños · Imprimir",
+  "admin": false
+ },
+ {
+  "id": "agenda_movil.print",
+  "label": "Agenda Móvil · Imprimir",
+  "admin": false
+ },
+ {
+  "id": "minuta.edit",
+  "label": "Minuta · Editar Coworking",
+  "admin": false
+ },
+ {
+  "id": "eventos.export",
+  "label": "Agenda · Exportar Excel",
+  "admin": false
+ },
+ {
+  "id": "agendas.contacts",
+  "label": "Agendas · Editar el contacto del ejecutivo",
+  "admin": false
+ },
+ {
+  "id": "agendas.shortcut",
+  "label": "Agendas · Atajo Ctrl + A",
+  "admin": false
+ },
+ {
+  "id": "administracion",
+  "label": "Administracion",
+  "admin": true
+ },
+ {
+  "id": "administracion.backToAdminDirectory",
+  "label": "Administracion · Volver a las herramientas",
+  "admin": true
+ },
+ {
+  "id": "administracion.control-tab-system",
+  "label": "Administracion · Archivos y conexiones",
+  "admin": true
+ },
+ {
+  "id": "administracion.control-tab-updates",
+  "label": "Administracion · Actualizaciones",
+  "admin": true
+ },
+ {
+  "id": "administracion.control-tab-activity",
+  "label": "Administracion · Log interno",
+  "admin": true
+ },
+ {
+  "id": "administracion.checkSystemUpdate",
+  "label": "Administracion · Comprobar ahora",
+  "admin": true
+ },
+ {
+  "id": "agenda_movil.mobileTextSize",
+  "label": "Agenda Móvil · Aumentar tamaño del texto",
+  "admin": false
+ },
+ {
+  "id": "agenda_movil.mobileRefresh",
+  "label": "Agenda Móvil · Actualizar agenda",
+  "admin": false
+ },
+ {
+  "id": "agenda_movil.agendaInstallButton",
+  "label": "Agenda Móvil · Instalar Agenda Móvil",
+  "admin": false
+ },
+ {
+  "id": "agenda_movil.agendaEnablePush",
+  "label": "Agenda Móvil · Activar notificaciones",
+  "admin": false
+ },
+ {
+  "id": "agenda_movil.agendaDisablePush",
+  "label": "Agenda Móvil · Desactivar notificaciones",
+  "admin": false
+ },
+ {
+  "id": "agenda_movil.agendaCheckPush",
+  "label": "Agenda Móvil · Comprobar estado",
+  "admin": false
+ },
+ {
+  "id": "agenda_movil.mobileCopyDetail",
+  "label": "Agenda Móvil · Copiar detalle",
+  "admin": false
+ },
+ {
+  "id": "agendas.agendasRefresh",
+  "label": "Agendas · Actualizar lista",
+  "admin": false
+ },
+ {
+  "id": "agendas.agendasPrevious",
+  "label": "Agendas · Anterior",
+  "admin": false
+ },
+ {
+  "id": "agendas.agendasNext",
+  "label": "Agendas · Siguiente",
+  "admin": false
+ },
+ {
+  "id": "asistente",
+  "label": "Asistente",
+  "admin": true
+ },
+ {
+  "id": "asistente.Resumen_de_hoy",
+  "label": "Asistente · Resumen de hoy",
+  "admin": true
+ },
+ {
+  "id": "asistente.Consultar_eventos",
+  "label": "Asistente · Consultar eventos",
+  "admin": true
+ },
+ {
+  "id": "asistente.Información_incompleta",
+  "label": "Asistente · Información incompleta",
+  "admin": true
+ },
+ {
+  "id": "asistente.Posibles_duplicados",
+  "label": "Asistente · Posibles duplicados",
+  "admin": true
+ },
+ {
+  "id": "asistente.Analizar_estadísticas",
+  "label": "Asistente · Analizar estadísticas",
+  "admin": true
+ },
+ {
+  "id": "asistente.Consultar_datos",
+  "label": "Asistente · Consultar datos",
+  "admin": true
+ },
+ {
+  "id": "asistente.assistantTomorrow",
+  "label": "Asistente · Mañana",
+  "admin": true
+ },
+ {
+  "id": "asistente.assistantAll",
+  "label": "Asistente · Todas las fechas",
+  "admin": true
+ },
+ {
+  "id": "asistente.assistantAsk",
+  "label": "Asistente · Interpretar solicitud con IA",
+  "admin": true
+ },
+ {
+  "id": "asistente.Conectar_cuenta",
+  "label": "Asistente · Conectar cuenta",
+  "admin": true
+ },
+ {
+  "id": "asistente.assistantCopy",
+  "label": "Asistente · Copiar reporte",
+  "admin": true
+ },
+ {
+  "id": "asistente.assistantDownload",
+  "label": "Asistente · Descargar texto",
+  "admin": true
+ },
+ {
+  "id": "configuracion",
+  "label": "Configuracion",
+  "admin": true
+ },
+ {
+  "id": "configuracion.Instalar_aplicación",
+  "label": "Configuracion · Instalar aplicación",
+  "admin": true
+ },
+ {
+  "id": "configuracion.checkSystemUpdate",
+  "label": "Configuracion · Comprobar actualización",
+  "admin": true
+ },
+ {
+  "id": "configuracion.restoreSystemVersion",
+  "label": "Configuracion · Volver a la versión anterior",
+  "admin": true
+ },
+ {
+  "id": "control",
+  "label": "Control",
+  "admin": true
+ },
+ {
+  "id": "control.panelRefresh",
+  "label": "Control · Actualizar",
+  "admin": true
+ },
+ {
+  "id": "control.previewClose",
+  "label": "Control · Cerrar vista previa",
+  "admin": true
+ },
+ {
+  "id": "eventos.import",
+  "label": "Agenda de Eventos · Vincular Excel",
+  "admin": true
+ },
+ {
+  "id": "eventos.resetBtn",
+  "label": "Agenda de Eventos · Restablecer filtros",
+  "admin": false
+ },
+ {
+  "id": "eventos.toggleFiltersBtn",
+  "label": "Agenda de Eventos · Mostrar filtros",
+  "admin": false
+ },
+ {
+  "id": "informacion",
+  "label": "Informacion",
+  "admin": true
+ },
+ {
+  "id": "informacion.refreshInformation",
+  "label": "Informacion · Actualizar lista",
+  "admin": true
+ },
+ {
+  "id": "laboratorio",
+  "label": "Laboratorio",
+  "admin": true
+ },
+ {
+  "id": "minuta.btnPrevDate",
+  "label": "Minuta · Día anterior",
+  "admin": false
+ },
+ {
+  "id": "minuta.btnNextDate",
+  "label": "Minuta · Día siguiente",
+  "admin": false
+ },
+ {
+  "id": "minuta.btnNextEvents",
+  "label": "Minuta · Próximos eventos",
+  "admin": false
+ },
+ {
+  "id": "recuperacion",
+  "label": "Recuperacion",
+  "admin": true
+ },
+ {
+  "id": "recuperacion.checkSystemUpdate",
+  "label": "Recuperacion · Comprobar actualización",
+  "admin": true
+ },
+ {
+  "id": "recuperacion.restoreSystemVersion",
+  "label": "Recuperacion · Volver a la versión anterior",
+  "admin": true
+ },
+ {
+  "id": "recuperacion.Guardar_y_regresar",
+  "label": "Recuperacion · Guardar y regresar",
+  "admin": true
+ },
+ {
+  "id": "usuarios",
+  "label": "Usuarios",
+  "admin": true
+ },
+ {
+  "id": "validacion",
+  "label": "Validacion",
+  "admin": true
+ },
+ {
+  "id": "validacion.refreshValidation",
+  "label": "Validacion · Actualizar informe",
+  "admin": true
+ },
+ {
+  "id": "validacion.exportValidation",
+  "label": "Validacion · Exportar CSV",
+  "admin": true
+ },
+ {
+  "id": "internal.admin-records.requireControlAccess",
+  "label": "admin-records · requireControlAccess",
+  "admin": true
+ },
+ {
+  "id": "internal.admin-records.readAdminRecords",
+  "label": "admin-records · readAdminRecords",
+  "admin": true
+ },
+ {
+  "id": "internal.agenda-content.field",
+  "label": "agenda-content · field",
+  "admin": true
+ },
+ {
+  "id": "internal.agenda-content.eventIdentity",
+  "label": "agenda-content · eventIdentity",
+  "admin": true
+ },
+ {
+  "id": "internal.agenda-content.resolveEvent",
+  "label": "agenda-content · resolveEvent",
+  "admin": true
+ },
+ {
+  "id": "internal.agenda-content.displayDate",
+  "label": "agenda-content · displayDate",
+  "admin": true
+ },
+ {
+  "id": "internal.agenda-content.executiveForEvent",
+  "label": "agenda-content · executiveForEvent",
+  "admin": true
+ },
+ {
+  "id": "internal.agenda-content.buildAgenda",
+  "label": "agenda-content · buildAgenda",
+  "admin": true
+ },
+ {
+  "id": "internal.agenda-dialog.openAgendaDialog",
+  "label": "agenda-dialog · openAgendaDialog",
+  "admin": true
+ },
+ {
+  "id": "internal.agenda-operations.floorInfo",
+  "label": "agenda-operations · floorInfo",
+  "admin": true
+ },
+ {
+  "id": "internal.agenda-operations.eventWindow",
+  "label": "agenda-operations · eventWindow",
+  "admin": true
+ },
+ {
+  "id": "internal.agenda-operations.eventISO",
+  "label": "agenda-operations · eventISO",
+  "admin": true
+ },
+ {
+  "id": "internal.agenda-operations.compareOperational",
+  "label": "agenda-operations · compareOperational",
+  "admin": true
+ },
+ {
+  "id": "internal.agenda-operations.operationalStatus",
+  "label": "agenda-operations · operationalStatus",
+  "admin": true
+ },
+ {
+  "id": "internal.audit-store.appendMany",
+  "label": "audit-store · appendMany",
+  "admin": true
+ },
+ {
+  "id": "internal.audit-store.getRecent",
+  "label": "audit-store · getRecent",
+  "admin": true
+ },
+ {
+  "id": "internal.audit-store.count",
+  "label": "audit-store · count",
+  "admin": true
+ },
+ {
+  "id": "internal.audit-store.getAll",
+  "label": "audit-store · getAll",
+  "admin": true
+ },
+ {
+  "id": "internal.audit-store.query",
+  "label": "audit-store · query",
+  "admin": true
+ },
+ {
+  "id": "internal.audit-store.exportCsv",
+  "label": "audit-store · exportCsv",
+  "admin": true
+ },
+ {
+  "id": "internal.audit-store.replaceAll",
+  "label": "audit-store · replaceAll",
+  "admin": true
+ },
+ {
+  "id": "internal.backup-store.createSnapshot",
+  "label": "backup-store · createSnapshot",
+  "admin": true
+ },
+ {
+  "id": "internal.backup-store.listSnapshots",
+  "label": "backup-store · listSnapshots",
+  "admin": true
+ },
+ {
+  "id": "internal.backup-store.getSnapshot",
+  "label": "backup-store · getSnapshot",
+  "admin": true
+ },
+ {
+  "id": "internal.backup-store.deleteSnapshot",
+  "label": "backup-store · deleteSnapshot",
+  "admin": true
+ },
+ {
+  "id": "internal.backup-store.enforceAutomaticLimit",
+  "label": "backup-store · enforceAutomaticLimit",
+  "admin": true
+ },
+ {
+  "id": "internal.backup-store.restoreSnapshot",
+  "label": "backup-store · restoreSnapshot",
+  "admin": true
+ },
+ {
+  "id": "internal.backup-store.downloadSnapshot",
+  "label": "backup-store · downloadSnapshot",
+  "admin": true
+ },
+ {
+  "id": "internal.backup-store.importSnapshotFile",
+  "label": "backup-store · importSnapshotFile",
+  "admin": true
+ },
+ {
+  "id": "internal.cloud.firebase",
+  "label": "cloud · firebase",
+  "admin": true
+ },
+ {
+  "id": "internal.cloud.call",
+  "label": "cloud · call",
+  "admin": true
+ },
+ {
+  "id": "internal.cloud.reauth",
+  "label": "cloud · reauth",
+  "admin": true
+ },
+ {
+  "id": "internal.cloud.grant",
+  "label": "cloud · grant",
+  "admin": true
+ },
+ {
+  "id": "internal.cloud.leave",
+  "label": "cloud · leave",
+  "admin": true
+ },
+ {
+  "id": "internal.cloud.today",
+  "label": "cloud · today",
+  "admin": true
+ },
+ {
+  "id": "internal.cloud.media",
+  "label": "cloud · media",
+  "admin": true
+ },
+ {
+  "id": "internal.event-notes.noteState",
+  "label": "event-notes · noteState",
+  "admin": true
+ },
+ {
+  "id": "internal.event-notes.agendaRecord",
+  "label": "event-notes · agendaRecord",
+  "admin": true
+ },
+ {
+  "id": "internal.event-notes.saveTemplate",
+  "label": "event-notes · saveTemplate",
+  "admin": true
+ },
+ {
+  "id": "internal.firebase-app-check.initializeAppCheck",
+  "label": "firebase-app-check · initializeAppCheck",
+  "admin": true
+ },
+ {
+  "id": "internal.firebase-sync.publishIfReady",
+  "label": "firebase-sync · publishIfReady",
+  "admin": true
+ },
+ {
+  "id": "internal.food-alerts-core.localTimeToEpoch",
+  "label": "food-alerts-core · localTimeToEpoch",
+  "admin": true
+ },
+ {
+  "id": "internal.food-alerts-core.parseFoodTimes",
+  "label": "food-alerts-core · parseFoodTimes",
+  "admin": true
+ },
+ {
+  "id": "internal.food-alerts-core.foodFields",
+  "label": "food-alerts-core · foodFields",
+  "admin": true
+ },
+ {
+  "id": "internal.food-alerts-core.eventFoodServices",
+  "label": "food-alerts-core · eventFoodServices",
+  "admin": true
+ },
+ {
+  "id": "internal.food-alerts-core.presentFoodServices",
+  "label": "food-alerts-core · presentFoodServices",
+  "admin": true
+ },
+ {
+  "id": "internal.food-alerts-core.pairFoodServices",
+  "label": "food-alerts-core · pairFoodServices",
+  "admin": true
+ },
+ {
+  "id": "internal.food-alerts-core.planFoodAlerts",
+  "label": "food-alerts-core · planFoodAlerts",
+  "admin": true
+ },
+ {
+  "id": "internal.food-alerts-core.foodNotification",
+  "label": "food-alerts-core · foodNotification",
+  "admin": true
+ },
+ {
+  "id": "internal.food-alerts-core.isFoodAlertDue",
+  "label": "food-alerts-core · isFoodAlertDue",
+  "admin": true
+ },
+ {
+  "id": "internal.local-auth.verifyAdministratorPassword",
+  "label": "local-auth · verifyAdministratorPassword",
+  "admin": true
+ },
+ {
+  "id": "internal.local-record-store.currentSession",
+  "label": "local-record-store · currentSession",
+  "admin": true
+ },
+ {
+  "id": "internal.local-record-store.isAdministrator",
+  "label": "local-record-store · isAdministrator",
+  "admin": true
+ },
+ {
+  "id": "internal.local-record-store.writable",
+  "label": "local-record-store · writable",
+  "admin": true
+ },
+ {
+  "id": "internal.local-record-store.readStore",
+  "label": "local-record-store · readStore",
+  "admin": true
+ },
+ {
+  "id": "internal.local-record-store.transact",
+  "label": "local-record-store · transact",
+  "admin": true
+ },
+ {
+  "id": "internal.maintenance-admin.mount",
+  "label": "maintenance-admin · mount",
+  "admin": true
+ },
+ {
+  "id": "internal.maintenance-client.subscribe",
+  "label": "maintenance-client · subscribe",
+  "admin": true
+ },
+ {
+  "id": "internal.maintenance-client.getSDK",
+  "label": "maintenance-client · getSDK",
+  "admin": true
+ },
+ {
+  "id": "internal.maintenance-client.refresh",
+  "label": "maintenance-client · refresh",
+  "admin": true
+ },
+ {
+  "id": "internal.maintenance-client.connect",
+  "label": "maintenance-client · connect",
+  "admin": true
+ },
+ {
+  "id": "internal.maintenance-state.bogotaInput",
+  "label": "maintenance-state · bogotaInput",
+  "admin": true
+ },
+ {
+  "id": "internal.maintenance-state.parseBogota",
+  "label": "maintenance-state · parseBogota",
+  "admin": true
+ },
+ {
+  "id": "internal.maintenance-state.stateOf",
+  "label": "maintenance-state · stateOf",
+  "admin": true
+ },
+ {
+  "id": "internal.maintenance-state.remaining",
+  "label": "maintenance-state · remaining",
+  "admin": true
+ },
+ {
+  "id": "internal.maintenance-state.duration",
+  "label": "maintenance-state · duration",
+  "admin": true
+ },
+ {
+  "id": "internal.maintenance-state.formatBogota",
+  "label": "maintenance-state · formatBogota",
+  "admin": true
+ },
+ {
+  "id": "internal.maintenance-state.makeSchedule",
+  "label": "maintenance-state · makeSchedule",
+  "admin": true
+ },
+ {
+  "id": "internal.mobile-record.sourceFoodRows",
+  "label": "mobile-record · sourceFoodRows",
+  "admin": true
+ },
+ {
+  "id": "internal.mobile-record.chronological",
+  "label": "mobile-record · chronological",
+  "admin": true
+ },
+ {
+  "id": "internal.mobile-record.uniqueRows",
+  "label": "mobile-record · uniqueRows",
+  "admin": true
+ },
+ {
+  "id": "internal.mobile-record.sourceDate",
+  "label": "mobile-record · sourceDate",
+  "admin": true
+ },
+ {
+  "id": "internal.notifications.getNotificationSettings",
+  "label": "notifications · getNotificationSettings",
+  "admin": true
+ },
+ {
+  "id": "internal.notifications.setNotificationSettings",
+  "label": "notifications · setNotificationSettings",
+  "admin": true
+ },
+ {
+  "id": "internal.notifications.requestNotificationPermission",
+  "label": "notifications · requestNotificationPermission",
+  "admin": true
+ },
+ {
+  "id": "internal.notifications.showNotification",
+  "label": "notifications · showNotification",
+  "admin": true
+ },
+ {
+  "id": "internal.performance-monitor.markOperation",
+  "label": "performance-monitor · markOperation",
+  "admin": true
+ },
+ {
+  "id": "internal.performance-monitor.getMetrics",
+  "label": "performance-monitor · getMetrics",
+  "admin": true
+ },
+ {
+  "id": "internal.performance-monitor.clearMetrics",
+  "label": "performance-monitor · clearMetrics",
+  "admin": true
+ },
+ {
+  "id": "internal.performance-monitor.latestNavigation",
+  "label": "performance-monitor · latestNavigation",
+  "admin": true
+ },
+ {
+  "id": "internal.push-client.preparePush",
+  "label": "push-client · preparePush",
+  "admin": true
+ },
+ {
+  "id": "internal.push-client.pushCapabilities",
+  "label": "push-client · pushCapabilities",
+  "admin": true
+ },
+ {
+  "id": "internal.push-client.inspectPush",
+  "label": "push-client · inspectPush",
+  "admin": true
+ },
+ {
+  "id": "internal.push-client.enablePush",
+  "label": "push-client · enablePush",
+  "admin": true
+ },
+ {
+  "id": "internal.push-client.disablePush",
+  "label": "push-client · disablePush",
+  "admin": true
+ },
+ {
+  "id": "internal.push-client.testPush",
+  "label": "push-client · testPush",
+  "admin": true
+ },
+ {
+  "id": "internal.pwa-context.isInstalledContext",
+  "label": "pwa-context · isInstalledContext",
+  "admin": true
+ },
+ {
+  "id": "internal.pwa-context.isAppleMobile",
+  "label": "pwa-context · isAppleMobile",
+  "admin": true
+ },
+ {
+  "id": "internal.release-probe.compareVersions",
+  "label": "release-probe · compareVersions",
+  "admin": true
+ },
+ {
+  "id": "internal.release-probe.readPublishedRelease",
+  "label": "release-probe · readPublishedRelease",
+  "admin": true
+ },
+ {
+  "id": "internal.scene.easter",
+  "label": "scene · easter",
+  "admin": true
+ },
+ {
+  "id": "internal.scene.matches",
+  "label": "scene · matches",
+  "admin": true
+ },
+ {
+  "id": "internal.scene.current",
+  "label": "scene · current",
+  "admin": true
+ },
+ {
+  "id": "internal.scene.decorate",
+  "label": "scene · decorate",
+  "admin": true
+ },
+ {
+  "id": "internal.scene.stopScene",
+  "label": "scene · stopScene",
+  "admin": true
+ },
+ {
+  "id": "internal.scene.clockText",
+  "label": "scene · clockText",
+  "admin": true
+ },
+ {
+  "id": "internal.scene.screen",
+  "label": "scene · screen",
+  "admin": true
+ },
+ {
+  "id": "internal.system-log.addSystemLog",
+  "label": "system-log · addSystemLog",
+  "admin": true
+ },
+ {
+  "id": "internal.system-log.getSystemLogs",
+  "label": "system-log · getSystemLogs",
+  "admin": true
+ },
+ {
+  "id": "internal.system-log.clearSystemLogs",
+  "label": "system-log · clearSystemLogs",
+  "admin": true
+ },
+ {
+  "id": "internal.system-version.versionLabel",
+  "label": "system-version · versionLabel",
+  "admin": true
+ },
+ {
+  "id": "internal.ui-icons.icon",
+  "label": "ui-icons · icon",
+  "admin": true
+ },
+ {
+  "id": "internal.update-safety.prepareUpdateStyles",
+  "label": "update-safety · prepareUpdateStyles",
+  "admin": true
+ },
+ {
+  "id": "internal.validation.validateRows",
+  "label": "validation · validateRows",
+  "admin": true
+ },
+ {
+  "id": "internal.validation.saveValidationReport",
+  "label": "validation · saveValidationReport",
+  "admin": true
+ },
+ {
+  "id": "internal.validation.getValidationReport",
+  "label": "validation · getValidationReport",
+  "admin": true
+ },
+ {
+  "id": "internal.validation.clearValidationReport",
+  "label": "validation · clearValidationReport",
+  "admin": true
+ }
+]

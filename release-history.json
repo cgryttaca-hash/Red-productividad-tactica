@@ -6,6 +6,22 @@
   },
   "releases": [
     {
+      "version": "6.1.10",
+      "displayVersion": "1.0.1",
+      "date": "2026-12-19",
+      "title": "Control de acceso y programación institucional",
+      "changes": [
+        "Control centralizado de sesiones, permisos, sedes y bloqueo.",
+        "Calendario, cumpleaños, campañas y ambientación mensual.",
+        "Inicio, ingreso, iconos y carga renovados."
+      ],
+      "corrections": [
+        "Se retiró el envío externo de la Minuta.",
+        "Validación en servidor antes de abrir los módulos."
+      ],
+      "tests": "Ver informe de la compilación 1.0.1"
+    },
+    {
       "version": "6.1.9",
       "displayVersion": "1.0",
       "date": "2026-12-19",

@@ -4,7 +4,7 @@ import {noteState,agendaRecord,saveTemplate} from './event-notes.js';
 let modal,identity='',generator=false,previousFocus,note,initialDraft='',saving=false,promise;
 const byId=id=>document.getElementById(id),text=(record,aliases)=>field(record,aliases)||'No registrado';
 function element(tag,value,className){const node=document.createElement(tag);if(value!==undefined)node.textContent=value;if(className)node.className=className;return node;}
-function records(){const value=JSON.parse(localStorage.getItem('eventData')||'[]');if(!Array.isArray(value))throw new Error('Los eventos guardados no son legibles.');return value;}
+function records(){const value=JSON.parse(JSON.stringify(window.RPT.rows)||'[]');if(!Array.isArray(value))throw new Error('Los eventos guardados no son legibles.');return value;}
 function message(value,error=false){byId('agendaCopyMessage').textContent=value;byId('agendaCopyMessage').classList.toggle('is-error',error);}
 function draft(){return{text:byId('eventObservation')?.value||'',contacts:{name:byId('eventExecutive')?.value||'',email:byId('eventExecutiveEmail')?.value||'',phone:byId('eventExecutivePhone')?.value||''}};}
 function dirty(){return Boolean(byId('eventObservation')&&JSON.stringify(draft())!==initialDraft);}
@@ -14,7 +14,7 @@ async function flush(){
  if(promise)return promise;
  promise=(async()=>{while(dirty()){
    const current=draft();saving=true;window.RPTUpdateGuard?.setBusy('agenda-template',true);byId('saveEventObservation').disabled=true;
-   try{note=await saveTemplate(note,current);initialDraft=JSON.stringify(current);message('Plantilla guardada automáticamente y verificada en este navegador.');window.dispatchEvent(new CustomEvent('rpt:work-saved',{detail:{formId:'eventObservationForm'}}));}
+   try{note=await saveTemplate(note,current);initialDraft=JSON.stringify(current);message('Plantilla guardada en Firebase.');window.dispatchEvent(new CustomEvent('rpt:work-saved',{detail:{formId:'eventObservationForm'}}));}
    catch(error){message(error.message,true);return false;}
    finally{saving=false;window.RPTUpdateGuard?.setBusy('agenda-template',false);byId('saveEventObservation').disabled=!dirty();}
  }return true;})().finally(()=>promise=null);return promise;
@@ -34,8 +34,8 @@ function refresh(){
  }
  const activity=field(record,['DESARROLLO ACTIVIDAD','DESARROLLO DE ACTIVIDAD','PROGRAMACION']),requirements=field(record,['REQUERIMIENTOS OPERATIVOS','REQUERIMIENTOS']);if(activity||requirements)fields(block('Información complementaria'),[['Actividades registradas',activity],['Requerimientos',requirements]]);
  const observations=block('Observaciones'),label=element('label','Observación del evento');label.htmlFor='eventObservation';const textarea=element('textarea');textarea.id='eventObservation';textarea.rows=4;textarea.maxLength=12000;textarea.value=note.text;textarea.readOnly=!note.canEdit;
- const scope=element('p','Los campos internos se guardan automáticamente en este navegador y no modifican Excel ni Firebase.','agenda-note-scope'),actions=element('div',undefined,'agenda-note-actions'),save=element('button','Guardar ahora','agenda-action primary');save.type='submit';save.id='saveEventObservation';save.hidden=!note.canEdit&&!note.canEditContacts;save.disabled=true;const reload=element('button','Cargar versión guardada','agenda-action');reload.type='button';reload.id='reloadEventObservation';actions.append(save,reload);observations.append(label,textarea,scope,actions);initialDraft=JSON.stringify(draft());
- if(note.conflict)observations.append(element('p','El origen cambió. Se conserva tu observación local guardada.','agenda-note-scope'));
+ const scope=element('p','Los campos internos se guardan en Firebase. El Excel permanece intacto.','agenda-note-scope'),actions=element('div',undefined,'agenda-note-actions'),save=element('button','Guardar ahora','agenda-action primary');save.type='submit';save.id='saveEventObservation';save.hidden=!note.canEdit&&!note.canEditContacts;save.disabled=true;const reload=element('button','Cargar versión guardada','agenda-action');reload.type='button';reload.id='reloadEventObservation';actions.append(save,reload);observations.append(label,textarea,scope,actions);initialDraft=JSON.stringify(draft());
+ if(note.conflict)observations.append(element('p','El origen cambió. Se conserva tu observación guardada.','agenda-note-scope'));
  form.addEventListener('input',()=>{save.disabled=!dirty();flush();});form.addEventListener('submit',event=>{event.preventDefault();flush();});reload.addEventListener('click',()=>{if(dirty()&&!confirm('Hay cambios que no se pudieron guardar. ¿Cargar la versión guardada?'))return;refresh();message('Se cargó la plantilla guardada.');});window.dispatchEvent(new CustomEvent('rpt:work-saved',{detail:{formId:'eventObservationForm'}}));return record;
 }
 function agenda(){if(dirty())throw new Error('La plantilla tiene cambios pendientes de guardar.');return buildAgenda(agendaRecord(resolveEvent(records(),identity)),{sourceServices:generator&&document.documentElement.dataset.page==='agendas'});}

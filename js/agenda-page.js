@@ -6,7 +6,7 @@ import {openAgendaDialog} from './agenda-dialog.js';
 const byId=id=>document.getElementById(id),generation=document.documentElement.dataset.agendaMode==='generator',pageSize=25;
 let category='Actuales',page=1,lastRaw,cached=[],lastSignature='',renderTimer,revision=0;
 const rules=window.RPTEventQuery;
-function records(){const raw=localStorage.getItem('eventData')||'[]';if(raw===lastRaw)return cached;let value;try{value=JSON.parse(raw);}catch(_){throw new Error('No se pudieron leer los eventos guardados.');}if(!Array.isArray(value))throw new Error('La fuente de eventos no tiene un formato válido.');lastRaw=raw;revision++;cached=value.map((record,index)=>({record,index,identity:eventIdentity(record),date:rules.parseExcelDate(record.FECHA),search:[field(record,['NOMBRE DE LA EMPRESA']),field(record,['ESCENARIO ASIGNADO'])].join(' ').toLocaleLowerCase('es')}));return cached;}
+function records(){const raw=JSON.stringify(window.RPT.rows)||'[]';if(raw===lastRaw)return cached;let value;try{value=JSON.parse(raw);}catch(_){throw new Error('No se pudieron leer los eventos guardados.');}if(!Array.isArray(value))throw new Error('La fuente de eventos no tiene un formato válido.');lastRaw=raw;revision++;cached=value.map((record,index)=>({record,index,identity:eventIdentity(record),date:rules.parseExcelDate(record.FECHA),search:[field(record,['NOMBRE DE LA EMPRESA']),field(record,['ESCENARIO ASIGNADO'])].join(' ').toLocaleLowerCase('es')}));return cached;}
 function element(tag,text,className){const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(className)node.className=className;return node;}
 
 function render(force=false){

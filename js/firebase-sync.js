@@ -86,6 +86,7 @@ function publicEvent(row,index){
   const event={
     id,
     fechaISO:sourceDate(row.FECHA),
+    sede:text(row.SEDE||''),
     escenario:text(row['ESCENARIO ASIGNADO']),
     horarioEvento:text(row['HORARIO DEL EVENTO']),
     empresa:text(row['NOMBRE DE LA EMPRESA']),
@@ -170,7 +171,7 @@ function ensureUi(){
     lastPublished:document.getElementById('firebaseLastPublished'),message:document.getElementById('firebaseMessage'),
     publish:document.getElementById('firebasePublish')
   };
-  ui.email.value=localStorage.getItem(OWNER_EMAIL_KEY)||'cgryttaca@gmail.com';
+  ui.email.value=localStorage.getItem(OWNER_EMAIL_KEY)||'';
   control.addEventListener('click',openPanel);
   modal.querySelector('.firebase-sync-close').addEventListener('click',closePanel);
   modal.addEventListener('click',event=>{if(event.target===modal)closePanel();});
@@ -187,7 +188,7 @@ function showMessage(message,type='info'){
   ui.message.hidden=!message;ui.message.className=`firebase-message is-${type}`;ui.message.textContent=message||'';
 }
 function setState(type,title,detail){
-  if(!ui.control)return;
+  if(!ui.controlText||!ui.state)return;
   ui.control.className=`firebase-sync-control is-${type}`;
   ui.controlText.textContent=type==='ready'?'Conectado':type==='syncing'?'Publicando…':type==='error'?'Revisar':'Conectar';
   ui.state.className=`firebase-sync-state is-${type}`;
@@ -337,6 +338,14 @@ export async function publishIfReady(rows=null,diff=null,meta={}){
     const metaRef=fireMod.doc(db,META_COLLECTION,'publicacion');
     const remoteMetaSnap=await fireMod.getDoc(metaRef);
     const remoteMeta=remoteMetaSnap.exists()?remoteMetaSnap.data():{};
+    if(!meta.manual&&remoteMeta.dataHash&&remoteMeta.dataHash!==dataHash){
+      const remoteAt=remoteMeta.publishedAt?.toMillis?.()||Date.parse(remoteMeta.clientPublishedAt)||0;
+      const sourceAt=Date.parse(meta.updatedAt||localStorage.getItem('eventDataUpdatedAt'))||0;
+      if(remoteAt>sourceAt){
+        setState('idle','Publicación más reciente','Revisa el Archivo Maestro antes de sustituir la programación de otro equipo.');
+        return false;
+      }
+    }
     let chunksValid=remoteMeta.mobileProjection===1&&remoteMeta.dataHash===dataHash&&Number(remoteMeta.count)===events.length&&Number(remoteMeta.chunkCount)>0;
 
     const lastChunkVerify=Number(localStorage.getItem(LAST_CHUNK_VERIFY_KEY)||0);
