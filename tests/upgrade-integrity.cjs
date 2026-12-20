@@ -27,11 +27,11 @@ async function check(name,test){await test();checks.push({name,result:'passed'})
     await p.waitForFunction(()=>window.RPTUpdates?.state.failure?.code==='INTEGRITY',null,{timeout:45000});
     const s=await p.evaluate(()=>RPTUpdates.status());assert.equal(s.active.version,from);assert.equal(s.failure.resource,'css/portal.css');
   });
-  await check('Reintentar tras una publicación completa instala 6.1.10 y conserva los datos locales',async()=>{
+  await check('Reintentar tras una publicación completa instala 6.1.12 y conserva los datos locales',async()=>{
     incomplete=false;await p.evaluate(()=>window.RPTUpdates.check());
-    await p.waitForFunction(()=>window.RPTUpdates?.version==='6.1.10',null,{timeout:70000});
+    await p.waitForFunction(()=>window.RPTUpdates?.version==='6.1.12',null,{timeout:70000});
     const result=await p.evaluate(async()=>({s:await RPTUpdates.status(),rows:localStorage.getItem('eventData')}));
-    assert.equal(result.rows,'[]');assert.equal(result.s.active.version,'6.1.10');assert.ok(result.s.active.verified);assert.equal(result.s.previous.version,from);assert.ok(result.s.details.reused>0);
+    assert.equal(result.rows,'[]');assert.equal(result.s.active.version,'6.1.12');assert.ok(result.s.active.verified);assert.equal(result.s.previous.version,from);assert.ok(result.s.details.reused>0);
   });
   await ctx.close();
  }finally{await browser.close();server.close();fs.writeFileSync(path.join(__dirname,'artifacts','upgrade-integrity-'+from+'.json'),JSON.stringify({checks},null,2));}

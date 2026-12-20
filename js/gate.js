@@ -3,7 +3,7 @@ import {screen,stopScene} from './scene.js';
 const root=document.documentElement,adminPages=['administracion','control','usuarios','configuracion','validacion','laboratorio','asistente','recuperacion','informacion'];
 const gate=document.createElement('div');
 gate.id='portalGate';gate.setAttribute('role','status');root.append(gate);
-let refreshPending=false,state,rows=[],cowork='',workRev='',workTimer,workDirty=false,writing=false,loaded=false,stopped=false,inFlight,serverOffset=0,lastSync=0,authUser,previous,watch;
+let refreshPending=false,state,rows=[],cowork='',workRev='',workTimer,workDirty=false,writing=false,loaded=false,stopped=false,inFlight,serverOffset=0,lastSync=0,authUser,previous,watch,retrySignals=false;
 const path=p=>p+'.html',mobile=()=>page==='agenda_movil',isAdmin=()=>!!state?.me.admin,allowed=(p)=>state?.states?.[p]==='open';
 const session=()=>state&&{userId:state.me.uid,role:state.me.root?'admin':'consulta',displayName:state.me.name,username:state.me.name,user:{id:state.me.uid,role:state.me.root?'admin':'consulta',displayName:state.me.name}};
 window.RPTNavigation={session,mobile,safePage:(s,f='index.html')=>/^[a-z_]+\.html$/.test(s)&&(allowed(s.slice(0,-5))||isAdmin()&&adminPages.includes(s.slice(0,-5)))?s:f,loginURL:()=>loginURL()};
@@ -81,11 +81,13 @@ async function loadScripts(){
 }
 async function apply(next){
  if(stopped)return;
+ if(next.resetRequired){mask(true);return leave('Ingresa con la contraseña temporal para cambiarla.',false)}
  lastSync=Date.now();serverOffset=next.now-lastSync;
  const old=state;
+ if(old&&page==='administracion'&&old.disabled?.includes('master')!==next.disabled?.includes('master')){location.reload();return}
  if(old&&old.me.uid!==next.me.uid){location.reload();return;}
  state={...state,...next,rows:next.rows||old?.rows,locked:!!next.locked};
- if(next.redirect){location.replace(next.redirect);return}
+ if(next.redirect){mask(true);location.replace(next.redirect);return}
  if(next.locked){
   if(loaded){
    mask(true);
@@ -148,9 +150,9 @@ async function verify(refresh){
   }
   const data=await call('boot',{known:state?.rev||'',mark:state?.mark||'',initialized:loaded,refresh});
   await apply(data);
-  if(!watch)watch=sdk.fireMod.onSnapshot(sdk.fireMod.doc(sdk.db,'rpt_signals','live'),snapshot=>{
+  if(!watch&&!retrySignals)watch=sdk.fireMod.onSnapshot(sdk.fireMod.doc(sdk.db,'rpt_signals','live'),snapshot=>{
    if(!snapshot.metadata.fromCache&&snapshot.exists()&&snapshot.data().rev!==state?.rev)setTimeout(()=>sync(true),50);
-  },()=>{watch=null});
+  },error=>{watch=null;if(error.code==='permission-denied'&&!stopped&&navigator.onLine){retrySignals=true;setTimeout(()=>sync(true),150);setTimeout(()=>{retrySignals=false},14000)}});
  }catch(e){
   if(e.status===401||e.status===403){stopped=true;mask(true);await leave(e.status===401?'La sesión ha caducado o la contraseña cambió. Vuelve a ingresar.':e.message,false);return}
   if(state?.locked)return;

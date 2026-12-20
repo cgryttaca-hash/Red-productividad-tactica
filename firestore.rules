@@ -6,12 +6,16 @@ service cloud.firestore {
    let p = /databases/$(database)/documents/rpt_users/$(request.auth.uid);
    let control = /databases/$(database)/documents/rpt_control/system;
    let t = request.auth.token.auth_time * 1000;
-   return (!exists(p) || get(p).data.get('after',0) < t) && (!exists(control) || get(control).data.get('afterAll',0) < t);
+   return (!exists(p) || (get(p).data.get('after',0) < t && get(p).data.get('mustChange',false)==false)) && (!exists(control) || get(control).data.get('afterAll',0) < t);
   }
   function owner() {return signed() && request.auth.uid == 'Nxsbigjez6eBRMiZZdTzHv3oINn1' && valid();}
-  match /eventos_meta/{name} {allow read: if owner() && name=='mantenimiento'; allow read,write: if owner() && (name=='publicacion' || name.matches('agenda_chunk_[0-9]{4}'));}
-  match /eventos_publicos/{id} {allow read,write: if owner();}
-  match /eventos_cambios/{id} {allow read,create: if owner();}
+  function publish() {
+   let c=/databases/$(database)/documents/rpt_control/system;
+   return owner() && (!exists(c) || get(c).data.get('states',{}).get('master','open')=='open');
+  }
+  match /eventos_meta/{name} {allow read: if owner() && name=='mantenimiento'; allow read: if owner() && (name=='publicacion' || name.matches('agenda_chunk_[0-9]{4}')); allow write: if publish() && (name=='publicacion' || name.matches('agenda_chunk_[0-9]{4}'));}
+  match /eventos_publicos/{id} {allow read: if owner(); allow write: if publish();}
+  match /eventos_cambios/{id} {allow read: if owner(); allow create: if publish();}
   match /rpt_signals/live {allow get: if signed() && valid() && (owner() || get(/databases/$(database)/documents/rpt_users/$(request.auth.uid)).data.active==true && get(/databases/$(database)/documents/rpt_users/$(request.auth.uid)).data.approved==true);}
   match /{doc=**} {allow read,write: if false;}
  }

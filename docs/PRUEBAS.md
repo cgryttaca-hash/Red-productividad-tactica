@@ -38,3 +38,15 @@ Descomprime la publicación completa original 6.1.9 en una carpeta de ensayo apa
 ## Evidencia
 
 RESULTADOS.txt contiene las comprobaciones registradas de navegador sin las trazas de conexión ni los datos de los emuladores. El informe distingue los resultados del entorno de ensayo de la validación real que requiere el proyecto desplegado. Las capturas de la carpeta vistas se tomaron con cuentas y programación de prueba.
+
+## Acceso central de 1.0.3
+
+Tras preparar los módulos y el SDK como se indica arriba, ejecuta en un nuevo ciclo de emuladores locales la prueba de la cuenta propietaria, los permisos, el cambio de contraseña y el cierre desde otro navegador. El programa genera una contraseña temporal aleatoria de ensayo. No uses contraseñas reales. La prueba se niega a iniciar fuera de los emuladores de Authentication y Firestore seleccionados.
+
+~~~powershell
+$env:RPT_CENTRAL_ONLY='1'
+firebase emulators:exec --only auth,firestore --config tests/emuladores/firebase.json --project demo-rpt-101 "node tests/portal.cjs"
+$env:RPT_CENTRAL_ONLY='0'
+~~~
+
+Para la actualización de la PWA, usa la ruta de la publicación 6.1.9 en RPT_UPGRADE_BASE y la de la 1.0.1 en RPT_101. Ejecuta node tests/actualizacion.cjs y node tests/upgrade-integrity.cjs. La versión de destino actual es 6.1.12. Las publicaciones previas sirven como datos de prueba y no se distribuyen como aplicaciones alternativas.

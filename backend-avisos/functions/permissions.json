@@ -1,8 +1,8 @@
 [
  {
   "id": "index",
-  "label": "Inicio",
-  "admin": true
+  "label": "Centro Operativo",
+  "admin": false
  },
  {
   "id": "eventos",
@@ -33,6 +33,16 @@
   "id": "cumpleanos",
   "label": "Cumpleaños",
   "admin": false
+ },
+ {
+  "id": "control",
+  "label": "Control M · Publicaciones",
+  "admin": false
+ },
+ {
+  "id": "master",
+  "label": "Archivo Maestro · Publicación del propietario",
+  "admin": true
  },
  {
   "id": "minuta.print",
@@ -247,11 +257,6 @@
  {
   "id": "configuracion.restoreSystemVersion",
   "label": "Configuracion · Volver a la versión anterior",
-  "admin": true
- },
- {
-  "id": "control",
-  "label": "Control",
   "admin": true
  },
  {

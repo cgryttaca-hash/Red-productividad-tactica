@@ -84,7 +84,7 @@ async function run(browser,other){
  }
  log('once apartados y alta y eliminación de cumpleaños en interfaz');
  const write=async(action,body)=>{const {cfg}=await api(p,'panel');assert(cfg,action);const v=await api(p,action,{...body,rev:cfg.rev||''});assert(v.rev,JSON.stringify(v));return v.rev};
- const permissions=require('../functions/permissions.json').filter(x=>!x.admin).map(x=>x.id);
+ const permissions=require('../functions/permissions.json').filter(x=>!x.admin&&x.id!=='control').map(x=>x.id);
  await write('record',{type:'roles',data:{name:'Operación',id:'operacion',permissions}});
  await write('user',{email:user,role:'operacion',active:true,name:'Centro de Eventos'});
  const q=await login(other,user,pw);
@@ -155,7 +155,7 @@ async function run(browser,other){
  offset=70000;await q.evaluate(()=>RPT.sync(true));await q.waitForSelector('.r-timer');offset=121000;await q.evaluate(()=>RPT.sync(true));await q.waitForSelector('#modules button');offset=0;
  log('inicio y fin automáticos con reloj de prueba');
  const q2=await login(browser,user,pw);const fresh=randomUUID();await q.evaluate(async pw=>{await (await import('./js/cloud.js')).reauth(pw)},pw);
- assert((await api(q,'changePassword',{password:fresh})).ok);await Promise.all([q,q2].map(x=>x.evaluate(()=>{RPT.sync(true)})));for(const x of [q,q2])await x.waitForSelector('#username');
+ assert((await api(q,'changePassword',{password:fresh,current:pw})).ok);await Promise.all([q,q2].map(x=>x.evaluate(()=>{RPT.sync(true)})));for(const x of [q,q2])await x.waitForSelector('#username');
  log('cambio de contraseña invalida dos sesiones');
  await p.goto(origin+'/administracion.html#system');await p.waitForFunction(()=>!!window.ExcelFileSync&&!!window.FirebaseEventPublisher);
  const excel=await p.evaluate(async({day,row})=>{
@@ -181,6 +181,6 @@ async function run(browser,other){
 }
 (async()=>{
  fs.mkdirSync(out,{recursive:true});const server=web.listen(9583,'127.0.0.1');const browser=await chromium.launch({channel:'chrome',headless:true});
- const other=await chromium.launch({channel:'msedge',headless:true});console.log('Chrome',browser.version(),'Edge',other.version());try{await run(browser,other)}catch(e){console.error(e);process.exitCode=1;for(const [i,p]of screens.entries())if(!p.isClosed()) {console.log(i,p.url(),(await p.locator('html').innerText({timeout:1500}).catch(()=>'' )).slice(-240));await shot(p,'fallo'+i).catch(()=>{})}}
+ const other=await chromium.launch({channel:'msedge',headless:true});console.log('Chrome',browser.version(),'Edge',other.version());try{if(process.env.RPT_CENTRAL_ONLY==='1')await require('./central.cjs')({browser,other,auth,db,email,owner,api,login,open,log,shot,errors,origin});else await run(browser,other)}catch(e){console.error(e);process.exitCode=1;for(const [i,p]of screens.entries())if(!p.isClosed()) {console.log(i,p.url(),(await p.locator('html').innerText({timeout:1500}).catch(()=>'' )).slice(-240));await shot(p,'fallo'+i).catch(()=>{})}}
  finally{await other.close();await browser.close();server.close();await deleteApp(app)}
 })().catch(e=>{console.error(e);process.exitCode=1});

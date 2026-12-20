@@ -9,7 +9,7 @@ async function access(db,claims,reader=db,deviceTime){
  const user=account.data()||{},cfg=control.data()||{};
  cfg.legacy=old.data()||{};
  const root=uid===owner;
- if(!root&&(!user.active||user.approved!==true)||active(cfg.lock,now)||(deviceTime||claims.auth_time*1000)<=Math.max(user.after||0,cfg.afterAll||0))return null;
+ if(user.mustChange||!root&&(!user.active||user.approved!==true)||active(cfg.lock,now)||(deviceTime||claims.auth_time*1000)<=Math.max(user.after||0,cfg.afterAll||0))return null;
  const rights=permissionSet(user,cfg,catalog);
  const can=k=>(root||rights.includes(k))&&pageState(cfg,k)==='open';
  const site=user.site?cfg.sites?.find(s=>s.id===user.site&&s.active):null;

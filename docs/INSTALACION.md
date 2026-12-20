@@ -1,3 +1,5 @@
+> Histórico de la edición anterior. En 1.0.3 sigue LEEME_1.0.3.md. El acceso administrativo es central y el nombre del paquete de publicación es PUBLICACION_WEB.zip.
+
 # Instalación y publicación · 1.0.1
 
 ## Antes de cambiar el sitio

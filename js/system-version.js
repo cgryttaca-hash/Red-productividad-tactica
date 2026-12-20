@@ -1,6 +1,6 @@
-export const SYSTEM_VERSION = '1.0.1';
-export const RELEASE_DATE = '2026-12-19';
-export const RELEASE_NAME = "Control de acceso y programación institucional";
+export const SYSTEM_VERSION = '1.0.3';
+export const RELEASE_DATE = '2026-12-20';
+export const RELEASE_NAME = "Acceso central y Super Admin";
 export const PROTECTED_MODULES = Object.freeze({
   "eventos.html": "9d4f2025fba84fd56fad58ba0eb4d449d4fd8e12d49e355042c337c59fca2815",
   "js/eventos.js": "4a67881bdcc3f20edad3b71d22678c52c67ffefb76cae8aadc3b9d21c3c5a875",

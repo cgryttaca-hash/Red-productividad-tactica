@@ -1,19 +1,18 @@
 {
   "owner": "Nxsbigjez6eBRMiZZdTzHv3oINn1",
   "release": {
-    "version": "6.1.10",
-    "displayVersion": "1.0.1",
-    "date": "2026-12-19",
-    "title": "Control de acceso y programación institucional",
+    "version": "6.1.12",
+    "displayVersion": "1.0.3",
+    "date": "2026-12-20",
+    "title": "Acceso central y Super Admin",
     "changes": [
-      "Control centralizado de sesiones, permisos, sedes y bloqueo.",
-      "Calendario, cumpleaños, campañas y ambientación mensual.",
-      "Inicio, ingreso, iconos y carga renovados."
+      "Ingreso con usuario o correo y Firebase Authentication.",
+      "Credenciales, cuentas, permisos, dispositivos y actividad en Super Admin."
     ],
     "corrections": [
-      "Se retiró el envío externo de la Minuta.",
-      "Validación en servidor antes de abrir los módulos."
+      "La autorización se valida en el servidor.",
+      "La sesión se invalida al cambiar las credenciales."
     ],
-    "tests": "Ver informe de la compilación 1.0.1"
+    "tests": "Ver informe de 1.0.3"
   }
 }

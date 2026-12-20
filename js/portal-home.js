@@ -2,7 +2,7 @@ import {esc,call,notice,reauth,leave,media,today} from './cloud.js';
 import {current,decorate,matches,clockText} from './scene.js';
 import {icon} from './graphics.js';
 const $=id=>document.getElementById(id),r=window.RPT;
-const entries=[['eventos','Agenda de Eventos','Programación y servicios'],['calendario','Calendario de Eventos','Mes, semana y día'],['minuta','Minuta','Operación por piso'],['agenda_movil','Agenda Móvil','Consulta en el teléfono'],['cumpleanos','Cumpleaños','Calendario del equipo'],['system','Archivo Maestro','Excel y publicación'],['control','Control M','Contador y bloqueo'],['administracion','Super Admin','Gestión y seguridad']];
+const entries=[['eventos','Agenda de Eventos','Programación y servicios'],['calendario','Calendario de Eventos','Mes, semana y día'],['minuta','Minuta','Operación por piso'],['agenda_movil','Agenda Móvil','Consulta en el teléfono'],['system','Archivo Maestro','Excel y publicación'],['control','Control M','Contador y bloqueo'],['cumpleanos','Cumpleaños','Calendario del equipo'],['administracion','Super Admin','Gestión y seguridad']];
 const targets={system:'administracion.html#system',control:'control.html#bloqueo',administracion:'administracion.html'};
 let art='',banners='',menu='';
 function paint(){
@@ -15,10 +15,10 @@ function paint(){
   art=token;decorate($('hero'),theme);$('season').textContent=theme.theme==='normal'?'Centro operativo':theme.name;
   $('intro').textContent=theme.message||'Programa tu jornada y consulta los servicios de cada evento.';
  }
- const list=entries.filter(([id])=>targets[id]?me.root:states[id]==='open');
+ const list=entries.filter(([id])=>id==='control'?states.control==='open':id==='system'?me.root&&r.can('master'):targets[id]?me.root:states[id]==='open');
  if(menu!==JSON.stringify(list)){
   menu=JSON.stringify(list);
-  $('modules').innerHTML=list.map(([id,name,desc])=>'<button data-go="'+id+'" class="r-module"><span class="r-symbol">'+icon(id,24)+'</span><span><strong>'+name+'</strong><small>'+desc+'</small></span>'+icon('arrow',18)+'</button>').join('')||'<p>No hay accesos asignados. Consulta al administrador.</p>';
+  $('modules').innerHTML=list.map(([id,name,desc])=>'<button data-go="'+id+'" class="r-module"><span class="r-symbol">'+icon(id,24)+'</span><span><strong>'+name+'</strong><small>'+(id==='control'&&!me.root?'Mensajes y temporadas':desc)+'</small></span>'+icon('arrow',18)+'</button>').join('')||'<p>No hay accesos asignados. Consulta al administrador.</p>';
  }
  const msgs=(visual?.messages||[]).filter(x=>matches(x,now)).sort((a,b)=>b.priority-a.priority);
  const hour=Number(d.toLocaleString('en-GB',{...opts,hourCycle:'h23',hour:'2-digit'}));
@@ -45,6 +45,7 @@ function paint(){
 }
 $('modules').onclick=e=>{
  const id=e.target.closest('[data-go]')?.dataset.go;if(!id)return;
+ if(id==='control'&&!r.state.me.root){location.assign('control.html#messages');return}
  if(targets[id]){if(r.state.me.admin)location.assign(targets[id]);else r.admin(targets[id]);return}
  if(id==='agenda_movil')window.open(id+'.html','_blank','noopener');else location.assign(id+'.html');
 };
@@ -55,11 +56,11 @@ $('securityCancel').onclick=()=>$('security').close();
 $('securityForm').onsubmit=async e=>{
  e.preventDefault();const form=e.currentTarget,msg=$('securityMessage');if(form.newpass.value!==form.confirm.value){msg.textContent='Las contraseñas nuevas no coinciden.';return}
  const values=[form.previous.value,form.newpass.value];form.reset();msg.textContent='Validando…';
- try{await reauth(values[0]);await call('changePassword',{password:values[1]});await leave('Contraseña actualizada. Inicia sesión de nuevo en todos tus equipos.',false)}
+ try{await reauth(values[0]);await call('changePassword',{password:values[1],current:values[0]});await leave('Contraseña actualizada. Inicia sesión de nuevo en todos tus equipos.',false)}
  catch(e){msg.textContent=e.status?e.message:'No se completó el cambio. Verifica tu contraseña actual.'}
 };
 paint();setInterval(paint,1000);window.addEventListener('rpt:state',paint);
-if(r.state.me.root){
+if(r.state.me.root&&r.can('master')){
  if(localStorage.getItem('excelSync:fileName')&&window.showOpenFilePicker){
   const load=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.body.append(s)});
   load('assets/vendor/xlsx-0.20.3.min.js').then(()=>load('js/excel-sync.js')).catch(()=>notice('Revisa la conexión del maestro.'));

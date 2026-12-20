@@ -52,7 +52,7 @@ function permissionSet(u,cfg,catalog){
  const role=(cfg.roles||[]).find(x=>x.id===u.role&&x.active);
  const profile=(cfg.profiles||[]).find(x=>x.id===u.profile&&x.active);
  const requested=new Set([...(u.permissions||[]),...(role?.permissions||[]),...(profile?.permissions||[])]);
- return catalog.filter(x=>!x.admin&&requested.has(x.id)&&cfg.states?.[x.id]!=='blocked'&&cfg.states?.[x.id]!=='maintenance').map(x=>x.id);
+ return catalog.filter(x=>!x.admin&&!u.denied?.includes(x.id)&&requested.has(x.id)&&cfg.states?.[x.id]!=='blocked'&&cfg.states?.[x.id]!=='maintenance').map(x=>x.id);
 }
 function pageState(cfg,page){
  const state=cfg.states?.[page]||'open';

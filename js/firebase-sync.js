@@ -321,6 +321,7 @@ async function writeAudit(entries,fireMod){
 }
 
 export async function publishIfReady(rows=null,diff=null,meta={}){
+  if(!window.RPT?.state?.me?.root||!window.RPT.can('master'))return false;
   if(meta.manual&&!technicalAccess())return requestTechnicalAccess();
   if(window.RPTNavigation?.mobile())return false;
   if(publishing||window.RPTUpdateGuard?.locked)return false;

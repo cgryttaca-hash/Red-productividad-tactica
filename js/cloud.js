@@ -17,7 +17,10 @@ export async function call(action,body={},anonymous=false){
  if(!anonymous){
   const {auth}=await firebase();const user=auth.currentUser;
   if(!user)throw Object.assign(Error('Inicia sesión de nuevo.'),{status:401});
-  headers.Authorization='Bearer '+await user.getIdToken();
+  try{headers.Authorization='Bearer '+await user.getIdToken()}catch(e){
+   if(['auth/user-disabled','auth/user-token-expired','auth/invalid-user-token','auth/user-not-found'].includes(e.code))throw Object.assign(Error('Se cerró la sesión.'),{status:401});
+   throw e;
+  }
   if(sessionStorage.rpt101Grant)headers['X-RPT-Grant']=sessionStorage.rpt101Grant;
  }
  const response=await fetch(endpoint,{method:'POST',headers,body:JSON.stringify({...body,page,device,action}),cache:'no-store',signal:AbortSignal.timeout(action==='ai'?110000:18000)}).catch(()=>{throw Error('No se pudo confirmar la conexión con el servidor.')});

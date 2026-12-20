@@ -7,7 +7,7 @@ dist=app/'dist'
 
 def sha(data):return hashlib.sha256(data).hexdigest()
 release=json.loads((dist/'release.json').read_bytes())
-assert release['version']=='6.1.10'
+assert release['version']=='6.1.12'
 assert sha(json.dumps({'version':release['version'],'assets':release['assets']},ensure_ascii=False,separators=(',',':')).encode())==release['digest']
 assert (dist/'sw.js').read_bytes().startswith(b'const RELEASE = '+(dist/'release.json').read_bytes()+b';\n')
 paths={r['path']:r['sha256'] for r in release['assets']}

@@ -1,0 +1,64 @@
+Resultados de ensayo · 1.0.3
+
+CENTRAL
+Chrome 159.0.8154.112 Edge 159.0.4402.55
+OK Admin con contraseña temporal, primer cambio obligatorio, anterior rechazada, ocho accesos
+OK clave actual incorrecta rechazada, usuario y clave del propietario actualizados, cierre en Edge y nuevo ingreso
+OK alta con contraseña temporal y permisos individuales, denegación de la ruta y operación administrativa
+OK suspensión en Authentication, pérdida de sesión, reactivación y permiso nuevo en Edge
+OK interruptor de Minuta, navegación, ruta directa, escritura del servidor y restauración
+OK permiso individual revocado, Control M delegado sin gestión de cuentas, desactivación y Archivo Maestro
+OK Centro Operativo restringido abre solo el primer módulo permitido
+OK revocación por cuenta, eliminación en Authentication y Firestore, auditoría sin contraseñas
++  Script exited successfully (code 0)
+
+EMU
+Chrome 159.0.8154.112 Edge 159.0.4402.55
+OK cuenta antigua sin aprobación denegada
+OK inicio del propietario
+OK Archivo Maestro y biblioteca Excel
+OK configuración y directorio técnico
+OK Ctrl M y control
+OK doce meses, Pascua, manual, sin temporada y plantilla anual sin publicar
+OK once apartados y alta y eliminación de cumpleaños en interfaz
+OK alta, rol, atajos, enlace directo, API y reglas
+OK borrador y publicación sincronizada
+OK cumpleaños
+OK calendario mes semana día
+OK Coworking sincronizado y conflicto rechazado
+OK plantillas sincronizadas, permisos y versiones
+OK reconexión normal
+OK mantenimiento y restricción por sede
+OK botón restringido y escritura denegada
+OK estados, rutas y restauración
+OK bloqueo global, imagen, reloj, recarga y reconexión
+OK edición de fecha y mensaje durante bloqueo sin perder acceso local
+OK excepción local Ctrl Q y apertura manual
+OK inicio y fin automáticos con reloj de prueba
+OK cambio de contraseña invalida dos sesiones
+OK Excel XLSX → Firestore → calendario de otro navegador con dos líneas de comida
+OK CPU reducida 4x, acceso en ms 692
+OK cierre y cero excepciones JS
+OK cierre global del portal para administrador y operador
+✔ Sin sesión, sesión anónima, token incorrecto y perfil ausente (177.2949ms)
+✔ Permisos de consulta, revocación y campos privados (97.9182ms)
+✔ Selección compartida desde su propio registro y cambios de origen (247.3483ms)
+✔ La cuenta suspendida en Auth pierde acceso incluso con un token previo (8.8644ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1201.039
++  Script exited successfully (code 0)
+
+ACTUALIZACION
+OK Inicio 1.0.1 instalado con la cuenta 6.1.9 conservada
+OK PWA 1.0.1 → 1.0.3, datos locales conservados y formulario central
+OK Sin servidor no se aceptan credenciales locales ni se conceden permisos
+
+UPGRADE-INTEGRITY
+OK Una descarga incompleta conserva activa la instalación anterior
+OK Reintentar tras una publicación completa instala 6.1.12 y conserva los datos locales

@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const {entry,active,pageState,lockData,permissionSet}=require('../functions/policy');
 const catalog=require('../functions/permissions.json');
 test('Las nuevas acciones y las internas quedan sin asignar',()=>{
- assert.deepEqual(permissionSet({permissions:['administracion','futuro','control','eventos']},{},catalog),['eventos']);
+ assert.deepEqual(permissionSet({permissions:['administracion','futuro','master','eventos']},{},catalog),['eventos']);
  assert.deepEqual(permissionSet({role:'test',profile:'p'},{roles:[{active:true,id:'test',permissions:['minuta']}],profiles:[{active:true,id:'p',permissions:['eventos']}]},catalog).sort(),['eventos','minuta']);
  assert.deepEqual(permissionSet({permissions:['eventos']},{states:{eventos:'maintenance'}},catalog),[]);
 });

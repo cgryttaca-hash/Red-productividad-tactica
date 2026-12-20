@@ -1,13 +1,11 @@
-# Red de Productividad Táctica 1.0.1
+# Red de Productividad Táctica 1.0.3
 
-**Primero prepara Firebase y comprueba el ingreso en una dirección de prueba. Publica el sitio al final.** Esta entrega sustituye el ingreso local y requiere un servidor activo.
+Empieza con [Activación y uso](LEEME_1.0.3.md). Antes de publicar comprueba que el servidor esté disponible. La aplicación utiliza un único ingreso con Firebase.
 
-- [Instalación y publicación](docs/INSTALACION.md)
-- [Administración y uso diario](docs/ADMINISTRACION.md)
-- [Permisos y seguridad](docs/SEGURIDAD.md)
-- [Resultados y pendientes](docs/INFORME.md)
-- [Archivos cambiados](docs/ARCHIVOS.md)
-- [Catálogo completo](functions/permissions.json)
-- [Historial de versiones](release-history.json)
+- [Pruebas, alcance y pendientes](PRUEBAS_1.0.3.md)
+- [Cambios respecto a 1.0.2](docs/ARCHIVOS_1.0.3.md)
+- [Resultados de las pruebas](docs/RESULTADOS_1.0.3.txt)
+- [Configuración del servidor y servicios opcionales](docs/INSTALACION.md)
+- [Pruebas reproducibles](docs/PRUEBAS.md)
 
-La aplicación se identifica como 1.0.1. El instalador usa 6.1.10 para poder actualizar la compilación anterior 6.1.9. Los documentos de administración y el código del servidor pertenecen al proyecto privado. Solo la distribución web se destina a GitHub Pages.
+Los documentos de versiones anteriores son históricos. En 1.0.3 se retiró la autenticación del navegador.

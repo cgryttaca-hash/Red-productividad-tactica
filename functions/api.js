@@ -1,14 +1,16 @@
 'use strict';
 const {randomUUID,createHash}=require('node:crypto');
 const {pages,themeNames,Problem,check,text,key,pick,active,lockData,entry,permissionSet,pageState}=require('./policy');
+const {identities,validateSecret,verifyPassword,username,nameKey}=require('./identity');
 const catalog=require('./permissions.json');
 const sha=x=>createHash('sha256').update(x).digest('hex');
 const data=s=>s.exists?s.data():{};
 const ORIGIN='https://cgryttaca-hash.github.io';
 function handler({db,auth,owner,clock=Date.now,local=false,ai}){
  const system=db.doc('rpt_control/system'),people=db.collection('rpt_users'),sessions=db.collection('rpt_sessions'),audit=db.collection('rpt_audit');
+ const ids=identities({db,auth,owner});
  const supported=['roles','profiles','sites','messages','seasons','birthdays'];
- const trace=(uid,action,result,detail='')=>audit.add({uid:uid||'sin identificar',action,result,detail:text(detail,240),at:clock()});
+ const trace=(uid,action,result,detail='')=>audit.add({uid:uid||'sin identificar',action,result,detail:text(detail,480),at:clock()});
  async function throttle(id,max,ms){
   const slice=Math.floor(clock()/ms),ref=db.doc('rpt_limits/'+sha(id+':'+slice));
   await db.runTransaction(async tx=>{const v=data(await tx.get(ref));check((v.count||0)<max,'Demasiados intentos. Espera un momento.',429);tx.set(ref,{count:(v.count||0)+1,expires:new Date((slice+2)*ms)})});
@@ -43,6 +45,12 @@ function handler({db,auth,owner,clock=Date.now,local=false,ai}){
   try{
    check(req.method==='POST'&&req.is('application/json'),'Formato no admitido.',400);
    const body=req.body||{},now=clock();action=key(body.action);const ip=sha(String(req.ip||'unknown')).slice(0,16);
+   if(action==='serviceStatus')return res.json({version:require('./version.json').release.version,auth:'firebase'});
+   if(action==='resolveLogin'){
+    await throttle(ip+':alias',20,60000);
+    await throttle('name:'+nameKey(body.username),12,60000);
+    return res.json({email:await ids.resolve(body.username,body.password)});
+   }
    if(['loginAttempt','loginFailed','resetRequested'].includes(action)){
     await throttle(ip+':auth',40,60000);
     await trace('origen-'+ip,action,action==='loginFailed'?'denegado':'solicitado');
@@ -58,6 +66,10 @@ function handler({db,auth,owner,clock=Date.now,local=false,ai}){
    const version=cfg.rev||'',stamp=claims.auth_time*1000;
    check(stamp>Math.max(user.after||0,cfg.afterAll||0),'La contraseña o la sesión cambió. Vuelve a ingresar.',401);
    check(root||user.active===true&&user.approved===true,'Tu cuenta debe ser habilitada por el Super Admin.',403);
+   if(user.mustChange&&action!=='changePassword'&&action!=='logout'){
+    if(action==='boot')return res.json({resetRequired:true});
+    throw new Problem(403,'Debes cambiar la contraseña temporal.');
+   }
    const granted=permissionSet(user,cfg,catalog);
    const eligible=permissionSet(user,{...cfg,states:{}},catalog);
    const locked=active(cfg.lock,now);
@@ -68,23 +80,34 @@ function handler({db,auth,owner,clock=Date.now,local=false,ai}){
    const exception=!!(admin&&locked&&live.lockId===cfg.lock?.id);
    const mustAdmin=()=>check(admin&&(!locked||exception),'Valida el acceso administrativo en este equipo.');
    const allow=page=>check((root||granted.includes(page))&&pageState(cfg,page)==='open','Acceso denegado.');
-   const write=async(callback,description='')=>{
-    mustAdmin();
-    const rev=randomUUID();
+   const delegate=!root&&!locked&&granted.includes('control')&&pageState(cfg,'control')==='open';
+   const publishing=delegate&&action==='record'&&['messages','birthdays','seasons'].includes(body.type);
+   const write=async(callback,description='',finish)=>{ 
+    if(!publishing)mustAdmin();
+    const rev=randomUUID(),auditEntry=audit.doc();
     await db.runTransaction(async tx=>{
       const current=data(await tx.get(system));
       check(stamp>(current.afterAll||0),'La sesión expiró.',401);
       check((current.rev||'')===body.rev,'Otro equipo publicó cambios. Actualiza la vista y vuelve a intentarlo.',409);
       const valid=data(await tx.get(session));
-      check(valid.grant===sha(grant)&&valid.until>clock()&&stamp>(data(await tx.get(people.doc(uid))).after||0));
+      if(publishing){
+       const profile=data(await tx.get(people.doc(uid)));
+       check(profile.active&&profile.approved&&!profile.mustChange&&stamp>(profile.after||0)&&permissionSet(profile,current,catalog).includes('control')&&!active(current.lock,clock()));
+      }else check(valid.grant===sha(grant)&&valid.until>clock()&&stamp>(data(await tx.get(people.doc(uid))).after||0));
       check(!active(current.lock,clock())||current.lock.id===valid.lockId);
       const patch=await callback(current,tx);
       const next={...current,...patch,rev,at:now};
       check(Buffer.byteLength(JSON.stringify(next))<935000,'Hay demasiadas imágenes en esta configuración. Reduce el tamaño o retira alguna.',413);
       tx.set(system,next);
-      tx.set(audit.doc(),{uid,action,result:'confirmado',detail:text(description,180),at:now,rev});
+      tx.set(auditEntry,{uid,action,result:finish?'pendiente de Authentication':'confirmado',detail:text(description,480),at:now,rev});
       tx.set(db.doc('rpt_signals/live'),{rev,at:now});
     });
+    if(finish){
+     try{await finish();await auditEntry.update({result:'confirmado'})}catch(e){
+      await auditEntry.update({result:'requiere revisión en Authentication'});
+      throw new Problem(503,'Se guardó la restricción en Firestore. Firebase Authentication no confirmó el cambio. Revisa la cuenta antes de reintentar.');
+     }
+    }
     return res.json({ok:true,rev});
    };
    if(action==='grant'){
@@ -97,19 +120,31 @@ function handler({db,auth,owner,clock=Date.now,local=false,ai}){
     return res.json({grant:secret});
    }
    if(action==='logout'){await session.delete();await trace(uid,action,'confirmado');return res.json({ok:true})}
-   if(action==='changePassword'||action==='revoke'){
+   if(['changePassword','credentials','revoke'].includes(action)){
     const id=action==='revoke'?key(body.uid):uid;
-    if(action==='revoke')mustAdmin();
-    else{
-      check((!locked||exception)&&now-stamp<120000);
-      check(typeof body.password==='string'&&body.password.length>=12&&body.password.length<=128,'Usa entre 12 y 128 caracteres.',400);
-    }
-    await throttle(uid+':revoke',8,60000);
-    if(action==='changePassword')await auth.updateUser(uid,{password:body.password});
-    await people.doc(id).set({after:now},{merge:true});
+    if(action!=='changePassword')mustAdmin();
+    await throttle(uid+':revoke',10,60000);
+    const next=action==='credentials'?username(body.username):null;
+    if(action!=='revoke'){
+     check((!locked||exception||user.mustChange)&&(action==='credentials'||now-stamp<120000),'Vuelve a validar tu contraseña.',401);
+     await verifyPassword(await auth.getUser(uid),body.current);
+     if(body.password||!next){
+      validateSecret(body.password);check(body.password!==body.current,'Elige una contraseña diferente.',400);
+     }
+    }else check(id===owner||(await people.doc(id).get()).exists,'Cuenta desconocida.',404);
+    // Primero caducar las sesiones y bloquear el acceso durante el cambio.
+    const ref=people.doc(id);
+    await db.runTransaction(async tx=>{
+     const prior=data(await tx.get(ref)),control=data(await tx.get(system));
+     check(stamp>(control.afterAll||0)&&stamp>(data(await tx.get(people.doc(uid))).after||0),'Sesión caducada.',401);
+     if(next)await ids.assign(tx,id,prior.username,next);
+     tx.set(ref,{after:now,...(next?{username:next,initializedAt:prior.initializedAt||now}:{}),...(body.password&&action!=='revoke'?{mustChange:true}:{})},{merge:true});
+     tx.set(db.doc('rpt_signals/live'),{rev:randomUUID(),at:now});
+    });
+    if(action!=='revoke'&&body.password)await auth.updateUser(id,{password:body.password});
     await auth.revokeRefreshTokens(id);
-    const refs=await sessions.where('uid','==',id).get();
-    await Promise.all(refs.docs.map(d=>d.ref.delete()));
+    await ids.clearSessions(id);
+    if(action!=='revoke'&&body.password)await ref.set({mustChange:false},{merge:true});
     await trace(uid,action,'confirmado',id);return res.json({ok:true});
    }
    const page=key(body.page||'index');
@@ -122,8 +157,15 @@ function handler({db,auth,owner,clock=Date.now,local=false,ai}){
     if(locked&&!exception)return res.json({now,me,locked:true,lock:{...cfg.lock,reduce:!!cfg.options?.reduce},rev:version});
     if(locked&&exception&&!['administracion','control','usuarios','configuracion','recuperacion','informacion','laboratorio','asistente','validacion'].includes(page))
      return res.json({now,me,redirect:'control.html',rev:version});
-    const states={};for(const k of pages)states[k]=k==='index'?'open':root||eligible.includes(k)?pageState(cfg,k):'blocked';
-    const ok=pages.includes(page)?states[page]==='open':admin&&catalog.some(x=>x.admin&&x.id===page);
+    const states={};
+    for(const k of [...pages,'control'])states[k]=(k==='index'||k==='control')&&root?'open':root||eligible.includes(k)?pageState(cfg,k):'blocked';
+    if(!root&&!user.denied?.includes('index')&&user.homeAccess===undefined)states.index=pageState(cfg,'index');
+    if(page==='index'&&states.index!=='open'){
+     const first=pages.find(x=>states[x]==='open')||(delegate?'control':'');
+     if(first)return res.json({now,me,redirect:first+'.html',rev:version});
+    }
+    if(delegate&&page==='control')me.delegate=true;
+    const ok=page==='control'?(delegate||admin):pages.includes(page)?states[page]==='open':admin&&catalog.some(x=>x.admin&&x.id===page);
     const changed=body.known!==version||body.refresh||!body.initialized;
     const payload={now,me,rev:version,states,disabled:Object.keys(cfg.states||{}).filter(x=>cfg.states[x]!=='open'),ok,status:states[page]||'blocked',locked:false};
     if(ok){
@@ -199,26 +241,78 @@ function handler({db,auth,owner,clock=Date.now,local=false,ai}){
      tx.set(ref,{json:JSON.stringify(rows),rev,at:now});tx.set(audit.doc(),{uid,action,result:'confirmado',at:now});
     });return res.json({rev});
    }
-   mustAdmin();
+   if(delegate&&action==='panel'){
+    const {messages=[],seasons=[],birthdays=[],rev='',options={}}=cfg;
+    return res.json({now,cfg:{messages,seasons,birthdays,rev,options},users:[],catalog:[],audit:[],devices:[],ai:false});
+   }
+   if(!publishing)mustAdmin();
    if(action==='panel'){
-    const [members,history,devices]=await Promise.all([people.limit(1000).get(),audit.orderBy('at','desc').limit(150).get(),sessions.where('last','>',now-70000).limit(300).get()]);
-    const users=members.docs.map(d=>({...d.data(),uid:d.id})).filter(x=>x.uid!==owner);
-    users.unshift({uid:owner,name:'Super Admin',email:claims.email,active:true,role:'owner'});
+    const [members,history,devices]=await Promise.all([people.get(),audit.orderBy('at','desc').limit(150).get(),sessions.where('last','>',now-70000).limit(300).get()]);
+    const users=members.docs.map(d=>{
+     const {name,username,email,role,permissions,denied,active,approved,site,profile,homeAccess}=d.data();
+     return {uid:d.id,name,username,email,role,permissions,denied,active,approved,site,profile,homeAccess};
+    }).filter(x=>x.uid!==owner);
+    users.unshift({uid:owner,name:'Super Admin',username:user.username||'Admin',email:claims.email,active:true,role:'owner'});
     return res.json({now,cfg,users,catalog,audit:history.docs.map(d=>d.data()),devices:devices.docs.map(d=>{const {uid,last,agent,page}=d.data();return {uid,last,agent,page}}),ai:!!ai});
    }
    await throttle(uid+':admin',80,60000);
    if(action==='endAll'){
     return await write(()=>({afterAll:now}),'Cierre de todas las sesiones de la plataforma');
    }
+   if(action==='removeUser'){
+    const id=key(body.uid);target=id;
+    check(id!==owner,'La cuenta propietaria está protegida.');
+    return await write(async(c,tx)=>{
+     const ref=people.doc(id),old=await tx.get(ref);
+     check(old.exists&&old.data().approved===true,'Cuenta desconocida.',404);
+     if(old.data().username)tx.delete(ids.names.doc(nameKey(old.data().username)));
+     tx.delete(ref);return {scopeRev:randomUUID()};
+    },'Eliminación de cuenta '+id,async()=>{
+     await auth.deleteUser(id);await ids.clearSessions(id);
+    });
+   }
    if(action==='user'){
     check(body.rev===version,'Los permisos cambiaron. Actualiza el panel.',409);
-    const email=text(body.email,250).toLowerCase();check(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email),'Correo incorrecto.',400);
-    let person;
-    try{person=await auth.getUserByEmail(email)}catch(e){if(e.code!=='auth/user-not-found')throw e;person=await auth.createUser({email,password:randomUUID()+randomUUID()});}
-    check(person.uid!==owner,'La cuenta propietaria está protegida.');target=person.uid;
-    const permissions=catalog.filter(x=>!x.admin&&body.permissions?.includes(x.id)).map(x=>x.id);
-    const profile={approved:true,email,name:text(body.name)||email,active:body.active===true,role:body.role?key(body.role):'',profile:body.profile?key(body.profile):'',site:body.site?key(body.site):'',permissions};
-    return await write((c,tx)=>{tx.set(people.doc(target),{...profile,...(!profile.active?{after:now}:{})},{merge:true});return {scopeRev:randomUUID()}},'Cuenta '+target+(profile.active?' habilitada':' suspendida'));
+    const email=text(body.email,250).toLowerCase();
+    check(!email||/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email),'Correo incorrecto.',400);
+    const alias=body.username?username(body.username):'';
+    if(body.password)validateSecret(body.password);
+    check(alias||email||body.uid,'Indica el usuario.',400);
+    let person,created=false;
+    if(body.uid){
+     target=key(body.uid);check((await people.doc(target).get()).exists,'Cuenta desconocida.',404);
+     person=await auth.getUser(target);
+    }else if(email){
+     try{person=await auth.getUserByEmail(email)}catch(e){if(e.code!=='auth/user-not-found')throw e}
+     if(person)check(!body.password,'Esta cuenta ya existe. Habilítala sin clave y luego edítala desde el listado.',409);
+    }
+    if(!person){
+     check(alias&&body.password,'Indica el usuario y la contraseña inicial.',400);
+     person=await auth.createUser({email:email||randomUUID()+'@login.rpt.invalid',password:body.password,disabled:true});
+     created=true;
+    }
+    target=person.uid;
+    check(person.uid!==owner,'La cuenta propietaria está protegida.');
+    const privileges=list=>catalog.filter(x=>!x.admin&&Array.isArray(list)&&list.includes(x.id)).map(x=>x.id);
+    const profile={approved:true,email:person.email,name:text(body.name)||alias||email,active:body.active===true,role:body.role?key(body.role):'',profile:body.profile?key(body.profile):'',site:body.site?key(body.site):'',permissions:privileges(body.permissions),denied:privileges(body.denied)};
+    if(body.homeAccess!==undefined)profile.homeAccess=true;
+    let committed=false;
+    try{
+     return await write(async(c,tx)=>{
+      const ref=people.doc(target),prior=data(await tx.get(ref));
+      if(alias){await ids.assign(tx,target,prior.username,alias);profile.username=alias}
+      const invalidate=!profile.active||body.password||alias&&alias!==prior.username;
+      tx.set(ref,{...profile,...(invalidate?{after:now}:{}),...(body.password?{mustChange:true}:{})},{merge:true});
+      return {scopeRev:randomUUID()};
+     },[created?'Crear':'Editar',target,profile.active?'activar':'desactivar','permisos y perfil',body.password?'clave temporal':''].join(' '),async()=>{
+      committed=true;
+      await auth.updateUser(target,{displayName:profile.name,disabled:!profile.active,...(!created&&body.password?{password:body.password}:{})});
+      if(!profile.active||body.password){await auth.revokeRefreshTokens(target);await ids.clearSessions(target)}
+     });
+    }catch(e){
+     if(created&&!committed)await auth.deleteUser(target).catch(()=>{});
+     throw e;
+    }
    }
    if(action==='lock'){
     return await write((c,tx)=>{
@@ -238,13 +332,13 @@ function handler({db,auth,owner,clock=Date.now,local=false,ai}){
     },type+' · '+(body.remove?'eliminado ':'guardado ')+d.id);
    }
    if(action==='states'){
-    const allowed=catalog.filter(x=>!x.admin&&x.id!=='index');
+    const allowed=catalog.filter(x=>!x.admin||x.id==='master');
     const states=Object.fromEntries(allowed.map(x=>[x.id,pick(body.states?.[x.id],['blocked','maintenance','open'],'open')]));
     return await write((c,tx)=>{
       const converted={};for(const id of ['eventos','minuta','agendas','agenda_movil'])converted[id]=states[id]!=='blocked';
       tx.set(db.doc('eventos_meta/mantenimiento'),{siteControl:{enabled:converted,revision:randomUUID()}},{merge:true});
       return {states};
-    },'Disponibilidad y permisos de funciones');
+    },'Módulos · '+allowed.filter(x=>(cfg.states?.[x.id]||'open')!==states[x.id]).map(x=>x.id+' '+states[x.id]).join(', '));
    }
    if(action==='maintenance'){
     const name=key(body.name),item=body.item;

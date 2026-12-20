@@ -1,10 +1,40 @@
 {
   "compatibility": {
     "currentSchema": 5,
-    "serverRequiredForPrivateRoutes": false,
-    "mode": "restauracion-operativa"
+    "serverRequiredForPrivateRoutes": true,
+    "mode": "firebase-central"
   },
   "releases": [
+    {
+      "version": "6.1.12",
+      "displayVersion": "1.0.3",
+      "date": "2026-12-20",
+      "title": "Acceso central y Super Admin",
+      "changes": [
+        "Ingreso con usuario o correo y Firebase Authentication.",
+        "Credenciales, cuentas, permisos, dispositivos y actividad en Super Admin."
+      ],
+      "corrections": [
+        "La autorización se valida en el servidor.",
+        "La sesión se invalida al cambiar las credenciales."
+      ],
+      "tests": "Ver informe de 1.0.3"
+    },
+    {
+      "version": "6.1.11",
+      "displayVersion": "1.0.2",
+      "date": "2026-12-20",
+      "title": "Ingreso con la cuenta anterior de este equipo",
+      "changes": [
+        "Acceso separado con la cuenta de administrador ya registrada en el navegador.",
+        "Validación de Ctrl + M con la misma contraseña local."
+      ],
+      "corrections": [
+        "El ingreso local no espera la conexión con el servidor.",
+        "La cuenta local no recibe permisos de Firebase."
+      ],
+      "tests": "Ver PRUEBAS_1.0.2.md"
+    },
     {
       "version": "6.1.10",
       "displayVersion": "1.0.1",
