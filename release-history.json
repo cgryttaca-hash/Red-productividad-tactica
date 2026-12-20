@@ -1,97 +1,19 @@
 {
   "compatibility": {
     "currentSchema": 5,
-    "serverRequiredForPrivateRoutes": true,
-    "mode": "firebase-central"
+    "serverRequiredForPrivateRoutes": false,
+    "mode": "restauracion-operativa"
   },
   "releases": [
     {
-      "version": "6.1.12",
-      "displayVersion": "1.0.3",
+      "version": "6.1.13",
+      "displayVersion": "1.0.4",
       "date": "2026-12-20",
-      "title": "Acceso central y Super Admin",
+      "title": "Acceso original y programación compartida",
       "changes": [
-        "Ingreso con usuario o correo y Firebase Authentication.",
-        "Credenciales, cuentas, permisos, dispositivos y actividad en Super Admin."
-      ],
-      "corrections": [
-        "La autorización se valida en el servidor.",
-        "La sesión se invalida al cambiar las credenciales."
-      ],
-      "tests": "Ver informe de 1.0.3"
-    },
-    {
-      "version": "6.1.11",
-      "displayVersion": "1.0.2",
-      "date": "2026-12-20",
-      "title": "Ingreso con la cuenta anterior de este equipo",
-      "changes": [
-        "Acceso separado con la cuenta de administrador ya registrada en el navegador.",
-        "Validación de Ctrl + M con la misma contraseña local."
-      ],
-      "corrections": [
-        "El ingreso local no espera la conexión con el servidor.",
-        "La cuenta local no recibe permisos de Firebase."
-      ],
-      "tests": "Ver PRUEBAS_1.0.2.md"
-    },
-    {
-      "version": "6.1.10",
-      "displayVersion": "1.0.1",
-      "date": "2026-12-19",
-      "title": "Control de acceso y programación institucional",
-      "changes": [
-        "Control centralizado de sesiones, permisos, sedes y bloqueo.",
-        "Calendario, cumpleaños, campañas y ambientación mensual.",
-        "Inicio, ingreso, iconos y carga renovados."
-      ],
-      "corrections": [
-        "Se retiró el envío externo de la Minuta.",
-        "Validación en servidor antes de abrir los módulos."
-      ],
-      "tests": "Ver informe de la compilación 1.0.1"
-    },
-    {
-      "version": "6.1.9",
-      "displayVersion": "1.0",
-      "date": "2026-12-19",
-      "title": "Publicación desde Super Admin",
-      "changes": [
-        "Disponibilidad de ventanas en todos los dispositivos conectados.",
-        "Temporadas del inicio por mes, fechas o elección manual."
-      ]
-    },
-    {
-      "version": "6.1.8",
-      "displayVersion": "1.0",
-      "date": "2026-12-19",
-      "title": "Actualización visual y Navidad en el inicio",
-      "changes": [
-        "Pantalla de carga durante la actualización del sistema.",
-        "Copos de nieve en el Centro operativo durante diciembre."
-      ]
-    },
-    {
-      "version": "6.1.7",
-      "displayVersion": "1.0",
-      "date": "2026-12-19",
-      "title": "Ajustes de acceso, alimentación y actualización",
-      "changes": [
-        "Tres accesos en el inicio.",
-        "Horarios y descripciones A&B alineados por renglón del Excel.",
-        "Aviso de versión y cuenta atrás adaptados a cada pantalla."
-      ]
-    },
-    {
-      "version": "6.1.6",
-      "displayVersion": "1.0",
-      "date": "2026-12-13",
-      "title": "Red de Productividad Táctica · Edición integral",
-      "changes": [
-        "Diseño adaptable y unificado en los módulos de escritorio y móvil.",
-        "Acceso administrativo centralizado con validación de contraseña.",
-        "Exportación de la selección de Agenda y conservación de detalles del servicio.",
-        "Comprobación de suscripción y avisos de alimentación."
+        "Se conserva el ingreso local del archivo original.",
+        "La programación publicada se actualiza en los otros equipos.",
+        "Se comparten escenarios y horarios desde la cuenta propietaria."
       ]
     },
     {

@@ -1,10 +1,10 @@
 export const FOOD_TIME_ZONE = 'America/Bogota';
 export const FOOD_LEAD_MS = 15 * 60 * 1000;
 export const FOOD_MAX_DELAY_MS = 45 * 1000;
-export const FOOD_RULE_VERSION = 'food-only-v2';
+export const FOOD_RULE_VERSION = 'food-only-v1';
 const text = value => value === undefined || value === null ? '' : String(value).trim();
 const normalize = value => text(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/\s+/g, ' ');
-const emptyFood = value => !normalize(value) || /^(SIN ALIMENTACION|SIN SERVICIO(?: DE ALIMENTACION)?|NO (?:TIENE|REQUIERE|INCLUYE) ALIMENTACION|NO APLICA|CANCELADO|N\/?A|NINGUNO|NINGUNA|NO|0)[.!\s]*$/.test(normalize(value));
+const emptyFood = value => !normalize(value) || /^(SIN ALIMENTACION|SIN SERVICIO|NO REQUIERE ALIMENTACION|NO APLICA|CANCELADO|N\/?A|NINGUNO|NINGUNA|NO|0)[.!\s]*$/.test(normalize(value));
 const formatters = new Map();
 
 function formatter(timeZone) {
@@ -181,26 +181,17 @@ export function planFoodAlerts(events, { timeZone = FOOD_TIME_ZONE } = {}) {
     const company = field(event, 'empresa', 'NOMBRE DE LA EMPRESA');
     if (!company) { issues.push({ eventId, reason: 'missing-company' }); continue; }
     const dateISO = field(event, 'fechaISO', 'FECHA').slice(0, 10);
-    const times = [];
-    for (const group of foodFields(event)) {
-      if (emptyFood(group.description)) continue;
-      const presented = presentFoodServices({foodGroups:[group]}).services;
-      const paired = pairFoodServices(group.schedule, group.description).services;
-      for (const [index, service] of paired.entries()) {
-        const item = presented.length === paired.length ? presented[index] : null;
-        const label = item?.serviceLabel || service.service;
-        const detail = item?.sourceDescription || service.description;
-        if ((label && emptyFood(label)) || (detail && emptyFood(detail))) continue;
-        const content = item?.text || [label,detail].filter(Boolean).join('\n');
-        if (!emptyFood(content)) times.push({...service,content});
-      }
-    }
+    const times = food.services;
+    const presentation = presentFoodServices(event);
     if (!times.length) { issues.push({ eventId, reason: 'missing-or-invalid-food-time' }); continue; }
-    for (const service of times) {
+    const descriptions = description.replace(/\r/g, '').split(/\n+/).map(line => line.trim()).filter(Boolean);
+    for (const [index, service] of times.entries()) {
       const foodAt = localTimeToEpoch(dateISO, service.hour, service.minute, timeZone);
       if (foodAt === null) { issues.push({ eventId, reason: 'invalid-or-ambiguous-food-date' }); continue; }
       const id = `food_${encodeURIComponent(eventId)}_${foodAt}`;
-      const serviceDescription = service.content;
+      const corresponding = presentation.services.filter(item=>item.hour===service.hour&&item.minute===service.minute);
+      const serviceDescription = corresponding.length ? corresponding.map(item=>item.text).filter(Boolean).join('\n') : [service.service,service.description].filter(Boolean).join('\n');
+      if(!serviceDescription){issues.push({eventId,reason:'ambiguous-food-service'});continue;}
       if (seen.has(id)) {
         const existing = alerts.find(alert => alert.id === id);
         if (existing && existing.description !== serviceDescription && !existing.description.split('\n').includes(serviceDescription)) {

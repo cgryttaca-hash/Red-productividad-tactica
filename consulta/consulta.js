@@ -93,13 +93,3 @@ window.addEventListener('online',()=>load());window.addEventListener('pagehide',
 window.addEventListener('pageshow',e=>{if(e.persisted)load();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();else if(auth)load();});
 start();
-
-setInterval(async()=>{
- if(document.hidden||!auth?.currentUser||!navigator.onLine)return;
- const ticket=generation;
- try{
-  const state=await request('session');
-  if(ticket!==generation)return;
-  if(!state.views[active]||JSON.stringify(views)!==JSON.stringify(state.views)||el('workspace').hidden)await load();
- }catch(error){if(ticket===generation){clear();status(errorMessage(error));el('retry').hidden=false;}}
-},15000);

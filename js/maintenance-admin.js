@@ -2,7 +2,7 @@ import {FIREBASE_OWNER_UID} from './firebase-config.js';
 import {getSDK,connect,refresh,subscribe,getState} from './maintenance-client.js';
 import {PAGE_LABELS,MESSAGES,stateOf,makeSchedule,bogotaInput,remaining,duration,formatBogota} from './maintenance-state.js';
 import {addSystemLog} from './system-log.js';
-const pages=['eventos','calendario','minuta','agenda_movil','agendas','cumpleanos'];
+const pages=['index','eventos','minuta','agenda_movil','agendas','usuarios'];
 export async function mount(host){
  if(!window.RPTAdminAccess?.hasAccess())throw new Error('Se requiere validación administrativa.');
  if(host.dataset.initialized)return;host.dataset.initialized='true';
@@ -54,8 +54,7 @@ export async function mount(host){
   if(!window.RPTAdminAccess?.hasAccess()||sdk?.auth.currentUser?.uid!==FIREBASE_OWNER_UID)throw new Error('Valida el acceso local y conecta la cuenta propietaria de Firebase.');
   if(!PAGE_LABELS[page])throw new Error('El módulo seleccionado no es válido.');
   // Escritura parcial: conserva los otros módulos y las conexiones existentes.
-  await window.RPT.call('maintenance',{name:page,item,rev:window.RPT.state.rev});
-  await window.RPT.sync(true);
+  await sdk.fireMod.setDoc(sdk.ref,{pages:{[page]:item},updatedAt:sdk.fireMod.serverTimestamp(),clientUpdatedAt:new Date().toISOString(),updatedBy:sdk.auth.currentUser.email||''},{merge:true});
   addSystemLog({source:'Mantenimiento',level:'success',title,detail:PAGE_LABELS[page]});
   window.dispatchEvent(new CustomEvent('rpt:work-saved',{detail:{formId:'maintenanceForm'}}));
   try{await refresh();notify('configMessage',`${title}: ${PAGE_LABELS[page]}.`);}catch(_){notify('configMessage','El servidor recibió el cambio. La lectura de confirmación está pendiente.',true);}

@@ -1,19 +1,7 @@
 import {getSession} from './local-auth.js';
 export const NO_CHANGE=Symbol('no-change');
-export function currentSession(){return getSession()}
-export function isAdministrator(){return !!window.RPT.state?.me?.admin}
-export function writable(){return !!(window.isSecureContext&&navigator.onLine&&window.RPT.state?.ok)}
-export function readStore(){
- const remote=window.RPT.state.notes||{items:{}};
- return {items:{...remote.items}};
-}
-export async function transact(key,change){
- if(!currentSession()||!writable())throw Error('Conéctate y valida la sesión antes de guardar.');
- const box=readStore(),result=change(box);if(result===NO_CHANGE)return null;
- const identity=result.identity;
- const expected=readStore().items[identity]?.version||'';
- const {item}=await window.RPT.call('note',{identity,expected,item:box.items[identity]});
- window.RPT.state.notes.items[identity]=item;
- window.dispatchEvent(new CustomEvent('rptLocalStoreChanged',{detail:{key}}));
- return {...result,...item};
-}
+export function currentSession(){return localStorage.getItem('rptDeviceRevokedV1')==='1'?null:getSession();}
+export function isAdministrator(){return currentSession()?.user?.role==='admin';}
+export function writable(){return Boolean(window.isSecureContext&&navigator.locks?.request);}
+export function readStore(key){const raw=localStorage.getItem(key);if(raw===null)return{revision:'',items:{}};let value;try{value=JSON.parse(raw);}catch(_){throw new Error('Los datos guardados no son legibles. No se sobrescribieron.');}if(!value||typeof value!=='object'||Array.isArray(value)||!value.items||typeof value.items!=='object'||Array.isArray(value.items))throw new Error('El almacenamiento no tiene el formato esperado. No se sobrescribió.');return value;}
+export async function transact(key,change){if(!writable())throw new Error('El guardado seguro requiere HTTPS o localhost y un navegador con bloqueo de escrituras. La consulta sigue disponible.');return navigator.locks.request('rpt-store:'+key,{mode:'exclusive'},()=>{if(!currentSession())throw new Error('La sesión ya no está autorizada.');const box=readStore(key),result=change(box);if(result===NO_CHANGE)return null;box.revision=crypto.randomUUID();const raw=JSON.stringify(box);localStorage.setItem(key,raw);if(localStorage.getItem(key)!==raw)throw new Error('No se pudo confirmar el guardado. Actualiza la información antes de continuar.');window.dispatchEvent(new CustomEvent('rptLocalStoreChanged',{detail:{key}}));return result;});}

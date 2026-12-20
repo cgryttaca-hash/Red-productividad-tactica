@@ -1,28 +1,4 @@
 let dataRows = [];
-let exportRows = [];
-
-
-function exportAgendaExcel(){
-  if(!exportRows.length || !window.RPT.can('eventos.export')) return;
-  if(!window.XLSX){
-    showToast('No se pudo cargar la herramienta de Excel. Vuelve a abrir la Agenda.', 'error');
-    return;
-  }
-  const book = XLSX.utils.book_new();
-  const sheets = new Map();
-  for(const row of exportRows){
-    const sheet = row.HOJA_ORIGEN || 'Agenda';
-    const record = Object.fromEntries(Object.entries(row).filter(([key]) => key !== 'HOJA_ORIGEN' && !key.startsWith('__')));
-    const day = eventDayForColor(row);
-    if(day !== null) record.FECHA = new Date(day * dayLength).toISOString().slice(0,10);
-    if(!sheets.has(sheet)) sheets.set(sheet, []);
-    sheets.get(sheet).push(record);
-  }
-  for(const [name, records] of sheets){
-    XLSX.utils.book_append_sheet(book, XLSX.utils.json_to_sheet(records, {cellDates:true}), name);
-  }
-  XLSX.writeFile(book, 'Agenda-de-Eventos.xlsx');
-}
 let currentFilter = 'Actuales';
 
 function showPreloader(){
@@ -90,41 +66,22 @@ function highlightText(text){
     .replace(/(salon\s*\d*|\bsalon\b)/gi, '<span class="hl-salon">$1</span>');
 }
 
-function formatMealCells(schedule, description){
-  const times = normalizeMultilineText(schedule).split('\n');
-  const details = normalizeMultilineText(description).split('\n');
-  const count = Math.max(times.length, details.length);
-  const column = lines => Array.from({length:count}, (_, index) => {
-    const content = (lines[index] || '').trim();
-    return '<div class="multi-line-item" style="--meal-index:' + index + '">' +
-      (content ? escapeHtml(content) : '&nbsp;') + '</div>';
+function formatMultilineCell(value){
+  const normalized = text(value)
+    .replace(/<br\s*\/?\s*>/gi, '\n')
+    .replace(/_x000D_/gi, '\n')
+    .replace(/_x000A_/gi, '\n')
+    .replace(/\r\n/g, '\n')
+    .replace(/\r/g, '\n')
+    .replace(/\u2028|\u2029/g, '\n');
+
+  if(!normalized.trim()) return '';
+
+  return normalized.split('\n').map(line => {
+    const cleanLine = line.replace(/\t+/g, ' ').replace(/\s{2,}/g, ' ').trim();
+    return `<div class="multi-line-item">${cleanLine ? escapeHtml(cleanLine) : '&nbsp;'}</div>`;
   }).join('');
-  return '<td class="horario-ayb multiline-cell">' + column(times) + '</td>' +
-    '<td class="desc-food multiline-cell">' + column(details) + '</td>';
 }
-
-// En papel el ancho es finito. Un renglón largo aumenta la altura de su pareja.
-window.addEventListener('beforeprint', () => {
-  for(const schedule of document.querySelectorAll('#dataTable td.horario-ayb')){
-    if(schedule.colSpan === 2) continue;
-    const details = schedule.nextElementSibling;
-    const pairs = document.createElement('div');
-    pairs.className = 'meal-print-grid';
-    for(const [index, time] of Array.from(schedule.children).entries()){
-      pairs.append(time.cloneNode(true), details.children[index].cloneNode(true));
-    }
-    schedule.colSpan = 2;
-    schedule.append(pairs);
-  }
-});
-
-window.addEventListener('afterprint', () => {
-  for(const pairs of document.querySelectorAll('#dataTable .meal-print-grid')){
-    pairs.parentElement.colSpan = 1;
-    pairs.remove();
-  }
-});
-
 
 function normalizeMultilineText(value){
   return text(value)
@@ -198,10 +155,6 @@ window.addEventListener('pagehide', () => clearTimeout(midnightTimer));
 document.addEventListener('visibilitychange', () => { if(!document.hidden) checkColorDate(); });
 
 function renderTable(rows){
-  exportRows = rows;
-  const exportButton = document.getElementById('exportAgendaExcel');
-  exportButton.hidden = !window.RPT.can('eventos.export');
-  exportButton.disabled = !rows.length;
   const tbody = document.getElementById('tbody'); tbody.innerHTML = '';
   if(dataRows.length === 0){ showToast('Carga un archivo para continuar', 'error'); syncPreviewTable(); return; }
   if(rows.length === 0){ showToast('No hay eventos que coincidan con los filtros', 'info'); syncPreviewTable(); return; }
@@ -222,7 +175,8 @@ function renderTable(rows){
 <td class="event-time-cell center-wrap">${formatCenteredCell(r['HORARIO DEL EVENTO'])}</td>
 <td class="company-cell center-wrap">${formatCenteredCell(r['NOMBRE DE LA EMPRESA'])}</td>
 <td class="people-cell center-wrap">${formatCenteredCell(r['CANTIDAD DE PERSONAS'])}</td>
-${formatMealCells(r['HORARIO AYB'], r['DESCRIPCION ALIMENTACION'])}
+<td class="horario-ayb multiline-cell">${formatMultilineCell(r['HORARIO AYB'] || '')}</td>
+<td class="desc-food multiline-cell">${formatMultilineCell(r['DESCRIPCION ALIMENTACION'] || '')}</td>
 <td class="accommodation-cell center-wrap">${formatCenteredCell(r['ACOMODACION'])}</td>
 <td class="service-mode-cell center-wrap">${formatCenteredCell(r['MODALIDAD DE SERVICIO'])}</td>
 <td class="payment-cell center-wrap">${formatCenteredCell(r['MEDIO DE PAGO'])}</td>
@@ -333,17 +287,6 @@ function sortRowsByScenarioWithinDate(rows){
   return sortedRows;
 }
 
-function hasAgendaFood(row){
-  const absent = /^(?:SIN ALIMENTACION|SIN SERVICIO|NO (?:TIENE|REQUIERE|INCLUYE) ALIMENTACION|NO APLICA|NINGUN[OA]|N\/?A|NO|0)[.!\s]*$/;
-  const fields = Object.keys(row).filter(key => /^(?:DESCRIPCION ALIMENTACION|HORARIO AYB)(?: \d+)?$/.test(key));
-  return fields.some(key => {
-    const suffix = key.match(/ \d+$/)?.[0] || '';
-    const description = normalizeText(row['DESCRIPCION ALIMENTACION' + suffix]);
-    const schedule = normalizeText(row['HORARIO AYB' + suffix]);
-    return (description || schedule) && !absent.test(description) && !absent.test(schedule);
-  });
-}
-
 function applyFilters(){
   const s = document.getElementById('search').value.trim().toLowerCase();
   const df = document.getElementById('dateFrom').value ? startOfDay(parseInputDate(document.getElementById('dateFrom').value)) : null;
@@ -369,7 +312,10 @@ function applyFilters(){
     ok = ok && window.RPTEventQuery.matchesCategory(r,currentFilter,{hasCustomDateRange,now:hoy});
     if(paymentFilter) ok = ok && normalizeText(r['MEDIO DE PAGO']).includes(paymentFilter);
     if(floorFilter) ok = ok && getFloorLabel(r) === floorFilter;
-    if(hideNoFood && !hasAgendaFood(r)) return false;
+    if(hideNoFood){
+      const alimentacionText = normalizeText(`${r['HORARIO AYB'] || ''} ${r['DESCRIPCION ALIMENTACION'] || ''}`);
+      if(alimentacionText.includes('SIN ALIMENTACION')) ok = false;
+    }
     return ok;
   });
 
@@ -525,8 +471,6 @@ function canonicalHeader(header){
   if(h.includes('PAX')) return 'CANTIDAD DE PERSONAS';
   if(h.includes('HORARIO') && (h.includes('AYB') || h.includes('A&B') || h.includes('A Y B'))) return 'HORARIO AYB';
   if(h.includes('DESCRIPCION') && h.includes('ALIMENTACION')) return 'DESCRIPCION ALIMENTACION';
-  if(/^OBSERVACION(?:ES)? (?:DE (?:LA )?)?(?:ALIMENTACION|AYB|(?:DEL )?SERVICIO)$/.test(h)) return 'OBSERVACION ALIMENTACION';
-  if(/^UBICACION /.test(h)) return h;
   if(h.includes('ALIMENTACION')) return 'DESCRIPCION ALIMENTACION';
   if(h.includes('ACOMODACION')) return 'ACOMODACION';
   if(h.includes('MODALIDAD') && h.includes('SERVICIO')) return 'MODALIDAD DE SERVICIO';
@@ -645,7 +589,7 @@ function processWorkbook(workbook){
   updatePaymentOptions();
   updateFloorOptions();
 
-  localStorage.setItem('eventData', JSON.stringify(dataRows));window.RPT.replaceRows(dataRows);
+  localStorage.setItem('eventData', JSON.stringify(dataRows));
   localStorage.setItem('eventDataSheets', JSON.stringify(loadedSheetNames));
   localStorage.setItem('eventDataUpdatedAt', new Date().toISOString());
 
@@ -693,7 +637,6 @@ function syncPreviewTable(){
 
   const clonedTable = sourceTable.cloneNode(true);
   clonedTable.id = 'previewDataTable';
-  clonedTable.querySelector('tbody').id = 'previewTableBody';
   previewHost.innerHTML = '';
   previewHost.appendChild(clonedTable);
 }
@@ -791,7 +734,7 @@ document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{
 }));
 
 function refreshRowsFromSharedStorage(showMessage=false){
-  const guardado = JSON.stringify(window.RPT.rows);
+  const guardado = localStorage.getItem('eventData');
   if(!guardado){
     dataRows = [];
     renderTable([]);
@@ -819,14 +762,14 @@ function refreshRowsFromSharedStorage(showMessage=false){
     return true;
   }catch(error){
     console.error(error);
-    
+    localStorage.removeItem('eventData');
     dataRows = [];
     renderTable([]);
     return false;
   }
 }
 
-window.addEventListener('rpt:authorized',()=>{
+window.addEventListener('DOMContentLoaded',()=>{
   syncFoodFilterStatus();
   syncFilterPanelButton();
   if(refreshRowsFromSharedStorage(false)) showToast('Datos cargados del historial');
@@ -872,12 +815,8 @@ function resetInactivityTimer(){
   inactivityTimer = setTimeout(()=>{if(window.RPTAgendaDialog?.hasPendingChanges())resetInactivityTimer();else volverAlInicio();}, INACTIVITY_LIMIT_MS);
 }
 
-window.addEventListener('rpt:authorized', () => {
+window.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btnInicio')?.addEventListener('click', volverAlInicio);
-  document.getElementById('exportAgendaExcel')?.addEventListener('click', () => {
-    try { exportAgendaExcel(); }
-    catch { showToast('No se pudo generar el archivo de Excel.', 'error'); }
-  });
   document.getElementById('btnPrint')?.addEventListener('click', () => window.print());
 
   ['click','mousemove','keydown','scroll','touchstart','input','change'].forEach(eventName => {

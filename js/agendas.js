@@ -5,7 +5,7 @@ document.documentElement.dataset.syncUi='background';
 let sourcesTask,checkAgain=false;
 function resumeSources(){
  if(sourcesTask){checkAgain=true;return sourcesTask;}
- if(!window.RPT.state.me.root||window.RPTNavigation?.mobile()||!window.RPTNavigation?.session())return;
+ if(window.RPTNavigation?.mobile()||!window.RPTNavigation?.session())return;
  sourcesTask=(async()=>{
   const linked=localStorage.getItem('excelSync:fileName')&&window.isSecureContext&&typeof window.showOpenFilePicker==='function';
   if(linked&&!window.ExcelFileSync)await import('./excel-sync.js');

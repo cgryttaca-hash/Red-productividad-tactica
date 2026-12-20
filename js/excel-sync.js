@@ -61,7 +61,7 @@
 
   function auditContext(){
     let session=null;
-    try{session=window.RPTNavigation?.session();}catch(_){}
+    try{session=JSON.parse(localStorage.getItem('rptAuthSessionV1')||'null');}catch(_){}
     return {
       host: localStorage.getItem('rpt:deviceName') || navigator.userAgentData?.platform || navigator.platform || 'Equipo',
       user: session?.displayName || session?.username || localStorage.getItem('firebase:ownerEmail') || 'Usuario local'
@@ -165,7 +165,6 @@
     if(normalized.includes('ACOMODACION')) return 'ACOMODACION';
     if(normalized.includes('MODALIDAD')) return 'MODALIDAD DE SERVICIO';
     if(normalized.includes('MEDIO')&&normalized.includes('PAGO')) return 'MEDIO DE PAGO';
-    if(/^OBSERVACION(?:ES)? (?:DE (?:LA )?)?(?:ALIMENTACION|AYB|(?:DEL )?SERVICIO)$/.test(normalized)) return 'OBSERVACION ALIMENTACION';
     if(normalized.includes('OBSERVACION')) return 'OBSERVACION';
     if(normalized.includes('ESTADO')||normalized.includes('STATUS')) return 'ESTADO';
     if(normalized.includes('DESARROLLO')&&normalized.includes('ACTIVIDAD')) return 'DESARROLLO ACTIVIDAD';
@@ -367,7 +366,7 @@
     localStorage.setItem(FILE_NAME_KEY,file.name);
     localStorage.setItem(LAST_CHECK_KEY,updatedAt);
 
-    if(previousHash===dataHash){
+    if(previousHash===dataHash&&!localStorage.getItem('rptDesktopPublicationV1')){
       try{
         const performanceModule=await import('./performance-monitor.js');
         performanceModule.markOperation('Comprobación del Excel sin cambios',performance.now()-operationStarted,{rows:next.length});
@@ -379,13 +378,13 @@
 
     const previousSerialized=localStorage.getItem('eventData');
     try{
-      localStorage.setItem('eventData',serialized);window.RPT?.replaceRows?.(JSON.parse(serialized));
+      localStorage.setItem('eventData',serialized);
     }catch(error){
       if(error?.name==='QuotaExceededError'||String(error?.message||'').toLowerCase().includes('quota')){
         cleanupLegacyStorage();
         localStorage.removeItem('eventData');
         try{
-          localStorage.setItem('eventData',serialized);window.RPT?.replaceRows?.(JSON.parse(serialized));
+          localStorage.setItem('eventData',serialized);
         }catch(secondError){
           if(previousSerialized!==null){
             try{ localStorage.setItem('eventData',previousSerialized); }catch(_){}
@@ -400,6 +399,7 @@
     localStorage.setItem('eventDataSheets',JSON.stringify(parsed.sheets));
     localStorage.setItem('eventDataUpdatedAt',updatedAt);
     localStorage.setItem(DATA_HASH_KEY,dataHash);
+    localStorage.removeItem('rptDesktopPublicationV1');
     localStorage.setItem(DIFF_KEY,JSON.stringify({
       at:updatedAt,fileName:file.name,
       created:diff.created.length,updated:diff.updated.length,deleted:diff.deleted.length,total:diff.total,
@@ -469,7 +469,7 @@
   }
 
   function technicalAccess(){return Boolean(window.RPTAdminAccess?.hasAccess());}
-  function requestTechnicalAccess(){window.dispatchEvent(new CustomEvent('rptTechnicalAccessRequired',{detail:{message:'Acción restringida.'}}));return false;}
+  function requestTechnicalAccess(){window.dispatchEvent(new CustomEvent('rptTechnicalAccessRequired',{detail:{message:'La activación o el cambio de archivos y conexiones se realiza en Super Administrador (Ctrl + M).'}}));return false;}
     function ensureUi(){
     if(!technicalAccess())return;
     if(document.documentElement.dataset.syncUi==='background'||(document.documentElement.dataset.syncUi==='admin'&&!window.RPTAdminAccess?.hasAccess()))return;

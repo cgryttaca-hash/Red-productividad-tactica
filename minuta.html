@@ -1,10 +1,10 @@
 <!doctype html>
-<html data-shield lang="es" class="rpt-corporate-611 auth-pending maintenance-pending" data-auth-page="protected" data-maintenance-page="minuta" data-ui="corporate" data-visual-theme="premium" data-page="minuta">
-<head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; media-src 'self' https://actions.google.com; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://www.google.com/images/cleardot.gif; font-src 'self' data:; connect-src 'self' blob: data: https://*.googleapis.com https://*.cloudfunctions.net https://www.gstatic.com https://*.firebaseio.com wss://*.firebaseio.com; frame-src 'self' https://*.firebaseapp.com; worker-src 'self' blob:">
+<html lang="es" class="rpt-corporate-611 auth-pending maintenance-pending" data-auth-page="protected" data-maintenance-page="minuta" data-ui="corporate" data-visual-theme="premium" data-page="minuta">
+<head>
   <style>html.auth-pending body,html.maintenance-pending body{visibility:hidden}</style>
-  
-  
-  
+  <script defer src="js/navigation-policy.js"></script><script defer src="js/admin-access.js"></script>
+  <script defer src="js/auth-guard.js?v=20260801-1600"></script>
+  <script type="module" src="js/maintenance-guard.js"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
   <title>Minuta Diaria Operativa</title>
@@ -22,7 +22,7 @@
   <meta name="theme-color" content="#10283f">
   <meta name="mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="css/enterprise-refinements.css" media="screen">
-<link rel="icon" type="image/svg+xml" href="assets/ui/minute.svg"><link rel="stylesheet" href="css/interaction-polish.css" media="screen"><link rel="stylesheet" href="css/operations.css" media="screen"><link rel="stylesheet" href="css/corporate-611.css" media="screen"><link rel="stylesheet" href="css/rpt-1.css" media="screen"><link rel="stylesheet" href="css/portal.css"></head>
+<link rel="icon" type="image/svg+xml" href="assets/ui/minute.svg"><link rel="stylesheet" href="css/interaction-polish.css" media="screen"><script src="js/page-start.js"></script><link rel="stylesheet" href="css/operations.css" media="screen"><link rel="stylesheet" href="css/corporate-611.css" media="screen"><link rel="stylesheet" href="css/rpt-1.css" media="screen"></head>
 <body class="rpt-visual-610">
   <div id="loader" class="loader" aria-live="polite">
     <div class="loader-mark" aria-hidden="true"></div>
@@ -48,15 +48,15 @@
         </div>
         <div class="minute-actions no-print">
           <div class="minute-date-filter" aria-label="Seleccionar fecha de minuta">
-            <button data-policy="minuta.btnPrevDate" id="btnPrevDate" class="date-nav-btn" type="button" title="Día anterior" aria-label="Día anterior">‹</button>
+            <button id="btnPrevDate" class="date-nav-btn" type="button" title="Día anterior" aria-label="Día anterior">‹</button>
             <label for="minuteDatePicker">
               <span>Fecha de la minuta</span>
               <input id="minuteDatePicker" type="date" aria-label="Fecha de la minuta">
             </label>
-            <button data-policy="minuta.btnNextDate" id="btnNextDate" class="date-nav-btn" type="button" title="Día siguiente" aria-label="Día siguiente">›</button>
+            <button id="btnNextDate" class="date-nav-btn" type="button" title="Día siguiente" aria-label="Día siguiente">›</button>
           </div>
-          <button data-policy="minuta.btnNextEvents" id="btnNextEvents" class="btn primary" type="button">Próximos eventos</button>
-          <button data-policy="minuta.print" id="btnPrint" class="btn print-btn" type="button" title="Imprimir únicamente eventos">Imprimir eventos</button>
+          <button id="btnNextEvents" class="btn primary" type="button">Próximos eventos</button>
+          <button id="btnPrint" class="btn print-btn" type="button" title="Imprimir únicamente eventos">Imprimir eventos</button>
         </div>
         <div class="minute-date print-only">
           <span>Fecha</span>
@@ -103,7 +103,7 @@
             <span class="section-kicker">Registro manual</span>
             <h3>Coworking</h3>
           </div>
-          <button data-policy="minuta.edit" id="addCoworkRow" class="btn inline-btn no-print" type="button">+ Agregar fila</button>
+          <button id="addCoworkRow" class="btn inline-btn no-print" type="button">+ Agregar fila</button>
         </div>
         <div class="table-box cowork-box">
           <table id="coworkingTable" class="minute-table cowork-table">
@@ -128,7 +128,7 @@
                 <td contenteditable="true" data-label="Escenario"></td>
                 <td contenteditable="true" data-label="PAX"></td>
                 <td contenteditable="true" data-label="Pago"></td>
-                <td class="no-print"><button data-policy="minuta.edit" class="row-delete" type="button">Eliminar</button></td>
+                <td class="no-print"><button class="row-delete" type="button">Eliminar</button></td>
               </tr>
             </tbody>
           </table>
@@ -156,12 +156,12 @@
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  
-  
-  
-  
-  
-  
-
-<script type="module" src="js/pwa.js"></script><template id="rptScripts"><script defer src="assets/vendor/xlsx-0.20.3.min.js"></script><script data-owner="true" defer src="js/excel-sync.js?v=20260801-1600"></script><script defer src="js/minuta-time.js"></script><script defer src="js/minuta.js?v=20260730-001"></script><script type="module" src="js/loading.js"></script><script type="module" src="js/corporate-ui.js"></script><script type="module" src="js/storage-notice.js"></script></template><script type="module" src="js/gate.js"></script></body>
+  <script defer src="assets/vendor/xlsx-0.20.3.min.js"></script>
+  <script defer src="js/excel-sync.js?v=20260801-1600"></script>
+  <script defer src="js/minuta-time.js"></script>
+  <script defer src="js/minuta.js?v=20260730-001"></script>
+  <script type="module" src="js/minuta-share.js"></script>
+  <script type="module" src="js/pwa.js"></script>
+<script type="module" src="js/loading.js"></script>
+<script defer src="js/admin-shortcut.js"></script><script type="module" src="js/corporate-ui.js"></script><script type="module" src="js/storage-notice.js"></script></body>
 </html>

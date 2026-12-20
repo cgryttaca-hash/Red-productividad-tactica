@@ -18,5 +18,5 @@ export const ICON_PATHS=Object.freeze({
  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',
  chart:'<path d="M4 21V11m8 10V3m8 18v-7M2 21h20"/>'
 });
-export const PAGE_ICONS=Object.freeze({index:'home',login:'shield',eventos:'calendar',minuta:'minute',agenda_movil:'mobile',administracion:'shield',recuperacion:'update',configuracion:'settings',usuarios:'users',agendas:'calendar',validacion:'search',laboratorio:'tools',asistente:'message',mantenimiento:'tools',offline:'cloud'});
+export const PAGE_ICONS=Object.freeze({index:'home',login:'shield',eventos:'calendar',minuta:'minute',minuta_compartir:'message',agenda_movil:'mobile',administracion:'shield',recuperacion:'update',configuracion:'settings',usuarios:'users',agendas:'calendar',validacion:'search',laboratorio:'tools',asistente:'message',mantenimiento:'tools',offline:'cloud'});
 export function icon(name){const wrapper=document.createElement('span');wrapper.innerHTML=`<svg class="rpt-ui-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICON_PATHS[name]||ICON_PATHS.file}</svg>`;return wrapper.firstElementChild;}

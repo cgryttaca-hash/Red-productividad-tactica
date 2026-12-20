@@ -14,7 +14,7 @@ function el(tag,text,cls){const node=document.createElement(tag);if(text!==undef
 const host=document.getElementById('operationsSettings');
 if(host&&window.RPTAdminAccess?.hasAccess()){
  requireControlAccess();let original=localStorage.getItem(SETTINGS_KEY),saved;try{saved=original?validateSettings(JSON.parse(original)):null;}catch(_){}
- host.className='op-settings';host.append(el('span','CAPACIDAD Y DISPONIBILIDAD','op-eyebrow'),el('h2','Escenarios y horarios reales'),el('p','Registra los horarios, la capacidad y las combinaciones de los salones de este equipo.','op-note'));
+ host.className='op-settings';host.append(el('span','CAPACIDAD Y DISPONIBILIDAD','op-eyebrow'),el('h2','Escenarios y horarios reales'),el('p','La cuenta propietaria comparte los horarios y escenarios con los demás equipos. Las reservas y el Excel se conservan. Las combinaciones permiten detectar cruces entre un salón conjunto y sus espacios físicos.','op-note'));
  const form=el('form');form.id='opSettingsForm';const input=(name,label,type='textarea')=>{const wrap=el('label'),node=el(type==='textarea'?'textarea':'input');node.name=name;node.id='opSetting-'+name;if(type!=='textarea')node.type=type;wrap.append(el('span',label),node);form.append(wrap);return node;};
  const rooms=input('rooms','Escenarios físicos: un nombre exacto del Excel por línea');rooms.required=true;rooms.value=saved?.rooms.join('\n')||'';
  const combinations=input('combinations','Combinaciones opcionales: nombre del escenario conjunto = salón físico 1 ; salón físico 2');combinations.placeholder='Ejemplo de formato: Salón conjunto = Salón A ; Salón B';combinations.value=saved?.combinations.map(g=>g.name+' = '+g.rooms.join(' ; ')).join('\n')||'';
@@ -25,7 +25,12 @@ if(host&&window.RPTAdminAccess?.hasAccess()){
  form.addEventListener('submit',async event=>{event.preventDefault();save.disabled=true;form.setAttribute('aria-busy','true');try{
   requireControlAccess();if(!navigator.locks?.request)throw Error('El guardado seguro requiere HTTPS y un navegador con bloqueo de escrituras.');
   const value=validateSettings({rooms:rooms.value.split('\n'),open:allDay.checked?'00:00':open.value,close:allDay.checked?'24:00':close.value,weekdays:[...form.querySelectorAll('[name=weekdays]:checked')].map(n=>Number(n.value)),combinations:combinations.value.split('\n').filter(s=>s.trim()).map(line=>{const parts=line.split('=');if(parts.length!==2)throw Error('Cada combinación debe tener el formato nombre = salón 1 ; salón 2.');return{name:parts[0].trim(),rooms:parts[1].split(';').map(s=>s.trim())};})});
-  await navigator.locks.request('rpt-operations-settings',async()=>{requireControlAccess();if(localStorage.getItem(SETTINGS_KEY)!==original)throw Error('Otra ventana cambió la configuración. Conserva tu texto y recarga antes de reemplazarla.');await window.RPT.call("operations",{data:value,rev:window.RPT.state.rev});await window.RPT.sync(true);const raw=JSON.stringify(value);localStorage.setItem(SETTINGS_KEY,raw);if(localStorage.getItem(SETTINGS_KEY)!==raw)throw Error('No se pudo confirmar el guardado.');original=raw;});
-  message.textContent='Configuración guardada.';window.dispatchEvent(new CustomEvent('rptOperationsSettingsChanged'));window.dispatchEvent(new CustomEvent('rpt:work-saved',{detail:{formId:form.id}}));
+  await navigator.locks.request('rpt-operations-settings',()=>{requireControlAccess();if(localStorage.getItem(SETTINGS_KEY)!==original)throw Error('Otra ventana cambió la configuración. Conserva tu texto y recarga antes de reemplazarla.');const raw=JSON.stringify(value);localStorage.setItem(SETTINGS_KEY,raw);if(localStorage.getItem(SETTINGS_KEY)!==raw)throw Error('No se pudo confirmar el guardado.');original=raw;});
+  message.textContent='Configuración guardada en este equipo.';window.dispatchEvent(new CustomEvent('rptOperationsSettingsChanged'));window.dispatchEvent(new CustomEvent('rpt:work-saved',{detail:{formId:form.id}}));
+  try{
+   const {publishSettings}=await import('./desktop-sync.js');
+   const sent=await publishSettings(value);
+   message.textContent=sent?'Configuración guardada y publicada.':'Configuración guardada en este equipo. Para compartirla, conecta la cuenta propietaria y vuelve a guardar.';
+  }catch{message.textContent='Configuración guardada en este equipo. Firebase no confirmó la publicación. Comprueba la conexión y vuelve a guardar.';}
  }catch(error){message.textContent=error.message;}finally{save.disabled=false;form.removeAttribute('aria-busy');}});
 }

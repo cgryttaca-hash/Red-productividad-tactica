@@ -1,5 +1,5 @@
 function technicalAccess(){return Boolean(window.RPTAdminAccess?.hasAccess());}
-function requestTechnicalAccess(){window.dispatchEvent(new CustomEvent('rptTechnicalAccessRequired',{detail:{message:'Acción restringida.'}}));return false;}
+function requestTechnicalAccess(){window.dispatchEvent(new CustomEvent('rptTechnicalAccessRequired',{detail:{message:'La activación o el cambio de archivos y conexiones se realiza en Super Administrador (Ctrl + M).'}}));return false;}
 import {sourceDate} from './mobile-record.js';
 import {eventFoodServices,foodFields} from './food-alerts-core.js';
 import {
@@ -17,8 +17,8 @@ const LAST_REMOTE_COUNT_KEY='firebase:lastRemoteCount';
 const OWNER_EMAIL_KEY='firebase:ownerEmail';
 const CHUNK_PREFIX='agenda_chunk_';
 const CHUNK_SIZE=75;
-const VERIFY_INTERVAL_MS=15000;
-const CHUNK_VERIFY_INTERVAL_MS=120000;
+const VERIFY_INTERVAL_MS=120000;
+const CHUNK_VERIFY_INTERVAL_MS=1800000;
 const LAST_CHUNK_VERIFY_KEY='firebase:lastChunkVerify';
 
 let sdkPromise=null;
@@ -26,7 +26,13 @@ let authReadyPromise=null;
 let auth=null;
 let db=null;
 let currentUser=null;
-let publishing=false;
+let publishing=false,queued=false;
+function isReceivedCopy(){
+  try{
+    const mark=JSON.parse(localStorage.getItem('rptDesktopPublicationV1'));
+    return !!mark&&Number(mark.at)===Date.parse(localStorage.getItem('eventDataUpdatedAt'));
+  }catch{return false}
+}
 let ui={};
 
 const text=value=>value===undefined||value===null?'':String(value);
@@ -86,7 +92,6 @@ function publicEvent(row,index){
   const event={
     id,
     fechaISO:sourceDate(row.FECHA),
-    sede:text(row.SEDE||''),
     escenario:text(row['ESCENARIO ASIGNADO']),
     horarioEvento:text(row['HORARIO DEL EVENTO']),
     empresa:text(row['NOMBRE DE LA EMPRESA']),
@@ -105,7 +110,6 @@ function publicEvent(row,index){
   event.piso=/TERCER|PISO\s*3|\b3\d{2}\b/i.test(event.escenario)?'Tercer piso':'Segundo piso';
   for(const [key,value] of Object.entries(row)){
     const label=key.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toUpperCase();
-    if(/^UBICACION (?:DEL )?SERVICIO$/.test(label))event.ubicacionAlimentacion=text(value);
     if(/^UBICACION (?:DE (?:LA )?)?(?:ALIMENTACION|AYB)$/.test(label))event.ubicacionAlimentacion=text(value);
     if(/^OBSERVACIONES? (?:DE (?:LA )?)?(?:ALIMENTACION|AYB)$/.test(label)||/^OBSERVACION (?:DE (?:LA )?)?(?:ALIMENTACION|AYB)$/.test(label))event.observacionAlimentacion=text(value);
   }
@@ -171,7 +175,7 @@ function ensureUi(){
     lastPublished:document.getElementById('firebaseLastPublished'),message:document.getElementById('firebaseMessage'),
     publish:document.getElementById('firebasePublish')
   };
-  ui.email.value=localStorage.getItem(OWNER_EMAIL_KEY)||'';
+  ui.email.value=localStorage.getItem(OWNER_EMAIL_KEY)||'cgryttaca@gmail.com';
   control.addEventListener('click',openPanel);
   modal.querySelector('.firebase-sync-close').addEventListener('click',closePanel);
   modal.addEventListener('click',event=>{if(event.target===modal)closePanel();});
@@ -188,7 +192,7 @@ function showMessage(message,type='info'){
   ui.message.hidden=!message;ui.message.className=`firebase-message is-${type}`;ui.message.textContent=message||'';
 }
 function setState(type,title,detail){
-  if(!ui.controlText||!ui.state)return;
+  if(!ui.control)return;
   ui.control.className=`firebase-sync-control is-${type}`;
   ui.controlText.textContent=type==='ready'?'Conectado':type==='syncing'?'Publicando…':type==='error'?'Revisar':'Conectar';
   ui.state.className=`firebase-sync-state is-${type}`;
@@ -321,10 +325,11 @@ async function writeAudit(entries,fireMod){
 }
 
 export async function publishIfReady(rows=null,diff=null,meta={}){
-  if(!window.RPT?.state?.me?.root||!window.RPT.can('master'))return false;
   if(meta.manual&&!technicalAccess())return requestTechnicalAccess();
   if(window.RPTNavigation?.mobile())return false;
-  if(publishing||window.RPTUpdateGuard?.locked)return false;
+  if(isReceivedCopy()&&!meta.hash)return false;
+  if(publishing){if(meta.hash)queued=true;return false}
+  if(window.RPTUpdateGuard?.locked)return false;
   const operationStarted=performance.now();
   publishing=true;window.__RPT_FIREBASE_PUBLISHING__=true;updateUi();window.RPTUpdateGuard?.setBusy('firebase-publish',true);
   try{
@@ -339,13 +344,11 @@ export async function publishIfReady(rows=null,diff=null,meta={}){
     const metaRef=fireMod.doc(db,META_COLLECTION,'publicacion');
     const remoteMetaSnap=await fireMod.getDoc(metaRef);
     const remoteMeta=remoteMetaSnap.exists()?remoteMetaSnap.data():{};
-    if(!meta.manual&&remoteMeta.dataHash&&remoteMeta.dataHash!==dataHash){
-      const remoteAt=remoteMeta.publishedAt?.toMillis?.()||Date.parse(remoteMeta.clientPublishedAt)||0;
-      const sourceAt=Date.parse(meta.updatedAt||localStorage.getItem('eventDataUpdatedAt'))||0;
-      if(remoteAt>sourceAt){
-        setState('idle','Publicación más reciente','Revisa el Archivo Maestro antes de sustituir la programación de otro equipo.');
-        return false;
-      }
+    const remoteAt=remoteMeta.publishedAt?.toMillis?.()||Date.parse(remoteMeta.clientPublishedAt)||0;
+    const localAt=Date.parse(meta.updatedAt||localStorage.getItem('eventDataUpdatedAt'))||0;
+    if(!meta.manual&&remoteMeta.dataHash&&remoteMeta.dataHash!==dataHash&&remoteAt>localAt){
+      setState('idle','Hay una publicación más reciente','Comprueba el Excel antes de publicar desde este equipo.');
+      return false;
     }
     let chunksValid=remoteMeta.mobileProjection===1&&remoteMeta.dataHash===dataHash&&Number(remoteMeta.count)===events.length&&Number(remoteMeta.chunkCount)>0;
 
@@ -431,7 +434,9 @@ export async function publishIfReady(rows=null,diff=null,meta={}){
     await systemLog({source:'Firebase',level:'error',title:'Error de publicación',detail:message});
     if(meta.manual){openPanel();showMessage(message,'error');}
     return false;
-  }finally{publishing=false;window.__RPT_FIREBASE_PUBLISHING__=false;updateUi();window.RPTUpdateGuard?.setBusy('firebase-publish',false);}
+  }finally{publishing=false;
+    if(queued){queued=false;queueMicrotask(()=>publishIfReady(currentRows()))}
+    window.__RPT_FIREBASE_PUBLISHING__=false;updateUi();window.RPTUpdateGuard?.setBusy('firebase-publish',false);}
 }
 
 async function initialize(){
@@ -444,8 +449,11 @@ async function initialize(){
       const run=()=>publishIfReady(currentRows(),null,{forceRemote:true});
       if('requestIdleCallback'in window)requestIdleCallback(run,{timeout:1000});else setTimeout(run,200);
     }
+    window.addEventListener('online',()=>{
+      if(isOwner(currentUser)&&!isReceivedCopy()&&currentRows().length)publishIfReady(currentRows(),null,{forceRemote:true});
+    });
     setInterval(()=>{
-      if(!document.hidden&&isOwner(currentUser)&&currentRows().length)publishIfReady(currentRows(),null,{forceRemote:false});
+      if(!document.hidden&&isOwner(currentUser)&&!isReceivedCopy()&&currentRows().length)publishIfReady(currentRows(),null,{forceRemote:false});
     },VERIFY_INTERVAL_MS);
   }catch(error){
     const message=friendlyError(error);
@@ -455,7 +463,7 @@ async function initialize(){
   }finally{window.dispatchEvent(new CustomEvent('rptLoading',{detail:{id:'firebase-connect',busy:false}}));}
 }
 window.addEventListener('eventDataUpdated',event=>{
-  if(!isOwner(currentUser))return;
+  if(!isOwner(currentUser)||event.detail?.fromFirebase)return;
   const detail=event.detail||{};
   publishIfReady(Array.isArray(detail.rowsData)?detail.rowsData:currentRows(),detail.diff,{
     fileName:detail.fileName,updatedAt:detail.updatedAt,hash:detail.hash,auditEntries:detail.auditEntries,forceRemote:false
