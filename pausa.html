@@ -7,4 +7,19 @@
 <link rel="stylesheet" href="css/corporate-611.css"><link rel="stylesheet" href="css/rpt-1.css"><link rel="stylesheet" href="css/presentation.css">
 <script defer src="js/navigation-policy.js"></script><script defer src="js/admin-access.js"></script><script type="module" src="js/pwa.js"></script><link rel="modulepreload" href="js/presentation-guard.js"><link rel="modulepreload" href="js/presentation-store.js"><link rel="modulepreload" href="js/presentation-model.js"><link rel="modulepreload" href="js/maintenance-client.js"><link rel="modulepreload" href="js/maintenance-state.js"><link rel="modulepreload" href="js/firebase-config.js"></head>
 <body class="rp-page rp-pausa"><main id="pauseView"><p>Consultando el estado de la operación…</p></main>
-<dialog id="unlockDialog" class="rp-modal"><form data-update-transient><h2>Validar acceso local</h2><label>Contraseña administrativa<input type="password" autocomplete="current-password" required></label><p role="alert"></p><div class="rp-actions"><button class="rp-btn" type="button">Cancelar</button><button class="rp-btn primary">Continuar</button></div></form></dialog></body></html>
+<aside id="pauseHelp" role="status" aria-live="polite" hidden></aside>
+<style>
+#pauseHelp:not([hidden]){display:block;position:fixed;z-index:9;bottom:18px;left:50%;transform:translateX(-50%);width:min(92%,560px);background:#fff;color:#10283f;padding:14px 18px;border-radius:12px;border-left:4px solid #b99b62;box-shadow:0 8px 32px #08182755;font:500 15px/1.45 system-ui,sans-serif;text-align:center}
+#pauseHelp a{display:block;margin-top:6px;color:#105475;font-weight:700;text-decoration:underline}
+#unlockDialog{color:#10283f;background:white;max-height:90dvh;overflow:auto}
+#unlockDialog [hidden]{display:none!important}
+#unlockDialog label,#unlockDialog fieldset{display:grid;gap:7px}
+#unlockDialog fieldset{border:0;margin:0;padding:0;gap:12px}
+#unlockDialog input{width:100%;box-sizing:border-box;padding:11px;border:1px solid #acc2d5;border-radius:8px;font:inherit}
+#unlockDialog h2,#unlockDialog p{margin:0}
+#unlockDialog p:empty{display:none}
+</style>
+<dialog id="unlockDialog" class="rp-modal"><form data-update-transient><h2>Validar acceso local</h2><label>Contraseña administrativa<input type="password" autocomplete="current-password" required></label><fieldset hidden disabled id="resumeOwner"><legend>Reconectar la cuenta propietaria de Firebase</legend>
+<label>Correo de Firebase<input type="email" autocomplete="username" required></label>
+<label>Contraseña de Firebase<input type="password" autocomplete="current-password" required></label>
+</fieldset><p role="alert"></p><div class="rp-actions"><button class="rp-btn" type="button">Cancelar</button><button class="rp-btn primary" type="submit">Continuar</button></div></form></dialog></body></html>

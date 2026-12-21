@@ -4,6 +4,24 @@
  const base=new URL('../',document.currentScript.src);
  const root=document.documentElement;
  const page=root.dataset.page||(location.pathname.includes('/consulta/')?'consulta':location.pathname.split('/').pop().replace('.html','')||'index');
+ // Se registra antes del arranque de los módulos, incluso en la aplicación instalada.
+ addEventListener('keydown',e=>{
+  if(!e.ctrlKey||e.altKey||e.shiftKey||e.metaKey||!(e.code==='KeyQ'||e.key?.toLowerCase()==='q'))return;
+  const pause=page==='pausa';
+  if(!pause&&!window.RPTPresentation?.paused?.()){
+   if(page!=='login')return;
+   try{if(!JSON.parse(localStorage.getItem('rptSharedScreenV1'))?.config?.timer?.lock)return}catch{return}
+  }
+  e.preventDefault();e.stopImmediatePropagation();
+  if(e.repeat)return;
+  if(pause){
+   if(window.RPTPresentation?.requestControl)window.RPTPresentation.requestControl();
+   else window.rptControlRequested=true;
+   return;
+  }
+  // Abrir aparte conserva el trabajo de la pantalla actual y separa el contexto móvil.
+  window.open(new URL('pausa.html#validar',base).href,'_blank','noopener,noreferrer');
+ },true);
  const labels={login:'Preparando el acceso',index:'Preparando el centro operativo',eventos:'Cargando Agenda de Eventos',minuta:'Preparando la Minuta',agenda_movil:'Abriendo Agenda Móvil',administracion:'Abriendo la administración',informacion:'Consultando información',control:'Abriendo las herramientas',calendario:'Preparando el calendario',consulta:'Preparando la consulta',pausa:'Comprobando disponibilidad',minuta_compartir:'Preparando la vista previa',usuarios:'Cargando usuarios',recuperacion:'Comprobando la versión'};
  const explicit=new Set(['login','index','eventos','minuta','agenda_movil','administracion','informacion','control','calendario','consulta']);
  const sheet=document.createElement('style');

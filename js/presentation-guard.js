@@ -1,4 +1,4 @@
-import {observe,state,start,controller,isOwner} from './presentation-store.js';
+import {observe,state,start,controller,isOwner,server} from './presentation-store.js';
 import {enabled,timerOn,pages,visible} from './presentation-model.js';
 import {card,tick} from './presentation-view.js';
 const path=location.pathname,base=new URL('../',import.meta.url);
@@ -51,7 +51,7 @@ function check(){
   const target=getTarget().split('.')[0];
   if(global||restricted(c,target)){
    paintPause(c,global);release();
-   if(pendingQ>Date.now()&&state.online){pendingQ=0;enterLocal()}
+   if(pendingQ>Date.now()&&state.online){pendingQ=0;requestControl(true)}
   }else if(confirmed||state.version){go(getTarget())}
   else release();
   return;
@@ -76,41 +76,111 @@ function check(){
  }
  if(confirmed||state.error||!navigator.onLine||current==='index'&&!global&&(enabled(c,'admin')||!isAdmin()||!device||device!==c.adminController))release();
 }
-async function enterLocal(){
- if(rechecking||!atPause||!isAdmin())return;
- if(!state.online&&navigator.onLine){pendingQ=Date.now()+12000;return}
- if(!isOwner())return;
- const t=state.config.timer;
- if(!t.lock||!timerOn(t)||!device||device!==t.controller)return;
- const dlg=document.getElementById('unlockDialog');
- if(dlg.open)return;
- const field=dlg.querySelector('input'),status=dlg.querySelector('p');
- status.textContent='';field.value='';dlg.showModal();field.focus();
- dlg.onclose=()=>{field.value=''};
- dlg.querySelector('form').onsubmit=async e=>{
+const resumeLogin='rptResumeAfterLogin';
+const activePause=()=>state.config.timer.lock&&timerOn(state.config.timer);
+const mayRequest=()=>atPause&&!nav?.mobile()&&activePause()&&device&&device===state.config.timer.controller;
+let waitTimer;
+function explain(text,link=false){
+ const help=document.getElementById('pauseHelp');
+ if(!help)return;
+ help.replaceChildren();help.hidden=!text;
+ if(!text)return;
+ help.textContent=text;
+ if(link){
+  const a=document.createElement('a');
+  a.href=new URL('pausa.html#validar',base);a.target='_blank';a.rel='noopener';
+  a.textContent='Abrir validación en el navegador';help.append(a);
+ }
+}
+function requestControl(auto=false){
+ if(!atPause||rechecking||redirecting)return;
+ if(nav?.mobile()){
+  explain('Continúa en la pestaña de escritorio de este mismo perfil.',true);
+  if(!auto)window.open(new URL('pausa.html#validar',base).href,'_blank','noopener,noreferrer');
+  return;
+ }
+ if(!state.online){
+  pendingQ=Date.now()+16000;
+  explain(navigator.onLine?'Confirmando la pausa con Firebase…':'Sin conexión. Conecta el equipo a internet y vuelve a pulsar Ctrl + Q.');
+  clearTimeout(waitTimer);
+  waitTimer=setTimeout(()=>{
+   if(!pendingQ)return;
+   pendingQ=0;explain('No se pudo confirmar la conexión. Vuelve a pulsar Ctrl + Q cuando tengas internet.');
+  },16000);
+  if(navigator.onLine)start();
+  return;
+ }
+ clearTimeout(waitTimer);pendingQ=0;
+ if(!activePause()){explain('No hay una pausa global activa.');return}
+ if(!mayRequest()){
+  explain('Este perfil no activó la pausa. Abre el navegador y el perfil del equipo que la activó. No borres los datos guardados.');
+  return;
+ }
+ if(!session()){
+  sessionStorage.setItem(resumeLogin,JSON.stringify({id:state.config.timer.id,until:Date.now()+300000}));
+  go('login.html?return=pausa.html');return;
+ }
+ if(!isAdmin()){
+  explain('Tu sesión no tiene permisos para cambiar la pausa. Usa la cuenta administradora del equipo de origen.');
+  return;
+ }
+ enterLocal();
+}
+function enterLocal(){
+ const t=state.config.timer,dlg=document.getElementById('unlockDialog');
+ if(dlg.open||!isAdmin()||!mayRequest()||!state.online)return;
+ const form=dlg.querySelector('form'),field=dlg.querySelector('input'),status=dlg.querySelector('p');
+ const ownerFields=dlg.querySelector('fieldset'),[email,secret]=ownerFields.querySelectorAll('input');
+ const button=form.querySelector('[type=submit]');
+ explain('');form.reset();status.textContent='';
+ ownerFields.hidden=ownerFields.disabled=isOwner();
+ dlg.showModal();field.focus();
+ const eligible=()=>dlg.open&&mayRequest()&&isAdmin()&&state.config.timer.id===t.id;
+ dlg.onclose=()=>form.reset();
+ form.onsubmit=async e=>{
   e.preventDefault();if(rechecking)return;
-  rechecking=true;
+  if(!eligible()||!state.online||!navigator.onLine){
+   status.textContent='No se puede confirmar la pausa. Cierra esta ventana y vuelve a intentarlo con conexión.';return;
+  }
+  rechecking=true;button.disabled=true;status.textContent='Validando acceso…';
   try{
+   if(!isOwner()){
+    if(ownerFields.disabled){
+     ownerFields.hidden=ownerFields.disabled=false;status.textContent='Vuelve a conectar la cuenta propietaria.';return;
+    }
+    const sdk=server(),{authMod,auth}=sdk;
+    const {FIREBASE_OWNER_UID}=await import('./firebase-config.js');
+    if(!eligible())return;
+    const result=await authMod.signInWithEmailAndPassword(auth,email.value.trim(),secret.value);
+    secret.value='';
+    if(result.user.uid!==FIREBASE_OWNER_UID){
+     await authMod.signOut(auth);start();
+     status.textContent='Se requiere la cuenta propietaria de Firebase.';return;
+    }
+    for(let i=0;i<120&&eligible()&&!isOwner();i++)await new Promise(done=>setTimeout(done,100));
+   }
+   if(!eligible()||!isOwner()){status.textContent='Firebase no confirmó la cuenta propietaria. Intenta de nuevo.';return}
    const {verifyAdministratorPassword}=await import('./local-auth.js');
-   const verified=await verifyAdministratorPassword(field.value);field.value='';
-   if(!verified||!isOwner()||!state.config.timer.lock||t.id!==state.config.timer.id||device!==state.config.timer.controller||!timerOn(t)){
+   const verified=await verifyAdministratorPassword(field.value);
+   if(!verified||!eligible()||!isOwner()||!navigator.onLine||!window.RPTAdminAccess?.hasAccess()){
+    window.RPTAdminAccess?.revoke();
     status.textContent='No se pudo validar el acceso.';field.focus();return;
    }
    sessionStorage.setItem(unlockKey,t.id);dlg.close();
    go('control.html#contador');
-  }catch{status.textContent='No fue posible validar la cuenta.'}finally{rechecking=false}
+  }catch{
+   window.RPTAdminAccess?.revoke();
+   status.textContent=ownerFields.disabled?'No fue posible validar la cuenta.':'Comprueba la cuenta propietaria de Firebase y la conexión.';
+  }finally{
+   field.value='';secret.value='';rechecking=false;button.disabled=false;
+  }
  };
 }
-window.addEventListener('keydown',e=>{
- if(e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.shiftKey&&(e.key.toLowerCase()==='q'||e.code==='KeyQ')&&atPause){
-  e.preventDefault();e.stopImmediatePropagation();enterLocal();
- }
-},true);
 export function adminOpen(){
  const c=state.config;
  return enabled(c,'admin')||Boolean(isOwner()&&device&&c.adminController===device&&isAdmin());
 }
-window.RPTPresentation={adminOpen,recovery:()=>!enabled(state.config,'admin')&&adminOpen()};
+window.RPTPresentation={adminOpen,paused:activePause,requestControl,recovery:()=>!enabled(state.config,'admin')&&adminOpen()};
 async function init(){
  device=await controller().catch(()=>'');
  const ticket=sessionStorage.getItem(unlockKey);sessionStorage.removeItem(unlockKey);
@@ -146,7 +216,15 @@ async function init(){
    exception='';confirmed=true;check();
   }
   if(!redirecting)release();
- },2800);
- if(atPause)document.querySelector('#unlockDialog button[type="button"]').onclick=()=>document.getElementById('unlockDialog').close();
+ },exception&&current==='control'?16000:2800);
+ if(atPause){
+  document.querySelector('#unlockDialog button[type="button"]').onclick=()=>document.getElementById('unlockDialog').close();
+  let afterLogin;
+  try{afterLogin=JSON.parse(sessionStorage.getItem(resumeLogin))}catch{}
+  sessionStorage.removeItem(resumeLogin);
+  const fromLink=location.hash==='#validar';
+  if(fromLink)history.replaceState(null,'',location.pathname+location.search);
+  if(window.rptControlRequested||fromLink||afterLogin?.until>Date.now()&&afterLogin.id===state.config.timer.id)requestControl(true);
+ }
 }
 init().catch(e=>{console.warn('Inicio de la presentación',e.message);release()});

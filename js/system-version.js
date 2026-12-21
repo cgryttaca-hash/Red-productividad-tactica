@@ -1,6 +1,6 @@
-export const SYSTEM_VERSION = '1.0.7';
-export const RELEASE_DATE = '2026-12-20';
-export const RELEASE_NAME = "Temporadas ilustradas y carga del sistema";
+export const SYSTEM_VERSION = '1.0.8';
+export const RELEASE_DATE = '2026-12-21';
+export const RELEASE_NAME = "Acceso a la configuración durante la pausa";
 export const PROTECTED_MODULES = Object.freeze({
   "eventos.html": "ceeb23296a5403389003c38c2da62537be52786db1f16065f0e406f4197ef41e",
   "js/eventos.js": "acbbea97eb78d167c8eec0aa718b0b61ede3d1c53c2f4e9c2f5cf64d52a88cf4",

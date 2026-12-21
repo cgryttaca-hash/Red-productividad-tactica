@@ -6,6 +6,16 @@
   },
   "releases": [
     {
+      "version": "6.1.18",
+      "displayVersion": "1.0.8",
+      "date": "2026-12-21",
+      "title": "Acceso a la configuración durante la pausa",
+      "changes": [
+        "Ctrl + Q abre la validación desde la pantalla de pausa de escritorio o Agenda Móvil.",
+        "Regreso directo a Contador y bloqueo global después de validar el acceso."
+      ]
+    },
+    {
       "version": "6.1.17",
       "displayVersion": "1.0.7",
       "date": "2026-12-20",
