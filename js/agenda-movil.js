@@ -2,11 +2,12 @@ import {chronological,sourceFoodRows,sourceDate,bogotaDate,uniqueRows} from './m
 import {floorInfo,operationalStatus} from './agenda-operations.js';
 import {eventFoodServices,foodFields} from './food-alerts-core.js';
 import {
+  FIREBASE_CONFIG,
   EVENTS_COLLECTION,
   META_COLLECTION
 } from './firebase-config.js';
 
-import {getSDK} from './maintenance-client.js';
+const SDK='https://www.gstatic.com/firebasejs/12.16.0';
 const FALLBACK_INTERVAL_MS=120000;
 const CHUNK_PREFIX='agenda_chunk_';
 const CACHE_DB='agenda-movil-cache-v3';
@@ -407,12 +408,20 @@ async function initializeFirebase(){
     await applyEvents(cached.alertEvents?.length?cached.alertEvents:cached.events,cached.updatedAt,false,cached.cloudHash,false);
   }
   try{
-    const sdk=await getSDK();
-    const {fireMod}=sdk;
+    const [appMod,authMod,fireMod]=await Promise.all([
+      import(`${SDK}/firebase-app.js`),
+      import(`${SDK}/firebase-auth.js`),
+      import(`${SDK}/firebase-firestore.js`)
+    ]);
+    const app=appMod.getApps().length?appMod.getApps()[0]:appMod.initializeApp(FIREBASE_CONFIG);
     import('./firebase-app-check.js').then(module=>module.initializeAppCheck()).catch(()=>{});
-    state.auth=sdk.auth;
-    state.db=sdk.db;
-    state.sdk=sdk;
+    state.auth=authMod.getAuth(app);
+    state.db=fireMod.getFirestore(app);
+    state.sdk={appMod,authMod,fireMod};
+    try{await authMod.setPersistence(state.auth,authMod.browserLocalPersistence);}catch(_){}
+    if(!state.auth.currentUser){
+      try{await authMod.signInAnonymously(state.auth);}catch(error){console.warn('Anonymous auth:',error);}
+    }
     const metaRef=fireMod.doc(state.db,META_COLLECTION,'publicacion');
     let firstSnapshot=false;
     const initialFallback=setTimeout(()=>{if(!firstSnapshot)refreshFromCloud();},8000);

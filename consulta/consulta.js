@@ -93,4 +93,3 @@ window.addEventListener('online',()=>load());window.addEventListener('pagehide',
 window.addEventListener('pageshow',e=>{if(e.persisted)load();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();else if(auth)load();});
 start();
-window.RPTPageLoad?.ready();

@@ -4,7 +4,7 @@ const SDK='https://www.gstatic.com/firebasejs/12.16.0',listeners=new Set();
 let sdkTask,connecting,stop,disposed=false;
 let value={config:readCache(),confirmed:false,error:'',checkedAt:null};
 export function readCache(){try{return JSON.parse(localStorage.getItem(CACHE_KEY)||'null');}catch(_){return null;}}
-function emit(config,{confirmed=false,error=''}={}){value={config,confirmed,error,checkedAt:confirmed?new Date().toISOString():value.checkedAt};if(confirmed)try{const raw=JSON.stringify(config);if(localStorage.getItem(CACHE_KEY)!==raw)localStorage.setItem(CACHE_KEY,raw);}catch(_){}for(const callback of listeners)callback(value);}
+function emit(config,{confirmed=false,error=''}={}){value={config,confirmed,error,checkedAt:confirmed?new Date().toISOString():value.checkedAt};if(confirmed)try{localStorage.setItem(CACHE_KEY,JSON.stringify(config));}catch(_){}for(const callback of listeners)callback(value);}
 export function subscribe(callback){listeners.add(callback);callback(value);return()=>listeners.delete(callback);}
 export function getState(){return value;}
 export function getSDK(){return sdkTask||(sdkTask=(async()=>{
@@ -25,9 +25,10 @@ export function connect(){return connecting||(connecting=(async()=>{
  if(!stop)stop=sdk.fireMod.onSnapshot(sdk.ref,{includeMetadataChanges:true},snap=>{
   const config=snap.exists()?snap.data():{pages:{}};
   if(snap.metadata?.hasPendingWrites)return;
-  if(snap.metadata?.fromCache)return;
+  if(snap.metadata?.fromCache){if(!value.confirmed)emit(config);return;}
   emit(config,{confirmed:true});
- },()=>{stop=null;emit(value.config,{error:'La conexión de mantenimiento se interrumpió.'})});
+ },()=>emit(value.config,{error:'La conexión de mantenimiento se interrumpió.'}));
+ await refresh();
 })().catch(error=>{emit(value.config,{error:'No fue posible confirmar el mantenimiento con el servidor.'});throw error;}).finally(()=>{connecting=null;}));}
 window.addEventListener('storage',event=>{if(event.key===CACHE_KEY&&!value.confirmed)emit(readCache());});
 window.addEventListener('pagehide',event=>{disposed=true;stop?.();stop=null;if(!event.persisted)listeners.clear();});
