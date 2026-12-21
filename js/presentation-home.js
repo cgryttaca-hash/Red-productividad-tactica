@@ -1,5 +1,5 @@
 import {state,observe,isOwner} from './presentation-store.js';
-import {visible,enabled,dateNow,addDays,timerOn,escapeHTML as esc,photo} from './presentation-model.js';
+import {visible,enabled,season,dateNow,addDays,timerOn,escapeHTML as esc,photo} from './presentation-model.js';
 import {tick} from './presentation-view.js';
 import {readLocal,paint,storageKey} from './season-design.js';
 const $=selector=>document.querySelector(selector),notices=$('#rpNotices');
@@ -22,7 +22,20 @@ function birthdays(c,day,now){
   notices.append(item);
  }
 }
-let reminder='',clockTimer;
+let reminder='',clockTimer,playedHere='';
+function forSession(c,day){
+ if(c.animationMode!=='entry'||c.animations===false||c.seasonArt===false)return c;
+ const item=season(c,day),login=window.RPTNavigation?.session()?.loginAt;
+ if(!item?.show||!login||item.effect==='none'||!visible(c,'art')||!visible(c,'banners'))return c;
+ const signature=[login,item.month,item.effect].join('/');
+ if(playedHere===signature)return c;
+ try{
+  if(sessionStorage.getItem('rptSeasonEntry')===signature)return {...c,animations:false};
+  sessionStorage.setItem('rptSeasonEntry',signature);
+ }catch{}
+ playedHere=signature;
+ return c;
+}
 function render(force=false){
  const now=Date.now(),day=dateNow(now),shared=state.config;
  const auth=admin();
@@ -32,7 +45,7 @@ function render(force=false){
   const local=auth&&readLocal('applied',state.version);
 
   const c=local?{...shared,...local}:shared;
-  paint(document.querySelector('.rpt-portal'),c,{admin:auth,owner:isOwner(),day,now});
+  paint(document.querySelector('.rpt-portal'),forSession(c,day),{admin:auth,owner:isOwner(),day,now});
   $('#seasonLocal').hidden=!local;
  }
  const key=[day,hour(now)>=14,state.peopleReady,state.peopleVersion,visible(shared,'birthdays')].join('|');
@@ -55,3 +68,4 @@ addEventListener('storage',e=>{
 addEventListener('online',()=>render(true));
 addEventListener('pageshow',e=>{if(e.persisted)render(true)});
 document.addEventListener('visibilitychange',()=>render());
+window.RPTPageLoad?.ready();

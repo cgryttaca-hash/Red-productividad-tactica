@@ -6,6 +6,27 @@
   },
   "releases": [
     {
+      "version": "6.1.17",
+      "displayVersion": "1.0.7",
+      "date": "2026-12-20",
+      "title": "Temporadas ilustradas y carga del sistema",
+      "changes": [
+        "Doce ilustraciones y controles de animación en Temporadas.",
+        "Indicador dorado durante el inicio y las actualizaciones.",
+        "Carga optimizada de acceso y módulos."
+      ]
+    },
+    {
+      "version": "6.1.16",
+      "displayVersion": "1.0.6",
+      "date": "2026-12-20",
+      "title": "Corrección del aviso de actualización",
+      "changes": [
+        "Preloader integrado en todas las pantallas.",
+        "Un solo aviso durante el cambio de versión."
+      ]
+    },
+    {
       "version": "6.1.15",
       "displayVersion": "1.0.6",
       "date": "2026-12-20",

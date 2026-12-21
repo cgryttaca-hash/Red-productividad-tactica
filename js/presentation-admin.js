@@ -36,7 +36,9 @@ function reload(){
  draft=structuredClone(state.config);
  if(section==='temporadas'){
   const copy=readLocal('draft',state.version);
-  if(copy){draft.seasons=copy.seasons;draft.mode=copy.mode;draft.chosen=copy.chosen;message('Borrador de este navegador. Aún no se ha publicado.')}
+  if(copy){draft.seasons=copy.seasons;draft.mode=copy.mode;draft.chosen=copy.chosen;
+   for(const key of ['seasonArt','animations','animationMode'])if(key in copy)draft[key]=copy[key];
+   message('Borrador de este navegador. Aún no se ha publicado.')}
   if(draft.mode==='manual')selected=draft.chosen;
  }
  people=structuredClone(state.people);
@@ -57,7 +59,9 @@ function panel(){
  const c=draft;
  if(section==='temporadas'){
   const v=c.seasons[selected-1];imageRef=v.imageRef||'';
-  return group('Presentación activa',select('mode','Modo',{auto:'Automático por mes',manual:'Manual',scheduled:'Programado por fechas',off:'Desactivado'},c.mode)+select('chosen','Temporada para modo manual',nameList(),c.chosen),'Activa un mes para probarlo. Los demás equipos solo cambiarán al publicar.')+
+  return group('Presentación activa',select('mode','Modo',{auto:'Automático por mes',manual:'Manual',scheduled:'Programado por fechas',off:'Desactivado'},c.mode)+select('chosen','Temporada para modo manual',nameList(),c.chosen)+
+   check('seasonArt','Mostrar elementos de temporada',c.seasonArt!==false)+check('animations','Activar animaciones',c.animations!==false)+
+   select('animationMode','Duración del movimiento',{entry:'Solo al ingresar',continuous:'Mientras esté en Inicio'},c.animationMode),'Con las animaciones desactivadas, la ilustración queda fija. Activa un mes para probarlo. Los demás equipos solo cambiarán al publicar.')+
   '<div class="season-picker"><h2>Los doce meses</h2>'+button('autoSeason','Volver a temporada automática')+'</div>'+grid()+'<div id="monthEditor">'+
   group('Editar temporada',select('month','Mes a editar',nameList(),selected)+input('name','Nombre',v.name,'text','required')+input('title','Mensaje principal',v.title)+input('subtitle','Mensaje secundario',v.subtitle)+range(v)+check('active','Temporada activa',v.active)+check('show','Mostrar en Inicio',v.show)+art(v),'Las fechas incluyen ambos días. Fuera del rango programado se usa el mes actual.')+'<div id="rpPreview"></div></div>';
  }
@@ -175,7 +179,7 @@ function build(){
  const media={image:img,effect:val('effect'),color:val('color'),accent:val('accent')};
  const period={start:val('start'),end:val('end')};
  if(section==='temporadas'){
-  c.mode=val('mode');c.chosen=+val('chosen');
+  c.mode=val('mode');c.chosen=+val('chosen');c.seasonArt=on('seasonArt');c.animations=on('animations');c.animationMode=val('animationMode');
   c.seasons[selected-1]={imageRef,month:selected,name:val('name'),title:val('title'),subtitle:val('subtitle'),active:on('active'),show:on('show'),...media,...period};
  }else if(section==='fechas'||section==='personas'){
   const b=section==='personas',items=b?structuredClone(people):c.specials;
@@ -244,3 +248,4 @@ observe(()=>{
  disable();
 });
 setInterval(()=>{if(section==='contador'&&!document.hidden)tick()},1000);
+window.RPTPageLoad?.ready();

@@ -3,8 +3,9 @@ export const ZONE='America/Bogota';
 export const CACHE_KEY='rptMaintenanceCacheV1';
 export const PAGE_LABELS=Object.freeze({index:'Centro Operativo',eventos:'Agenda de Eventos',minuta:'Minuta',agenda_movil:'Agenda Móvil',agendas:'Agendas',usuarios:'Usuarios',configuracion:'Configuración',validacion:'Validación Excel',laboratorio:'Laboratorio',asistente:'Asistente'});
 export const MESSAGES=Object.freeze({mejoras:'Estamos realizando mejoras en esta sección para ofrecerte una mejor experiencia. Agradecemos tu comprensión.',tecnica:'Esta sección se encuentra temporalmente en actualización. Estaremos disponibles nuevamente lo antes posible.',mantenimiento:'Estamos realizando labores de mantenimiento para mejorar el funcionamiento del servicio. Gracias por tu paciencia.'});
+const localTime=new Intl.DateTimeFormat('en-CA',{timeZone:ZONE,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 export function bogotaInput(value=Date.now()){
- const parts=new Intl.DateTimeFormat('en-CA',{timeZone:ZONE,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(value));
+ const parts=localTime.formatToParts(new Date(value));
  const get=type=>parts.find(part=>part.type===type)?.value;
  return `${get('year')}-${get('month')}-${get('day')}T${get('hour')}:${get('minute')}`;
 }

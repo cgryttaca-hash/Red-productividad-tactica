@@ -16,10 +16,10 @@ function showMode(){
   byId('loginButton').textContent=first?'Crear cuenta e ingresar':'Ingresar al sistema';
 }
 window.addEventListener('storage',event=>{if(event.key==='rptAuthUsersV1')showMode();});
-byId('loginForm').addEventListener('submit',async event=>{event.preventDefault();const button=byId('loginButton');if(button.disabled)return;button.disabled=true;byId('loginForm').setAttribute('aria-busy','true');button.textContent='Verificando…';message('');try{if(first){
+byId('loginForm').addEventListener('submit',async event=>{event.preventDefault();const button=byId('loginButton');if(button.disabled)return;button.disabled=true;byId('loginForm').setAttribute('aria-busy','true');button.textContent='Verificando…';message('');window.RPTPageLoad?.begin(first?'Configurando este equipo':'Validando tu acceso');try{if(first){
  if(byId('password').value!==byId('confirmFirstPassword').value)throw Error('Las contraseñas no coinciden.');
  await configureFirstAdmin(byId('username').value,byId('password').value);
  byId('confirmFirstPassword').value='';showMode();
- }await login(byId('username').value,byId('password').value);window.dispatchEvent(new CustomEvent('rpt:work-saved',{detail:{formId:'loginForm'}}));location.replace(destination());}catch(error){message(error.message||'No fue posible iniciar sesión.');}finally{button.disabled=false;button.textContent=first?'Crear cuenta e ingresar':'Ingresar al sistema';byId('loginForm').removeAttribute('aria-busy');}});
-async function initialize(){try{showMode();const revoked=localStorage.getItem('rptRevokedMessageV1');if(revoked){message(revoked);localStorage.removeItem('rptRevokedMessageV1');}if(getSession()){location.replace(destination());return;}byId('username').focus();}catch(error){message(error.message||'No fue posible preparar el acceso.');}finally{window.RPTPageLoad?.ready();}}
+ }await login(byId('username').value,byId('password').value);window.dispatchEvent(new CustomEvent('rpt:work-saved',{detail:{formId:'loginForm'}}));window.RPTPageLoad?.begin('Abriendo tu espacio');location.replace(destination());}catch(error){window.RPTPageLoad?.ready();message(error.message||'No fue posible iniciar sesión.');}finally{button.disabled=false;button.textContent=first?'Crear cuenta e ingresar':'Ingresar al sistema';byId('loginForm').removeAttribute('aria-busy');}});
+async function initialize(){try{showMode();const revoked=localStorage.getItem('rptRevokedMessageV1');if(revoked){message(revoked);localStorage.removeItem('rptRevokedMessageV1');}if(getSession()){window.RPTPageLoad?.begin('Restaurando tu sesión');location.replace(destination());return;}byId('username').focus();}catch(error){message(error.message||'No fue posible preparar el acceso.');}window.RPTPageLoad?.ready();}
 initialize();

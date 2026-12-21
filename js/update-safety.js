@@ -1,3 +1,5 @@
+import {displayRelease} from './release-info.js';
+import {createUpdateCover} from './update-interface.js';
 const baselines=new WeakMap(),pending=new Set(),busy=new Map(),fields=new Map();let locked=false,overlay,unlockTimer,countdownTimer;
 const transient=form=>form?.matches('[data-update-transient]');
 function fingerprint(form){return JSON.stringify([...form.querySelectorAll('input,textarea,select')].filter(input=>!input.disabled&&!['submit','button','file'].includes(input.type)).map(input=>[input.id,input.type==='checkbox'||input.type==='radio'?input.checked:input.value]));}
@@ -17,6 +19,25 @@ function reasons(){
   return[...new Set(result)];
 }
 function unlock(){clearTimeout(unlockTimer);clearInterval(countdownTimer);if(locked){document.body.inert=false;overlay?.remove();overlay=null;locked=false;}}
-function lock({until=Date.now()+10000,version=''}={}){if(reasons().length)return false;if(locked)return true;locked=true;document.body.inert=true;overlay=document.createElement('div');overlay.id='rptUpdateLock';overlay.setAttribute('role','status');overlay.innerHTML='<div class="update-lock-card"><span class="update-spinner" aria-hidden="true"></span><h2>Actualizando el sistema</h2><p id="updateLockTask"></p><strong id="updateCountdown">00:10</strong><p>La aplicación se abrirá cuando la versión esté lista.</p></div>';overlay.querySelector('#updateLockTask').textContent='Recursos verificados. Preparando la versión '+version;document.documentElement.append(overlay);const tick=()=>{const remaining=Math.max(0,Math.ceil((until-Date.now())/1000));overlay?.querySelector('#updateCountdown')?.replaceChildren(document.createTextNode(remaining?'00:'+String(remaining).padStart(2,'0'):'Confirmando…'));};tick();countdownTimer=setInterval(tick,200);unlockTimer=setTimeout(()=>{window.dispatchEvent(new CustomEvent('rpt:update-lock-expired'));unlock();},30000);return true;}
+function lock({until=Date.now()+10000,version=''}={}){
+ if(reasons().length)return false;
+ if(locked)return true;
+ const label=displayRelease(version);
+ overlay=createUpdateCover(label!==version?label:'');
+ document.body.inert=true;
+ locked=true;
+ const countdown=overlay.querySelector('#updateCountdown');
+ const tick=()=>{
+  const remaining=Math.max(0,Math.ceil((until-Date.now())/1000));
+  countdown.textContent=remaining?'00:'+String(remaining).padStart(2,'0'):'Confirmando…';
+ };
+ tick();
+ countdownTimer=setInterval(tick,200);
+ unlockTimer=setTimeout(()=>{
+  window.dispatchEvent(new CustomEvent('rpt:update-lock-expired'));
+  unlock();
+ },30000);
+ return true;
+}
 window.RPTUpdateGuard=Object.freeze({reasons,lock,unlock,get locked(){return locked;},setBusy(name,value){window.dispatchEvent(new CustomEvent('rptLoading',{detail:{id:name,text:name==='excel-import'?'Leyendo archivo Excel…':name==='firebase-publish'?'Sincronizando Agenda Móvil…':'Procesando información…',busy:Boolean(value)}}));const count=(busy.get(name)||0)+(value?1:-1);if(count>0)busy.set(name,count);else busy.delete(name);},saved:formId=>remember(document.getElementById(formId))});
 export{reasons,lock,unlock};

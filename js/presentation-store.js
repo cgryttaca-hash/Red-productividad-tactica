@@ -1,6 +1,6 @@
 import {getSDK} from './maintenance-client.js';
 import {FIREBASE_OWNER_UID,META_COLLECTION} from './firebase-config.js';
-import {splitImages,writeImages} from './season-images.js';
+
 import {initial,validate} from './presentation-model.js';
 
 
@@ -20,7 +20,7 @@ function cached(){
 }
 cached();
 function cache(){
- try{localStorage.setItem(key,JSON.stringify({config:state.config,version:state.version}));}
+ try{const raw=JSON.stringify({config:state.config,version:state.version});if(localStorage.getItem(key)!==raw)localStorage.setItem(key,raw)}
  catch{
   try{localStorage.setItem(key,JSON.stringify({config:state.config,version:state.version},(k,v)=>k==='image'||k==='logo'?'':v));}catch{}
  }
@@ -40,7 +40,8 @@ function people(){
  const uid=state.uid;
  stopPeople=sdk.fireMod.onSnapshot(docRef(true),{includeMetadataChanges:true},snap=>{
   if(state.uid!==uid||snap.metadata.fromCache||snap.metadata.hasPendingWrites)return;
-  const d=snap.data();state.people=d?.people||[];state.peopleVersion=d?.version||0;state.peopleReady=true;state.peopleError='';emit();
+  const d=snap.data();if(state.peopleReady&&state.peopleVersion===(d?.version||0))return;
+  state.people=d?.people||[];state.peopleVersion=d?.version||0;state.peopleReady=true;state.peopleError='';emit();
  },e=>{
   if(state.uid!==uid)return;
   clearPeople();state.peopleError=e.code==='permission-denied'?'Cumpleaños sin permiso de lectura.':'No se pudieron consultar los cumpleaños.';emit();
@@ -88,6 +89,7 @@ export async function publish(value,version,privateList=false){
  if(!canWrite()||!navigator.onLine)throw Error('Para publicar, conecta la cuenta propietaria en Archivos y conexiones.');
  const f=sdk.fireMod,ref=docRef(privateList);
  if(!privateList)validate(value);
+ const {splitImages,writeImages}=privateList?{}:await import('./season-images.js');
  const {config,writes}=privateList?{writes:new Map()}:await splitImages(value);
  const payload=privateList?{people:value}:{config};
  const content={...payload,version:version+1,updatedAt:f.serverTimestamp()};
@@ -96,7 +98,7 @@ export async function publish(value,version,privateList=false){
   const snap=await tx.get(ref);
   if(!canWrite())throw Error('Valida de nuevo el acceso administrativo.');
   if((snap.data()?.version||0)!==version)throw Error('Otra ventana publicó cambios. Recarga la configuración antes de guardar.');
-  writeImages(tx,sdk,writes);
+  if(!privateList)writeImages(tx,sdk,writes);
   tx.set(ref,content);
  });
  // La transacción y la escucha ya confirman el cambio cuando coinciden las revisiones.

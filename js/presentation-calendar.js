@@ -78,3 +78,4 @@ addEventListener('eventDataUpdated',read);
 addEventListener('storage',e=>{if(e.key==='eventData')read()});
 setInterval(()=>{const d=dateNow();if(d!==today){if(focus===today)focus=d;today=d;read()}},30000);
 read();observe(render);
+window.RPTPageLoad?.ready();

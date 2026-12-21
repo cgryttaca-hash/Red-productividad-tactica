@@ -1,30 +1,30 @@
 <!doctype html>
 <html lang="es" class="rpt-corporate-611 auth-pending maintenance-pending" data-auth-page="protected" data-maintenance-page="eventos" data-ui="corporate" data-visual-theme="premium" data-page="eventos">
-<head><link rel="modulepreload" href="js/maintenance-client.js"><link rel="modulepreload" href="js/maintenance-state.js"><link rel="modulepreload" href="js/firebase-config.js">
+<head><meta charset="utf-8" /><link rel="modulepreload" crossorigin="anonymous" href="https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js"><link rel="modulepreload" crossorigin="anonymous" href="https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js"><link rel="modulepreload" crossorigin="anonymous" href="https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js"><script src="js/page-start.js"></script><link rel="modulepreload" href="js/maintenance-client.js"><link rel="modulepreload" href="js/maintenance-state.js"><link rel="modulepreload" href="js/firebase-config.js">
   <style>html.auth-pending body,html.maintenance-pending body{visibility:hidden}</style>
   <script defer src="js/navigation-policy.js"></script><script defer src="js/admin-access.js"></script>
   <script defer src="js/auth-guard.js?v=20260801-1600"></script>
   <script type="module" src="js/maintenance-guard.js"></script>
-  <meta charset="utf-8" />
+
   <meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover" />
   <title>Seguimiento de Eventos</title>
   <link rel="stylesheet" href="css/eventos.css?v=20260730-001">
   <link rel="stylesheet" href="css/excel-sync.css?v=20260801-1600">
   <link rel="stylesheet" href="css/corporate-ui.css?v=20261027" media="screen">
   <link rel="stylesheet" href="css/agendas.css?v=20261028">
-  
+
   <link rel="stylesheet" href="css/premium-system.css?v=20261029" media="screen">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Eventos">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/agenda-brand/apple-touch-icon.png">
-  
-  
+
+
   <meta name="theme-color" content="#10283f">
   <meta name="mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="css/enterprise-refinements.css" media="screen">
-<link rel="icon" type="image/svg+xml" href="assets/ui/calendar.svg"><link rel="stylesheet" href="css/interaction-polish.css" media="screen"><script src="js/page-start.js"></script><link rel="stylesheet" href="css/operations.css" media="screen"><link rel="stylesheet" href="css/corporate-611.css" media="screen"><link rel="stylesheet" href="css/rpt-1.css" media="screen"></head>
+<link rel="icon" type="image/svg+xml" href="assets/ui/calendar.svg"><link rel="stylesheet" href="css/interaction-polish.css" media="screen"><link rel="stylesheet" href="css/operations.css" media="screen"><link rel="stylesheet" href="css/corporate-611.css" media="screen"><link rel="stylesheet" href="css/rpt-1.css" media="screen"><link rel="modulepreload" href="js/presentation-guard.js"><link rel="modulepreload" href="js/presentation-store.js"><link rel="modulepreload" href="js/presentation-model.js"></head>
 <body class="rpt-visual-610">
   <div id="agendaPreloader" class="agenda-preloader" role="status" aria-live="polite">
     <div class="preloader-ring" aria-hidden="true"></div>
@@ -52,7 +52,7 @@
         <input id="fileInput" type="file" accept=".xlsx,.xls,.csv" hidden />
         <button id="btnLoad" class="btn btn-primary" type="button">Vincular Excel</button>
         <button id="btnPrint" class="btn btn-light" type="button">Imprimir</button>
-        
+
         <button id="resetBtn" class="btn btn-light" type="button">Restablecer filtros</button>
         <button id="toggleFiltersBtn" class="btn btn-light" type="button" aria-expanded="false" aria-controls="filterPanel">Mostrar filtros</button>
         <button id="btnPreview" class="btn btn-light" type="button">Vista previa</button>
@@ -119,13 +119,13 @@
   </section>
 
   <!-- Librerías externas -->
-  <script defer src="assets/vendor/xlsx-0.20.3.min.js"></script>
+
   <script defer src="js/event-query.js"></script>
 
   <!-- Código de la aplicación -->
   <script defer src="js/excel-sync.js?v=20260801-1600"></script>
   <script defer src="js/eventos.js?v=20260730-001"></script>
-  
+
 
 
 <script defer src="js/admin-shortcut.js"></script><script defer src="js/secondary-start.js"></script><script type="module" src="js/storage-notice.js"></script></body>
