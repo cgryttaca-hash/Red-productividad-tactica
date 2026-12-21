@@ -1,0 +1,121 @@
+/* Inicio y vista previa comparten la misma composición. */
+.rpt-portal,.month-tile,.season-sample{
+ --base:#102e50;--shine:#ffe1a3;--pop:#b77821;--tint:#77bde6;
+ --night:color-mix(in srgb,var(--base),#061322 40%);
+ --mid:color-mix(in srgb,var(--base),#112239 18%);
+ --ink:color-mix(in srgb,var(--base),#0a182c 57%);
+ --quiet:color-mix(in srgb,var(--ink),white 24%);
+ --button:color-mix(in srgb,var(--base),#071623 33%);
+ --light:color-mix(in srgb,var(--shine),white 45%);
+ --paper:color-mix(in srgb,var(--tint) 16%,white);
+ --veil:color-mix(in srgb,var(--tint) 25%,white);
+ --line:color-mix(in srgb,var(--base) 17%,white);
+ --ridge:color-mix(in srgb,var(--base),var(--tint) 50%);
+ --ground:var(--night);--land:color-mix(in srgb,var(--base),var(--tint) 22%);
+}
+.rpt-portal{min-height:100svh;position:relative;isolation:isolate;color:var(--ink);font:14px/1.5 RPTInter,Arial,sans-serif;--bound:min(1160px,89%);--head:clamp(200px,27vh,280px);--bar:78px;
+ background:radial-gradient(ellipse 41% 44% at 94% 95%,color-mix(in srgb,var(--tint), transparent 78%),transparent),linear-gradient(120deg,var(--paper),white 70%,var(--paper))}
+.rpt-portal::before,.rpt-portal::after{content:"";position:absolute;pointer-events:none;inset:0 0 auto;z-index:-2;height:calc(var(--bar) + var(--head) + 52px)}
+.rpt-portal::before{background:radial-gradient(ellipse 48% 120% at 80% 92%,color-mix(in srgb,var(--base),var(--tint) 57%),transparent 80%),linear-gradient(113deg,var(--night),var(--mid) 65%,var(--base))}
+.rpt-portal::after{z-index:-1;background:radial-gradient(circle at 84% 57%,#ffffff15,transparent 17%),repeating-radial-gradient(ellipse 61% 135% at 87% 76%,transparent 0 64px,#ffffff0c 65px 66px,transparent 67px 89px);mask-image:linear-gradient(90deg,transparent 19%,black 100%)}
+.rpt-portal[data-month="2"]::before,.rpt-portal[data-month="9"]::before{background:radial-gradient(ellipse 50% 115% at 83% 89%,#ff957c,transparent 81%),linear-gradient(117deg,var(--night),var(--base) 53%,#ec586b)}
+.rpt-portal[data-month="12"]::before{background:radial-gradient(ellipse 44% 117% at 78% 94%,#60b598 0%,transparent 85%),linear-gradient(104deg,var(--night),var(--base) 70%,#006553)}
+.rpt-portal *{box-sizing:border-box}
+.rpt-portal [hidden],.rpt-portal [data-rp-hidden]{display:none!important}
+.rpt-portal :is(a,button):focus-visible{outline:3px solid var(--pop);outline-offset:4px}
+html.rpt-corporate-611 .rpt-portal .corp-header{display:block;min-height:0;height:var(--bar);padding:0;background:none!important;box-shadow:none;border:0;color:white}
+.rpt-portal .portal-bar{width:var(--bound);height:100%;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid #ffffff32}
+.rpt-portal .corp-brand,.rpt-portal .corp-header-tools{display:flex;align-items:center;gap:14px;text-decoration:none}
+html.rpt-corporate-611 .rpt-portal .corp-brand img{width:42px;height:42px;border-radius:13px;background:#fff;object-fit:contain;padding:5px}
+.rpt-portal .corp-brand>span{display:grid;gap:3px}
+html.rpt-corporate-611 .rpt-portal .corp-brand strong{font-size:13px;font-weight:750;letter-spacing:.045em;line-height:1.3;max-width:none}
+html.rpt-corporate-611 .rpt-portal .corp-brand small{font-size:12px;color:#ffffffc7;line-height:1.2}
+.rpt-portal .corp-clock{display:flex;align-items:center;gap:13px}
+html.rpt-corporate-611 .rpt-portal #todayLabel{color:#fff;font-size:13px;text-transform:capitalize}
+html.rpt-corporate-611 .rpt-portal #reloj{color:var(--light);font-size:14px;font-weight:650;margin:0;font-variant-numeric:tabular-nums}
+html.rpt-corporate-611 .rpt-portal #logoutButton{border:1px solid #ffffff57;border-radius:10px;background:#ffffff0d;color:white;display:inline-flex;align-items:center;gap:8px;font:550 13px RPTInter,Arial,sans-serif;height:38px;padding:0 14px;cursor:pointer}
+.rpt-portal #logoutButton img{filter:brightness(0) invert(1)}
+html.rpt-corporate-611 .rpt-portal #logoutButton:hover{background:#ffffff22}
+html.rpt-corporate-611 .rpt-portal .corp-home-main{width:var(--bound);max-width:none;padding:0 0 18px;margin:auto}
+.rpt-portal .season-head{display:flex;align-items:center;position:relative;gap:10px;min-height:var(--head);color:white;isolation:isolate}
+.rpt-portal:has(.season-head[data-rp-hidden]){--head:26px}
+.rpt-portal:has(.season-head[data-rp-hidden]) .corp-home-main{margin-top:24px}
+.rpt-portal .season-intro{width:55%;padding:22px 0 28px;overflow-wrap:anywhere}
+.rpt-portal .season-tag{display:flex;align-items:center;gap:11px;color:var(--light);font-size:11px;font-weight:680;text-transform:uppercase;letter-spacing:.16em;white-space:pre-wrap}
+.rpt-portal .season-tag:before{content:"";display:block;width:31px;height:2px;background:var(--shine);box-shadow:0 0 16px var(--shine)}
+html.rpt-corporate-611 .rpt-portal .season-intro h1.corp-home-intro{font:680 clamp(34px,4vw,54px)/1.08 RPTInter,Arial,sans-serif;letter-spacing:-.055em;color:white;margin:11px 0;padding:0;border:0}
+.rpt-portal .season-message{color:#fff;font-size:clamp(14px,1.1vw,17px);line-height:1.55;margin:0;max-width:58ch}
+.rpt-portal #seasonLocal{cursor:pointer;margin:10px 0 0;font-size:12px;color:white;border:1px solid #ffffff7d;background:#0002;border-radius:7px;padding:6px 10px}
+.rpt-portal .season-visual,.rpt-portal .season-upload{position:absolute;bottom:0;width:45%;height:100%;right:0;pointer-events:none}
+.rpt-portal .season-visual{mask-image:linear-gradient(90deg,transparent,#000 18%,#000 88%,transparent 100%)}
+.rpt-portal .season-upload{height:91%;top:4%;object-fit:contain;border-radius:15px;filter:drop-shadow(0 6px 12px #00142024)}
+.rpt-portal .season-head:has(.season-upload:not([hidden])) .season-visual{display:none}
+.season-scene{display:block;width:100%;height:100%}
+.rpt-portal .season-visual .season-scene{position:absolute;right:0;bottom:0}
+.rpt-portal .season-atmosphere{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;color:var(--pop)}
+.season-atmosphere span{position:absolute;opacity:.28;font:var(--n) Georgia;animation:rpFloat 8s ease-in-out var(--lag) alternate infinite}
+.season-atmosphere span:nth-child(3n+1){color:var(--shine)}
+.season-atmosphere[data-motion=snow] span{color:white;text-shadow:0 0 4px #3e9587;animation:rpFloat 10s linear var(--lag) infinite}
+.season-atmosphere[data-motion=confetti] span{animation-duration:4s}
+@keyframes rpFloat{0%{transform:translate(-5px,-32px) rotate(-16deg);opacity:.08}50%{opacity:.55}100%{transform:translate(9px,38px) rotate(22deg);opacity:.1}}
+html.rpt-corporate-611 .rpt-portal .corp-home-accesses{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:18px;justify-content:start;padding:0;margin:0}
+html.rpt-corporate-611 .rpt-portal .corp-home-access{
+ display:flex;align-items:stretch;justify-content:flex-start;grid-column:span 2;gap:0;border:1px solid color-mix(in srgb,var(--base),#fff 87%);border-top:1px solid #fff;
+ background:linear-gradient(138deg,white 37%,color-mix(in srgb,white,var(--tint) 10%));isolation:isolate;min-height:215px;box-shadow:0 8px 21px #071e3410,0 1px 2px #071e340a;
+ border-radius:19px;padding:clamp(19px,1.85vw,27px);min-width:0;overflow:hidden;position:relative;text-decoration:none;color:var(--ink);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+html.rpt-corporate-611 .rpt-portal .corp-home-access:hover{border-color:var(--tint);transform:translateY(-3px);box-shadow:0 11px 28px #0516271a}
+.rpt-portal .corp-home-access:before,.rpt-portal .corp-home-access:after{display:none}
+.rpt-portal .corp-home-card-top{display:flex;align-items:center;justify-content:space-between;margin:0 0 18px}
+.rpt-portal .season-stamp{position:absolute;right:-4px;top:-29px;z-index:-1;color:var(--tint);font:126px Georgia;opacity:.17;transform:rotate(14deg)}
+.rpt-portal .corp-home-access:nth-child(2) .season-stamp{color:var(--pop);font-size:103px;top:-19px;opacity:.1}
+html.rpt-corporate-611 .rpt-portal .corp-home-icon{display:grid;place-items:center;margin:0;background:var(--veil);border:1px solid color-mix(in srgb,var(--tint) 32%,white);width:48px;height:48px;border-radius:15px}
+html.rpt-corporate-611 .rpt-portal .corp-home-icon img{width:25px;height:25px}
+.rpt-portal .corp-home-access:nth-child(2) .corp-home-icon{background:color-mix(in srgb,var(--pop) 13%,white);border-color:color-mix(in srgb,var(--pop) 20%,white)}
+html.rpt-corporate-611 .rpt-portal .corp-home-title{font-size:clamp(18px,1.55vw,22px);font-weight:690;line-height:1.22;letter-spacing:-.035em;color:var(--ink);padding:0;margin:0 0 8px}
+html.rpt-corporate-611 .rpt-portal .corp-home-description{color:var(--quiet);font:440 14px/1.55 RPTInter,Arial,sans-serif;margin:0 0 20px;max-width:38ch}
+html.rpt-corporate-611 .rpt-portal .corp-home-card-bottom{display:inline-flex;align-self:flex-start;align-items:center;gap:12px;background:var(--button);border:0;border-radius:10px;min-height:37px;padding:8px 14px;margin:auto 0 0;color:white;font-size:13px;font-weight:580}
+html.rpt-corporate-611 .rpt-portal .corp-home-card-bottom img{filter:brightness(0) invert(1);width:17px;height:17px}
+html.rpt-corporate-611 .rpt-portal .corp-home-access:hover .corp-home-card-bottom{background:color-mix(in srgb,var(--pop),#172231 30%)}
+html.rpt-corporate-611 .rpt-portal :is(.corp-home-access.short,.corp-home-accesses[data-count="4"] .corp-home-access,.corp-home-accesses[data-count="2"] .corp-home-access){grid-column:span 3}
+html.rpt-corporate-611 .rpt-portal .corp-home-access.short{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:5px 16px;min-height:110px}
+html.rpt-corporate-611 .rpt-portal .short .corp-home-card-top{margin:0;grid-row:1/3}
+html.rpt-corporate-611 .rpt-portal .short .corp-home-title{grid-column:2;align-self:end;font-size:17px;margin:0}
+html.rpt-corporate-611 .rpt-portal .short .corp-home-description{grid-column:2;align-self:start;margin:0;font-size:13px}
+html.rpt-corporate-611 .rpt-portal .short .corp-home-card-bottom{grid-column:3;grid-row:1/3;margin:auto;align-self:center;width:38px;padding:9px;justify-content:center;border-radius:50%}
+.rpt-portal .short .corp-home-card-bottom span{display:none}
+html.rpt-corporate-611 .rpt-portal .short .season-stamp{display:none}
+.rpt-portal .corp-home-footer{display:flex;justify-content:space-between;margin:24px 0 0;padding:16px 0 0;border-top:1px solid var(--line);color:var(--quiet);font-size:12px}
+.rpt-portal #rpBanners,.rpt-portal #rpNotices{position:relative}
+.rpt-portal #rpBanners:not(:empty) .rp-banner{min-height:100px;padding:17px 24px}
+.rpt-portal #rpBanners .rp-copy h2{font-size:21px}
+@media(max-width:1040px){.rpt-portal{--bound:93%;--bar:70px}.rpt-portal .corp-home-accesses{gap:12px!important}.rpt-portal .corp-header-tools .corp-clock{gap:7px}.rpt-portal .corp-brand strong{font-size:12px!important}}
+@media(max-width:780px){
+ .rpt-portal{--bound:calc(100% - 32px);--head:190px;--bar:68px}
+ .rpt-portal .corp-header-tools .corp-clock{display:none}
+ .rpt-portal .season-intro{width:60%}.rpt-portal .season-visual,.rpt-portal .season-upload{width:40%}
+ .rpt-portal .season-tag{font-size:9px;letter-spacing:.08em}
+ html.rpt-corporate-611 .rpt-portal .corp-home-accesses{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px}
+ html.rpt-corporate-611 .rpt-portal .corp-home-accesses .corp-home-access.corp-home-access{grid-column:span 1;min-height:180px;display:flex;align-items:flex-start;padding:17px;gap:0}
+ html.rpt-corporate-611 .rpt-portal .corp-home-accesses .short .corp-home-card-bottom{margin:auto 0 0;align-self:flex-start}
+ html.rpt-corporate-611 .rpt-portal .corp-home-access .corp-home-card-top{margin:0 0 12px}
+ html.rpt-corporate-611 .rpt-portal .corp-home-access .corp-home-description{margin:0 0 12px}
+ html.rpt-corporate-611 .rpt-portal .corp-home-accesses[data-count="5"] .corp-home-access:last-child{grid-column:1/-1}
+}
+@media(max-width:580px){
+ .rpt-portal{--head:182px;--bar:64px;--bound:calc(100% - 26px)}
+ .rpt-portal .corp-brand{gap:8px}.rpt-portal .corp-brand strong{font-size:10px!important}.rpt-portal .corp-brand small{font-size:10px!important}
+ .rpt-portal .corp-brand img{height:33px!important;width:33px!important}
+ .rpt-portal .corp-header-tools{gap:0}.rpt-portal #logoutButton{padding:0 11px!important;min-height:34px}
+ .rpt-portal .season-intro{width:100%;padding:23px 0 20px}.rpt-portal .season-intro h1.corp-home-intro{font-size:30px!important}
+ .rpt-portal .season-message{font-size:13px;max-width:56%}.rpt-portal .season-visual,.rpt-portal .season-upload{height:53%;top:auto;bottom:0;width:46%}
+ html.rpt-corporate-611 .rpt-portal .corp-home-accesses{grid-template-columns:1fr!important}
+ html.rpt-corporate-611 .rpt-portal .corp-home-accesses .corp-home-access.corp-home-access{display:grid;grid-template-columns:auto minmax(0,1fr) auto;min-height:98px;column-gap:13px;border-radius:14px;align-items:center;padding:15px}
+ html.rpt-corporate-611 .rpt-portal .corp-home-accesses .corp-home-card-top{grid-row:1/3;margin:0}
+ html.rpt-corporate-611 .rpt-portal .corp-home-accesses .corp-home-icon{width:38px;height:38px;border-radius:11px}
+ html.rpt-corporate-611 .rpt-portal .corp-home-accesses .corp-home-icon img{width:21px;height:21px}
+ html.rpt-corporate-611 .rpt-portal .corp-home-accesses .corp-home-title{grid-column:2;align-self:end;font-size:16px;margin:0 0 4px}
+ html.rpt-corporate-611 .rpt-portal .corp-home-accesses .corp-home-description{grid-column:2;align-self:start;font-size:12px;line-height:1.45;margin:0}
+ html.rpt-corporate-611 .rpt-portal .corp-home-accesses .corp-home-access .corp-home-card-bottom{grid-column:3;grid-row:1/3;margin:auto;padding:7px;align-self:center;border-radius:50%;width:32px;min-height:32px;justify-content:center}
+ .rpt-portal .corp-home-accesses .corp-home-card-bottom span,.rpt-portal .season-stamp{display:none}
+}
+@media(prefers-reduced-motion:reduce){.rpt-portal .season-atmosphere span,.rpt-portal .corp-home-accesses .corp-home-access{animation:none;transition:none}}

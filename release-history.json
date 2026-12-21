@@ -6,6 +6,17 @@
   },
   "releases": [
     {
+      "version": "6.1.15",
+      "displayVersion": "1.0.6",
+      "date": "2026-12-20",
+      "title": "Temporadas y organización de Super Admin",
+      "changes": [
+        "Inicio con doce ambientaciones mensuales y vista previa.",
+        "Super Admin organizado en siete categorías.",
+        "Carga selectiva de imágenes de temporada."
+      ]
+    },
+    {
       "version": "6.1.14",
       "displayVersion": "1.0.5",
       "date": "2026-12-20",

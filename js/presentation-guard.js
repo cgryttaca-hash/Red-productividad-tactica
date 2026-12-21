@@ -74,7 +74,7 @@ function check(){
   }else go('index.html');
   return;
  }
- if(confirmed||state.error||!navigator.onLine)release();
+ if(confirmed||state.error||!navigator.onLine||current==='index'&&!global&&(enabled(c,'admin')||!isAdmin()||!device||device!==c.adminController))release();
 }
 async function enterLocal(){
  if(rechecking||!atPause||!isAdmin())return;
@@ -127,7 +127,17 @@ async function init(){
  });
  observe(check);
  start();
- setInterval(()=>{check();if(atPause)tick()},1000);
+ let timer;
+ const plan=()=>{
+  clearTimeout(timer);
+  const t=state.config.timer;
+  if(atPause){tick();timer=setTimeout(()=>{check();plan()},1000);return}
+  if(t.mode!=='scheduled'||!t.lock)return;
+  const now=Date.now(),next=[t.start,t.end].map(v=>Date.parse(v+'-05:00')).filter(n=>n>now);
+  if(next.length)timer=setTimeout(()=>{check();plan()},Math.min(2147483647,Math.min(...next)-now+10));
+ };
+ observe(plan);
+ addEventListener('pageshow',plan);
  window.addEventListener('pageshow',e=>{if(e.persisted){exception='';redirecting=false;check()}});
  window.addEventListener('focus',check);
  document.addEventListener('visibilitychange',check);

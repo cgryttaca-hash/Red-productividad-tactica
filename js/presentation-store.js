@@ -1,5 +1,6 @@
 import {getSDK} from './maintenance-client.js';
 import {FIREBASE_OWNER_UID,META_COLLECTION} from './firebase-config.js';
+import {splitImages,writeImages} from './season-images.js';
 import {initial,validate} from './presentation-model.js';
 
 
@@ -60,11 +61,13 @@ function watch(user){
  unsub.push(f.onSnapshot(docRef(),{includeMetadataChanges:true},snap=>{
   if(snap.metadata.hasPendingWrites||user.uid!==state.uid)return;
   if(snap.metadata.fromCache){if(!navigator.onLine){state.online=false;emit()}return}
-  const d=snap.data();state.config=normalize(d?.config);state.version=d?.version||0;state.online=true;state.error='';state.owner=owner();cache();emit();people();
+  const d=snap.data(),changed=!state.online||state.version!==(d?.version||0)||state.owner!==owner();
+  if(changed){state.config=normalize(d?.config);state.version=d?.version||0;state.online=true;state.error='';state.owner=owner();cache();emit()}
+  people();
  },failed));
 }
 export async function start(){
- if(opening||paused)return;
+ if(opening||paused||state.online&&stopUser)return;
  opening=true;clearTimeout(retry);
  try{
   sdk=await getSDK();if(paused)return;
@@ -85,17 +88,22 @@ export async function publish(value,version,privateList=false){
  if(!canWrite()||!navigator.onLine)throw Error('Para publicar, conecta la cuenta propietaria en Archivos y conexiones.');
  const f=sdk.fireMod,ref=docRef(privateList);
  if(!privateList)validate(value);
- const payload=privateList?{people:value}:{config:value};
+ const {config,writes}=privateList?{writes:new Map()}:await splitImages(value);
+ const payload=privateList?{people:value}:{config};
  const content={...payload,version:version+1,updatedAt:f.serverTimestamp()};
  if(new Blob([JSON.stringify(payload)]).size>840000)throw Error('Se alcanzó el tamaño máximo de esta sección. Reduce o retira imágenes.');
  await f.runTransaction(sdk.db,async tx=>{
   const snap=await tx.get(ref);
   if(!canWrite())throw Error('Valida de nuevo el acceso administrativo.');
   if((snap.data()?.version||0)!==version)throw Error('Otra ventana publicó cambios. Recarga la configuración antes de guardar.');
+  writeImages(tx,sdk,writes);
   tx.set(ref,content);
  });
+ // La transacción y la escucha ya confirman el cambio cuando coinciden las revisiones.
+ if((privateList?state.peopleVersion:state.version)===version+1)return;
  const check=await f.getDocFromServer(ref);
  if(check.data()?.version!==version+1)throw Error('No se pudo confirmar esta revisión. Consulta la última publicación.');
+ if((privateList?state.peopleVersion:state.version)>=version+1)return;
  if(privateList){state.people=check.data().people;state.peopleVersion=version+1;state.peopleReady=true;}
  else{state.config=normalize(check.data().config);state.version=version+1;cache()}
  emit();

@@ -1,6 +1,6 @@
-export const SYSTEM_VERSION = '1.0.5';
+export const SYSTEM_VERSION = '1.0.6';
 export const RELEASE_DATE = '2026-12-20';
-export const RELEASE_NAME = "Presentación y calendario compartidos";
+export const RELEASE_NAME = "Temporadas y organización de Super Admin";
 export const PROTECTED_MODULES = Object.freeze({
   "eventos.html": "f8a80d7b8b1030ea3994acfebd315307944c1ace95e576dfde2edba0df214c0a",
   "js/eventos.js": "d70b8cc77f89bbd27fd695d71f74ed919cce717e297131bf559cfbccf45cb731",

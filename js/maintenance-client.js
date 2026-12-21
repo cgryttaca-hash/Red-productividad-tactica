@@ -25,10 +25,9 @@ export function connect(){return connecting||(connecting=(async()=>{
  if(!stop)stop=sdk.fireMod.onSnapshot(sdk.ref,{includeMetadataChanges:true},snap=>{
   const config=snap.exists()?snap.data():{pages:{}};
   if(snap.metadata?.hasPendingWrites)return;
-  if(snap.metadata?.fromCache){if(!value.confirmed)emit(config);return;}
+  if(snap.metadata?.fromCache)return;
   emit(config,{confirmed:true});
- },()=>emit(value.config,{error:'La conexión de mantenimiento se interrumpió.'}));
- await refresh();
+ },()=>{stop=null;emit(value.config,{error:'La conexión de mantenimiento se interrumpió.'})});
 })().catch(error=>{emit(value.config,{error:'No fue posible confirmar el mantenimiento con el servidor.'});throw error;}).finally(()=>{connecting=null;}));}
 window.addEventListener('storage',event=>{if(event.key===CACHE_KEY&&!value.confirmed)emit(readCache());});
 window.addEventListener('pagehide',event=>{disposed=true;stop?.();stop=null;if(!event.persisted)listeners.clear();});

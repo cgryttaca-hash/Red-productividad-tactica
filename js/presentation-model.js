@@ -11,8 +11,8 @@ export const escapeHTML=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<'
 export const photo=value=>/^data:image\/(?:jpeg|png|webp);base64,[a-zA-Z0-9+/=]+$/.test(value)?value:'';
 export const themeColor=value=>/^#[0-9a-f]{6}$/i.test(value)?value:'#153c59';
 export function initial(){
- const names=['Nuevos comienzos','Amistad','Renacer','Abril en flor','Gratitud','Mitad de año','Encuentros','Vientos de agosto','Amor y Amistad','Halloween','Luces de noviembre','Navidad'];
- const colors=['#174567','#77394d','#185e55','#594271','#74324e','#105966','#26457a','#275465','#823647','#532860','#354563','#0f5144'];
+ const names=['Año Nuevo','Amor y Amistad','Renacer','Abril en flor','Gratitud','Mitad de año','Encuentros','Vientos de agosto','Amor y Amistad','Halloween','Luces de noviembre','Navidad'];
+ const colors=['#122a56','#962c51','#185e55','#594271','#74324e','#105966','#26457a','#275465','#823647','#532860','#354563','#0f5144'];
  return {seasons:names.map((name,i)=>({month:i+1,name,title:name,subtitle:'',color:colors[i],accent:'#ffe1a3',effect:i===11?'snow':i===9?'leaves':'stars',active:true,show:true,image:'',start:'',end:''})),
  mode:'auto',chosen:12,specials:[],visible:{},access:{},calendar:true,calendarAudience:'all',adminAudience:'admin',logo:'',
  timer:{mode:'off',start:'',end:'',message:'Un nuevo año se acerca',effect:'stars',color:'#102e46',accent:'#ffe2a4',layout:'wide',image:'',lock:false,controller:'',id:''}};

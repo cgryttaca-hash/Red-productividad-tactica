@@ -1,14 +1,19 @@
 import {requireControlAccess} from './admin-records.js';
 import {state,observe,canWrite,controller,publish} from './presentation-store.js';
-import {months,styles,controls,visible,enabled,escapeHTML as esc,photo,nextBirthday,dateNow,dateLabel} from './presentation-model.js';
+import {actions,grid,fullPreview,observeTiles,refreshTiles,homeTemplate} from './season-editor.js';
+import {storageKey,readLocal,saveLocal} from './season-design.js';
+import {placeImage} from './season-images.js';
+import {validate,months,styles,controls,visible,enabled,escapeHTML as esc,photo,nextBirthday,dateNow,dateLabel} from './presentation-model.js';
 import {card,tick} from './presentation-view.js';
 requireControlAccess();
 const $=id=>document.getElementById(id);
 const extraControls={};
 const tools={temporadas:'Temporadas',fechas:'Fechas especiales',personas:'Cumpleaños',calendario:'Calendario',contador:'Contador y bloqueo global',pantalla:'Control de pantalla principal',botones:'Visibilidad de botones',admin:'Acceso Super Admin'};
+const families={temporadas:'personalizacion',fechas:'personalizacion',personas:'calendario',calendario:'calendario',contador:'especiales',pantalla:'inicio',botones:'inicio',admin:'inicio'};
 const modes={off:'Desactivado',manual:'Manual',scheduled:'Programado'};
 const audience={all:'Todos los usuarios con sesión',admin:'Cuentas administradoras',owner:'Administrador con Firebase propietario'};
 const day=dateNow(),month=+day.slice(5,7);
+let imageRef='',sampleFrame=0;
 let section='',selected=month,record='',version=-1,draft,people,form,dirty=false,saving=false,busy=false,img='',ready=false;
 const pick=()=>Object.hasOwn(tools,location.hash.slice(1))?location.hash.slice(1):'temporadas';
 const input=(n,label,value='',type='text',attr='')=>`<label>${label}<input name="${n}" type="${type}" value="${esc(value)}" ${attr} ${type==='text'?'maxlength="160"':''}></label>`;
@@ -28,7 +33,13 @@ const nameList=()=>Object.fromEntries(draft.seasons.map(s=>[s.month,months[s.mon
 function message(text='',bad=false){$('rpStatus').textContent=text;$('rpStatus').classList.toggle('rp-fail',bad)}
 function announce(text,bad=false){message(text,bad);$('rpFeedback').scrollIntoView({block:'nearest'})}
 function reload(){
- draft=structuredClone(state.config);people=structuredClone(state.people);
+ draft=structuredClone(state.config);
+ if(section==='temporadas'){
+  const copy=readLocal('draft',state.version);
+  if(copy){draft.seasons=copy.seasons;draft.mode=copy.mode;draft.chosen=copy.chosen;message('Borrador de este navegador. Aún no se ha publicado.')}
+  if(draft.mode==='manual')selected=draft.chosen;
+ }
+ people=structuredClone(state.people);
  version=section==='personas'?state.peopleVersion:state.version;
  dirty=false;ready=state.peopleReady;$('rpReload').hidden=true;
  draw();
@@ -45,9 +56,10 @@ function list(items,birthday){
 function panel(){
  const c=draft;
  if(section==='temporadas'){
-  const v=c.seasons[selected-1];
-  return group('Presentación activa',select('mode','Modo',{auto:'Automático por mes',manual:'Manual',scheduled:'Programado por fechas',off:'Desactivado'},c.mode)+select('chosen','Temporada para modo manual',nameList(),c.chosen),'El modo manual tiene prioridad. En modo programado se usa el inicio más reciente y, fuera del rango, la temporada del mes.')+
-  group('Editar temporada',select('month','Mes a editar',nameList(),selected)+input('name','Nombre',v.name,'text','required')+input('title','Mensaje principal',v.title)+input('subtitle','Mensaje secundario',v.subtitle)+range(v)+check('active','Temporada activa',v.active)+check('show','Mostrar en Inicio',v.show)+art(v),'Las fechas incluyen ambos días. El mes identifica la ficha que estás editando.')+'<div id="rpPreview"></div>';
+  const v=c.seasons[selected-1];imageRef=v.imageRef||'';
+  return group('Presentación activa',select('mode','Modo',{auto:'Automático por mes',manual:'Manual',scheduled:'Programado por fechas',off:'Desactivado'},c.mode)+select('chosen','Temporada para modo manual',nameList(),c.chosen),'Activa un mes para probarlo. Los demás equipos solo cambiarán al publicar.')+
+  '<div class="season-picker"><h2>Los doce meses</h2>'+button('autoSeason','Volver a temporada automática')+'</div>'+grid()+'<div id="monthEditor">'+
+  group('Editar temporada',select('month','Mes a editar',nameList(),selected)+input('name','Nombre',v.name,'text','required')+input('title','Mensaje principal',v.title)+input('subtitle','Mensaje secundario',v.subtitle)+range(v)+check('active','Temporada activa',v.active)+check('show','Mostrar en Inicio',v.show)+art(v),'Las fechas incluyen ambos días. Fuera del rango programado se usa el mes actual.')+'<div id="rpPreview"></div></div>';
  }
  if(section==='fechas'){
   const v=c.specials.find(x=>x.id===record)||{start:day,end:day,mode:'scheduled',show:true};
@@ -72,6 +84,15 @@ function panel(){
 }
 function preview(){
  const container=$('rpPreview');if(!container)return;
+ if(section==='temporadas'){
+  cancelAnimationFrame(sampleFrame);
+  sampleFrame=requestAnimationFrame(()=>{
+   if(section!=='temporadas')return;
+   const data=build();refreshTiles(data,selected);
+   container.replaceChildren();
+  });
+  return;
+ }
  const timed=section==='contador';
  container.innerHTML=card({title:val('message')||val('title')||val('name'),subtitle:val('subtitle'),image:img,color:val('color'),accent:val('accent'),effect:val('effect'),layout:val('layout')},{label:'Vista previa',time:timed});tick();
 }
@@ -83,21 +104,48 @@ function disable(){
 function draw(){
  const restricted=!enabled(state.config,'admin');
  if(restricted&&section!=='admin'){section='admin';history.replaceState(null,'','#admin')}
- $('rpBack').href=restricted?'index.html':'administracion.html';
+ $('rpBack').href=restricted?'index.html':'administracion.html#'+families[section];
  $('rpBack').textContent=restricted?'← Inicio':'← Super Admin';
  $('rpTitle').textContent=tools[section];
- $('rpTools').innerHTML=Object.entries(tools).filter(([key])=>!restricted||key==='admin').map(([k,t])=>`<a href="#${k}" ${k===section?'aria-current="page"':''}>${t}</a>`).join('');
+ $('rpTools').innerHTML=Object.entries(tools).filter(([key])=>restricted?key==='admin':families[key]===families[section]).map(([k,t])=>`<a href="#${k}" ${k===section?'aria-current="page"':''}>${t}</a>`).join('');
  const extra=section==='personas'?list(people,true):section==='fechas'?list(draft.specials,false):'';
- $('rpEditor').innerHTML=`<form id="rpAdminForm">${panel()}<div class="rp-actions rp-save"><button type="submit" class="rp-btn primary">Guardar y publicar</button>${record?button('rpCancel','Cancelar edición'):''}</div></form>${extra}`;
+ $('rpTools').hidden=$('rpTools').children.length<=1;
+ $('rpEditor').innerHTML=`<form id="rpAdminForm">${panel()}${section==="temporadas"?actions:`<div class="rp-actions rp-save"><button type="submit" class="rp-btn primary">Guardar y publicar</button>${record?button('rpCancel','Cancelar edición'):''}</div>`}</form>${extra}`;
  form=$('rpAdminForm');form.oninput=e=>{if(e.target.name!=='month'){dirty=true;preview()}};
  form.onsubmit=e=>{e.preventDefault();save()};
  const bind=(id,fn)=>{if($(id))$(id).onclick=fn};
- bind('rpRemove',()=>{img='';form.elements.image.value='';$('rpThumb').hidden=true;dirty=true;preview()});
+ bind('rpRemove',()=>{img='';imageRef='';$('rpThumb').seasonTicket=null;form.elements.image.value='';$('rpThumb').hidden=true;dirty=true;preview()});
  if(form.elements.namedItem('image'))form.elements.namedItem('image').onchange=loadImage;
- if(section==='temporadas')form.elements.month.onchange=e=>{
-  if(!verifyLeave()){e.target.value=selected;return}
-  selected=+e.target.value;reload();
- };
+ if(section==='temporadas'){
+  if(imageRef&&!img)placeImage($('rpThumb'),{imageRef});
+  observeTiles();refreshTiles(draft,selected);
+  const switchMonth=(n,activate=false)=>{
+   const next=build();
+   const item=next.seasons[n-1];
+   if(activate){next.mode='manual';next.chosen=n;item.active=true;item.show=true;dirty=true}
+   selected=n;draft=next;draw();
+   if(activate)announce(months[n-1]+' en modo manual. Revisa la vista previa y publica para compartir.');
+   else $('monthEditor').scrollIntoView({block:'start'});
+  };
+  form.elements.month.onchange=e=>switchMonth(+e.target.value);
+  form.elements.chosen.onchange=e=>switchMonth(+e.target.value,true);
+  for(const b of form.querySelectorAll('[data-edit-month]'))b.onclick=()=>switchMonth(+b.dataset.editMonth);
+  for(const b of form.querySelectorAll('[data-activate]'))b.onclick=()=>switchMonth(+b.dataset.activate,true);
+  bind('autoSeason',()=>{draft=build();draft.mode='auto';selected=month;dirty=true;draw();announce('Modo automático seleccionado. Pulsa Publicar para todos para confirmarlo.')});
+  const stage=async action=>{
+   try{
+    requireControlAccess();
+    const data=build();validate(data);
+    if(action==='preview'){await fullPreview(data);return}
+    if(!canWrite())throw Error('Conecta la cuenta propietaria.');
+    saveLocal('draft',data,version);draft=data;dirty=false;
+    if(action==='apply')saveLocal('applied',data,version);
+    window.dispatchEvent(new CustomEvent('rpt:work-saved',{detail:{formId:form.id}}));
+    announce(action==='apply'?'Inicio actualizado solo para tu cuenta en este navegador.':'Borrador guardado en este navegador. La publicación continúa sin cambios.');
+   }catch(e){announce(e.name==='QuotaExceededError'?'No hay espacio local para el borrador. Reduce las imágenes.':e.message,true)}
+  };
+  bind('draftSeason',()=>stage('draft'));bind('applySeason',()=>stage('apply'));bind('previewSeason',()=>stage('preview'));
+ }
  for(const [id,value] of [['rpShow',true],['rpHide',false]])bind(id,()=>{
   for(const el of form.querySelectorAll('[name^="v_"]'))el.checked=value;
   dirty=true;
@@ -119,7 +167,7 @@ async function loadImage(e){
   canvas.getContext('2d').drawImage(source,0,0,canvas.width,canvas.height);source.close();
   const encoded=canvas.toDataURL('image/webp',.77);
   if(!photo(encoded)||encoded.length>220000)throw Error('La imagen es muy grande. Usa una versión más pequeña.');
-  img=encoded;$('rpThumb').src=img;$('rpThumb').hidden=false;dirty=true;preview();message();
+  imageRef='';$('rpThumb').seasonTicket=null;img=encoded;$('rpThumb').src=img;$('rpThumb').hidden=false;dirty=true;preview();message();
  }catch(err){announce(err.message,true)}finally{busy=false;disable()}
 }
 function build(){
@@ -128,7 +176,7 @@ function build(){
  const period={start:val('start'),end:val('end')};
  if(section==='temporadas'){
   c.mode=val('mode');c.chosen=+val('chosen');
-  c.seasons[selected-1]={month:selected,name:val('name'),title:val('title'),subtitle:val('subtitle'),active:on('active'),show:on('show'),...media,...period};
+  c.seasons[selected-1]={imageRef,month:selected,name:val('name'),title:val('title'),subtitle:val('subtitle'),active:on('active'),show:on('show'),...media,...period};
  }else if(section==='fechas'||section==='personas'){
   const b=section==='personas',items=b?structuredClone(people):c.specials;
   const id=record||crypto.randomUUID();
@@ -169,6 +217,7 @@ async function save(remove){
   }
   saving=true;disable();message('Publicando en Firebase…');window.RPTUpdateGuard?.setBusy('rp-admin-save',true);
   await publish(data,version,b);
+  if(section==='temporadas'){localStorage.removeItem(storageKey('draft'));localStorage.removeItem(storageKey('applied'))}
   record='';dirty=false;reload();announce('Publicación confirmada por Firebase.');
   window.dispatchEvent(new CustomEvent('rpt:work-saved',{detail:{formId:form.id}}));
  }catch(err){
@@ -179,8 +228,7 @@ async function save(remove){
 $('rpReload').onclick=()=>{if(verifyLeave()){record='';reload();message()}};
 navigate();addEventListener('hashchange',navigate);
 // Reconoce nuevas tarjetas de Inicio sin cambiar el editor.
-fetch('index.html').then(r=>r.text()).then(text=>{
- const doc=new DOMParser().parseFromString(text,'text/html');
+homeTemplate().then(doc=>{
  for(const a of doc.querySelectorAll('.corp-home-access[href]:not([data-rp-card])')){
   const href=a.getAttribute('href');
   if(/^[a-zA-Z0-9._-]+\.html$/.test(href))extraControls['link_'+href]=a.querySelector('.corp-home-title')?.textContent||href;
@@ -195,4 +243,4 @@ observe(()=>{
  }
  disable();
 });
-setInterval(tick,1000);
+setInterval(()=>{if(section==='contador'&&!document.hidden)tick()},1000);

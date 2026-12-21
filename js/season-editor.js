@@ -1,0 +1,61 @@
+import {paint,palette} from './season-design.js';
+import {landscape} from './season-art.js';
+import {placeImage} from './season-images.js';
+import {season,months,dateNow,escapeHTML as esc} from './presentation-model.js';
+
+export const actions=`<div class="rp-actions season-actions">
+ <button type="button" id="draftSeason" class="rp-btn">Guardar cambios</button>
+ <button type="button" id="previewSeason" class="rp-btn">Vista previa</button>
+ <button type="button" id="applySeason" class="rp-btn">Aplicar en este equipo</button>
+ <button type="submit" class="rp-btn primary">Publicar para todos</button></div>`;
+export function grid(){
+ return '<div id="monthGrid" aria-label="Temporadas mensuales">'+months.map((month,i)=>`
+ <article class="month-tile" data-tile="${i+1}"><div class="month-image">${landscape(i+1)}<img hidden alt="Imagen asignada" loading="lazy" decoding="async"></div>
+ <div class="month-copy"><div><b>${month}</b><small></small></div><strong></strong><footer>
+ <button type="button" data-edit-month="${i+1}">Editar</button>
+ <button type="button" data-activate="${i+1}">Activar</button></footer></div></article>`).join('')+'</div>';
+}
+let observer;
+export function refreshTiles(c,selected){
+ const current=season(c,dateNow());
+ for(const el of document.querySelectorAll('[data-tile]')){
+  const n=+el.dataset.tile,s=c.seasons[n-1];
+  palette(el,s);el.classList.toggle('editing',n===selected);
+  el.classList.toggle('current',current===s&&s.show);
+  el.querySelector('strong').textContent=s.name;
+  el.querySelector('small').textContent=!s.active?'Inactiva':!s.show?'Oculta':current===s?'Elegida':s.start&&s.end?'Con fechas':'Activa';
+  const img=el.querySelector('img');
+  if(img.entry!==s){
+   img.entry=s;
+   if(img.loaded)placeImage(img,s);
+  }
+ }
+}
+export function observeTiles(){
+ observer?.disconnect();
+ observer=new IntersectionObserver(entries=>{for(const {target,isIntersecting} of entries){
+  if(!isIntersecting)continue;
+  const img=target.querySelector('img');img.loaded=true;placeImage(img,img.entry);
+  observer.unobserve(target);
+ }});
+ for(const el of document.querySelectorAll('[data-tile]'))observer.observe(el);
+}
+let template;
+export function homeTemplate(){
+ return template||(template=fetch('index.html').then(r=>{if(!r.ok)throw Error('No se pudo abrir Inicio.');return r.text()})
+ .then(text=>new DOMParser().parseFromString(text,'text/html').querySelector('.rpt-portal')).catch(e=>{template=null;throw e}));
+}
+export async function fullPreview(c){
+ const tpl=await homeTemplate();
+ if(!tpl)throw Error('No se pudo preparar la vista previa de Inicio.');
+ const dlg=document.createElement('dialog');dlg.className='full-preview';dlg.setAttribute('aria-label','Vista previa de la pantalla principal');
+ const v=season(c);
+ dlg.innerHTML=`<div class="preview-top"><strong>Vista previa · ${esc(v?.name||'Corporativa')}</strong><button type="button" class="rp-btn">Cerrar vista previa</button></div>`;
+ const scene=tpl.cloneNode(true);scene.inert=true;
+ scene.querySelector('#todayLabel').textContent=new Date().toLocaleDateString('es-CO',{weekday:'short',day:'numeric',month:'short',timeZone:'America/Bogota'});
+ scene.querySelector('#reloj').textContent=new Date().toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit',timeZone:'America/Bogota'});
+ dlg.append(scene);document.body.append(dlg);
+ paint(scene,c,{admin:true,owner:true});
+ dlg.querySelector('button').onclick=()=>dlg.close();
+ dlg.onclose=()=>dlg.remove();dlg.showModal();
+}
