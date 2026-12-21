@@ -4,7 +4,7 @@ import {getSDK} from './maintenance-client.js';
 
 const revisionKey='rptDesktopPublicationV1';
 const settingsKey='rptOperationsSettingsV1';
-const channels=['index','eventos','agendas','minuta','asistente','configuracion','validacion','laboratorio'];
+const channels=['calendario','index','eventos','agendas','minuta','asistente','configuracion','validacion','laboratorio'];
 const read=key=>localStorage.getItem(key);
 const asJson=(key,fallback)=>{try{return JSON.parse(read(key))??fallback}catch{return fallback}};
 const hasExcel=()=>Boolean(read('excelSync:fileName'));

@@ -6,6 +6,17 @@
   },
   "releases": [
     {
+      "version": "6.1.14",
+      "displayVersion": "1.0.5",
+      "date": "2026-12-20",
+      "title": "Presentación y calendario compartidos",
+      "changes": [
+        "Temporadas, fechas especiales y cumpleaños.",
+        "Calendario conectado a la programación.",
+        "Visibilidad, cuenta regresiva y pausa desde Super Admin."
+      ]
+    },
+    {
       "version": "6.1.13",
       "displayVersion": "1.0.4",
       "date": "2026-12-20",

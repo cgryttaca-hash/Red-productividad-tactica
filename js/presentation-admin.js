@@ -1,0 +1,198 @@
+import {requireControlAccess} from './admin-records.js';
+import {state,observe,canWrite,controller,publish} from './presentation-store.js';
+import {months,styles,controls,visible,enabled,escapeHTML as esc,photo,nextBirthday,dateNow,dateLabel} from './presentation-model.js';
+import {card,tick} from './presentation-view.js';
+requireControlAccess();
+const $=id=>document.getElementById(id);
+const extraControls={};
+const tools={temporadas:'Temporadas',fechas:'Fechas especiales',personas:'Cumpleaños',calendario:'Calendario',contador:'Contador y bloqueo global',pantalla:'Control de pantalla principal',botones:'Visibilidad de botones',admin:'Acceso Super Admin'};
+const modes={off:'Desactivado',manual:'Manual',scheduled:'Programado'};
+const audience={all:'Todos los usuarios con sesión',admin:'Cuentas administradoras',owner:'Administrador con Firebase propietario'};
+const day=dateNow(),month=+day.slice(5,7);
+let section='',selected=month,record='',version=-1,draft,people,form,dirty=false,saving=false,busy=false,img='',ready=false;
+const pick=()=>Object.hasOwn(tools,location.hash.slice(1))?location.hash.slice(1):'temporadas';
+const input=(n,label,value='',type='text',attr='')=>`<label>${label}<input name="${n}" type="${type}" value="${esc(value)}" ${attr} ${type==='text'?'maxlength="160"':''}></label>`;
+const select=(n,label,options,value)=>`<label>${label}<select name="${n}">${Object.entries(options).map(([k,v])=>`<option value="${esc(k)}" ${String(k)===String(value)?'selected':''}>${esc(v)}</option>`).join('')}</select></label>`;
+const check=(n,label,on)=>`<label class="rp-switch"><input name="${n}" type="checkbox" ${on?'checked':''}><span>${label}</span></label>`;
+const group=(title,content,hint='')=>`<fieldset class="rp-panel"><legend>${title}</legend>${hint?`<p class="rp-help">${hint}</p>`:''}<div class="rp-fields">${content}</div></fieldset>`;
+const button=(id,text)=>`<button type="button" class="rp-btn" id="${id}">${text}</button>`;
+const val=n=>form.elements.namedItem(n)?.value.trim()||'';
+const on=n=>!!form.elements.namedItem(n)?.checked;
+const image=(label,src='')=>{
+ img=photo(src);
+ return `<div class="rp-media"><label>${label}<input name="image" type="file" accept="image/jpeg,image/png,image/webp"></label><img id="rpThumb" alt="Imagen seleccionada" ${img?'src="'+img+'"':'hidden'}>${button('rpRemove','Quitar imagen')}</div>`;
+};
+const art=v=>input('color','Fondo',v.color||'#164b62','color')+input('accent','Detalles',v.accent||'#ffe4ad','color')+select('effect','Animación',styles,v.effect||'none')+image('Imagen o banner',v.image);
+const range=(v,type='date')=>input('start','Inicio',v.start,type)+input('end','Fin',v.end,type);
+const nameList=()=>Object.fromEntries(draft.seasons.map(s=>[s.month,months[s.month-1]+' · '+s.name]));
+function message(text='',bad=false){$('rpStatus').textContent=text;$('rpStatus').classList.toggle('rp-fail',bad)}
+function announce(text,bad=false){message(text,bad);$('rpFeedback').scrollIntoView({block:'nearest'})}
+function reload(){
+ draft=structuredClone(state.config);people=structuredClone(state.people);
+ version=section==='personas'?state.peopleVersion:state.version;
+ dirty=false;ready=state.peopleReady;$('rpReload').hidden=true;
+ draw();
+}
+function verifyLeave(){return !dirty||confirm('¿Descartar los cambios sin publicar?')}
+function navigate(){
+ if((saving||busy||!verifyLeave())&&section){history.replaceState(null,'','#'+section);return}
+ section=pick();record='';message();reload();
+}
+function list(items,birthday){
+ const sorted=birthday?items.slice().sort((a,b)=>nextBirthday(a.date).localeCompare(nextBirthday(b.date))):items.slice().sort((a,b)=>a.start.localeCompare(b.start));
+ return `<section class="rp-panel"><div class="rp-actions"><h2>${birthday?'Próximos cumpleaños':'Celebraciones'}</h2>${button('rpNew',birthday?'Agregar persona':'Nueva fecha')}</div><div class="rp-list">${sorted.map(v=>`<div class="rp-row">${photo(v.image)?`<img alt="" src="${photo(v.image)}">`:''}<div><strong>${esc(v.name||v.title)}</strong><small>${birthday?dateLabel(nextBirthday(v.date),{day:'numeric',month:'long',year:'numeric'}):esc(v.start+' – '+v.end+' · '+(v.show?modes[v.mode]:'Oculta'))}</small></div><button type="button" data-edit="${esc(v.id)}" class="rp-btn">Editar</button><button type="button" data-delete="${esc(v.id)}" class="rp-btn danger">Eliminar</button></div>`).join('')||'<p class="rp-help">Todavía no hay registros.</p>'}</div></section>`;
+}
+function panel(){
+ const c=draft;
+ if(section==='temporadas'){
+  const v=c.seasons[selected-1];
+  return group('Presentación activa',select('mode','Modo',{auto:'Automático por mes',manual:'Manual',scheduled:'Programado por fechas',off:'Desactivado'},c.mode)+select('chosen','Temporada para modo manual',nameList(),c.chosen),'El modo manual tiene prioridad. En modo programado se usa el inicio más reciente y, fuera del rango, la temporada del mes.')+
+  group('Editar temporada',select('month','Mes a editar',nameList(),selected)+input('name','Nombre',v.name,'text','required')+input('title','Mensaje principal',v.title)+input('subtitle','Mensaje secundario',v.subtitle)+range(v)+check('active','Temporada activa',v.active)+check('show','Mostrar en Inicio',v.show)+art(v),'Las fechas incluyen ambos días. El mes identifica la ficha que estás editando.')+'<div id="rpPreview"></div>';
+ }
+ if(section==='fechas'){
+  const v=c.specials.find(x=>x.id===record)||{start:day,end:day,mode:'scheduled',show:true};
+  return group(record?'Editar celebración':'Nueva celebración',input('title','Título',v.title,'text','required')+input('subtitle','Mensaje',v.subtitle)+range(v)+select('mode','Activación',modes,v.mode)+check('show','Mostrar la celebración',v.show)+art(v),'La activación manual aparece en Inicio de inmediato. El calendario usa las fechas indicadas.')+'<div id="rpPreview"></div>';
+ }
+ if(section==='personas'){
+  const v=people.find(x=>x.id===record)||{};
+  const opts=Object.fromEntries(months.map((m,i)=>[i+1,m]));
+  return group(record?'Editar persona':'Agregar persona',input('name','Nombre',v.name,'text','required')+select('bMonth','Mes',opts,v.date?+v.date.slice(0,2):month)+input('day','Día',v.date?+v.date.slice(-2):'','number','min="1" max="31" required')+image('Foto opcional',v.image),'El nombre, día, mes y foto tendrán el mismo acceso de lectura que la Agenda. Usa datos autorizados. Los avisos aparecen desde las 2 p. m. del día anterior y durante el cumpleaños, en hora de Colombia.');
+ }
+ if(section==='calendario')return group('Consulta de la programación',check('calendar','Calendario activo',c.calendar)+check('visible','Botón visible',visible(c,'calendar'))+check('enabled','Permitir acceso al calendario',enabled(c,'calendar'))+select('audience','Quién puede consultar',audience,c.calendarAudience),'La vista consulta los mismos eventos que la Agenda y se actualiza al cambiar la programación.');
+ if(section==='contador'){
+  const t=c.timer;
+  return group('Año Nuevo · Hora de Colombia',select('mode','Activación del contador',modes,t.mode)+select('layout','Presentación',{wide:'Horizontal',center:'Centrada'},t.layout)+range(t,'datetime-local')+input('message','Mensaje',t.message,'text','required')+check('lock','Bloquear todos los equipos durante la cuenta',t.lock)+art(t),'En modo manual permanece activo hasta desactivarlo. El modo programado termina a la hora elegida. El bloqueo impide usar la aplicación. Solo el equipo que lo publica puede volver al panel con Ctrl + Q y su contraseña.')+'<div id="rpPreview"></div>';
+ }
+ if(section==='admin')return group('Administración protegida',check('visible','Mostrar el botón Super Admin',visible(c,'admin'))+check('enabled','Habilitar el acceso administrativo',enabled(c,'admin'))+select('audience','Quién ve el botón',{admin:audience.admin,owner:audience.owner},c.adminAudience),'Siempre se solicita la contraseña. Si bloqueas el panel, podrás rehabilitarlo desde este navegador propietario con Ctrl + M y tu clave.');
+ const home=section==='pantalla';
+ const keys=home?['intro','tools','buttons','logo','banners','art','specials','birthdays','clock']:['events','minutes','mobile','calendar','admin'];
+ if(!home)keys.push(...Object.keys(extraControls));
+ const rows=keys.map(k=>`<div class="rp-row"><strong>${esc(controls[k]||extraControls[k])}</strong>${check('v_'+k,'Visible',visible(c,k))}${!home&&k!=='admin'&&!extraControls[k]?check('e_'+k,'Acceso',enabled(c,k)):''}</div>`).join('');
+ return `<section class="rp-panel"><div class="rp-actions">${button('rpShow','Mostrar todos')+button('rpHide','Ocultar todos')}</div><p class="rp-help">${home?'Los cambios de visibilidad conservan las cuentas y permisos.':'Visible controla el botón. Acceso controla también el enlace directo. El bloqueo administrativo tiene su propio apartado.'}</p><div class="rp-list">${rows}</div>${home?image('Logotipo alternativo',c.logo):''}</section>`;
+}
+function preview(){
+ const container=$('rpPreview');if(!container)return;
+ const timed=section==='contador';
+ container.innerHTML=card({title:val('message')||val('title')||val('name'),subtitle:val('subtitle'),image:img,color:val('color'),accent:val('accent'),effect:val('effect'),layout:val('layout')},{label:'Vista previa',time:timed});tick();
+}
+function disable(){
+ const readOnly=!canWrite()||saving||busy||section==='personas'&&!state.peopleReady;
+ for(const el of $('rpEditor').querySelectorAll('input,select,button'))el.disabled=readOnly;
+ $('rpNetwork').textContent=!navigator.onLine?'Sin conexión':state.error||(!state.online?'Conectando con Firebase…':!state.owner?'Solo lectura · Conecta la cuenta propietaria en Archivos y conexiones.':section==='personas'&&!state.peopleReady?state.peopleError||'Consultando cumpleaños…':'Firebase conectado · Cuenta propietaria');
+}
+function draw(){
+ const restricted=!enabled(state.config,'admin');
+ if(restricted&&section!=='admin'){section='admin';history.replaceState(null,'','#admin')}
+ $('rpBack').href=restricted?'index.html':'administracion.html';
+ $('rpBack').textContent=restricted?'← Inicio':'← Super Admin';
+ $('rpTitle').textContent=tools[section];
+ $('rpTools').innerHTML=Object.entries(tools).filter(([key])=>!restricted||key==='admin').map(([k,t])=>`<a href="#${k}" ${k===section?'aria-current="page"':''}>${t}</a>`).join('');
+ const extra=section==='personas'?list(people,true):section==='fechas'?list(draft.specials,false):'';
+ $('rpEditor').innerHTML=`<form id="rpAdminForm">${panel()}<div class="rp-actions rp-save"><button type="submit" class="rp-btn primary">Guardar y publicar</button>${record?button('rpCancel','Cancelar edición'):''}</div></form>${extra}`;
+ form=$('rpAdminForm');form.oninput=e=>{if(e.target.name!=='month'){dirty=true;preview()}};
+ form.onsubmit=e=>{e.preventDefault();save()};
+ const bind=(id,fn)=>{if($(id))$(id).onclick=fn};
+ bind('rpRemove',()=>{img='';form.elements.image.value='';$('rpThumb').hidden=true;dirty=true;preview()});
+ if(form.elements.namedItem('image'))form.elements.namedItem('image').onchange=loadImage;
+ if(section==='temporadas')form.elements.month.onchange=e=>{
+  if(!verifyLeave()){e.target.value=selected;return}
+  selected=+e.target.value;reload();
+ };
+ for(const [id,value] of [['rpShow',true],['rpHide',false]])bind(id,()=>{
+  for(const el of form.querySelectorAll('[name^="v_"]'))el.checked=value;
+  dirty=true;
+ });
+ for(const id of ['rpCancel','rpNew'])bind(id,()=>{if(verifyLeave()){record='';reload();form.elements[1]?.focus();form.scrollIntoView({block:'start'})}});
+ for(const el of document.querySelectorAll('[data-edit]'))el.onclick=()=>{if(verifyLeave()){record=el.dataset.edit;reload();form.scrollIntoView({block:'start'})}};
+ for(const el of document.querySelectorAll('[data-delete]'))el.onclick=()=>{if(verifyLeave()&&confirm('¿Eliminar este registro en todos los equipos?'))save(el.dataset.delete)};
+ preview();disable();
+}
+async function loadImage(e){
+ const file=e.target.files?.[0];if(!file)return;
+ busy=true;disable();
+ try{
+  if(file.size>10000000||!['image/png','image/jpeg','image/webp'].includes(file.type))throw Error('Elige una imagen JPG, WebP o PNG de hasta 10 MB.');
+  const source=await createImageBitmap(file);
+  const max=section==='personas'?220:section==='pantalla'?160:1150;
+  const ratio=Math.min(1,max/Math.max(source.width,source.height));
+  const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(source.width*ratio));canvas.height=Math.max(1,Math.round(source.height*ratio));
+  canvas.getContext('2d').drawImage(source,0,0,canvas.width,canvas.height);source.close();
+  const encoded=canvas.toDataURL('image/webp',.77);
+  if(!photo(encoded)||encoded.length>220000)throw Error('La imagen es muy grande. Usa una versión más pequeña.');
+  img=encoded;$('rpThumb').src=img;$('rpThumb').hidden=false;dirty=true;preview();message();
+ }catch(err){announce(err.message,true)}finally{busy=false;disable()}
+}
+function build(){
+ const c=structuredClone(draft);
+ const media={image:img,effect:val('effect'),color:val('color'),accent:val('accent')};
+ const period={start:val('start'),end:val('end')};
+ if(section==='temporadas'){
+  c.mode=val('mode');c.chosen=+val('chosen');
+  c.seasons[selected-1]={month:selected,name:val('name'),title:val('title'),subtitle:val('subtitle'),active:on('active'),show:on('show'),...media,...period};
+ }else if(section==='fechas'||section==='personas'){
+  const b=section==='personas',items=b?structuredClone(people):c.specials;
+  const id=record||crypto.randomUUID();
+  const date=val('bMonth').padStart(2,'0')+'-'+val('day').padStart(2,'0');
+  if(b&&(!nextBirthday(date)||!val('name')))throw Error('Escribe un nombre y un día válido para el mes.');
+  const item=b?{name:val('name'),id,date,image:img}:{title:val('title'),subtitle:val('subtitle'),mode:val('mode'),show:on('show'),id,...media,...period};
+  if(record)items[items.findIndex(v=>v.id===record)]=item;else items.push(item);
+  if(b)return items;
+ }else if(section==='calendario'||section==='admin'){
+  const k=section==='calendario'?'calendar':'admin';
+  c.visible[k]=on('visible');c.access[k]=on('enabled');c[k+'Audience']=val('audience');
+  if(k==='calendar')c.calendar=on('calendar');
+ }else if(section==='contador'){
+  c.timer={...media,...period,mode:val('mode'),message:val('message'),layout:val('layout'),lock:on('lock')&&val('mode')!=='off',id:crypto.randomUUID(),controller:''};
+ }else{
+  if(section==='pantalla')c.logo=img;
+  for(const k of Object.keys({...controls,...extraControls})){
+   if(form.elements.namedItem('v_'+k))c.visible[k]=on('v_'+k);
+   if(form.elements.namedItem('e_'+k))c.access[k]=on('e_'+k);
+  }
+ }
+ return c;
+}
+async function save(remove){
+ if(saving||busy||!canWrite())return;
+ const b=section==='personas';
+ try{
+  requireControlAccess();
+  const data=remove?(b?people.filter(v=>v.id!==remove):{...draft,specials:draft.specials.filter(v=>v.id!==remove)}):build();
+  if(section==='contador'&&data.timer.lock){
+   if(!confirm('Se bloqueará la aplicación en todos los equipos durante la activación. Guarda el trabajo. Podrás volver aquí con Ctrl + Q en este navegador. ¿Continuar?'))return;
+   data.timer.controller=await controller(true);
+  }
+  if(section==='admin'&&!enabled(data,'admin')){
+   if(data.timer.lock)throw Error('Desactiva el bloqueo global antes de restringir el panel.');
+   if(!confirm('El panel quedará bloqueado. Usa Ctrl + M en este navegador con la cuenta propietaria para recuperarlo. ¿Continuar?'))return;
+   data.adminController=await controller(true);
+  }
+  saving=true;disable();message('Publicando en Firebase…');window.RPTUpdateGuard?.setBusy('rp-admin-save',true);
+  await publish(data,version,b);
+  record='';dirty=false;reload();announce('Publicación confirmada por Firebase.');
+  window.dispatchEvent(new CustomEvent('rpt:work-saved',{detail:{formId:form.id}}));
+ }catch(err){
+  announce(err.code==='permission-denied'?'Firebase rechazó el cambio. Comprueba la cuenta propietaria.':err.message,true);
+  $('rpReload').hidden=false;
+ }finally{saving=false;disable();window.RPTUpdateGuard?.setBusy('rp-admin-save',false)}
+}
+$('rpReload').onclick=()=>{if(verifyLeave()){record='';reload();message()}};
+navigate();addEventListener('hashchange',navigate);
+// Reconoce nuevas tarjetas de Inicio sin cambiar el editor.
+fetch('index.html').then(r=>r.text()).then(text=>{
+ const doc=new DOMParser().parseFromString(text,'text/html');
+ for(const a of doc.querySelectorAll('.corp-home-access[href]:not([data-rp-card])')){
+  const href=a.getAttribute('href');
+  if(/^[a-zA-Z0-9._-]+\.html$/.test(href))extraControls['link_'+href]=a.querySelector('.corp-home-title')?.textContent||href;
+ }
+ if(section==='botones'&&!dirty&&!saving&&Object.keys(extraControls).length)draw();
+}).catch(()=>{});
+observe(()=>{
+ const b=section==='personas';
+ if(!saving&&(version!==(b?state.peopleVersion:state.version)||b&&ready!==state.peopleReady)){
+  if(dirty||busy){message('Hay otra publicación. Revisa los datos antes de guardar.',true);$('rpReload').hidden=false}
+  else reload();
+ }
+ disable();
+});
+setInterval(tick,1000);

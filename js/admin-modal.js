@@ -9,4 +9,6 @@ function build(){if(dialog)return;dialog=document.createElement('dialog');dialog
   finally{password='';busy=false;submit.disabled=false;submit.textContent='Validar acceso';form.removeAttribute('aria-busy');}
  });
 }
-export function openAdministrationAccess(target='administracion.html'){destination=['administracion.html','administracion.html#updates','usuarios.html','configuracion.html'].includes(target)?target:'administracion.html';build();if(dialog.open){dialog.querySelector('input').focus();return;}previousFocus=document.activeElement;dialog.querySelector('input').value='';dialog.querySelector('#adminAccessMessage').textContent='';dialog.showModal();dialog.querySelector('input').focus();}
+export function openAdministrationAccess(target='administracion.html'){
+ if(window.RPTPresentation&&!window.RPTPresentation.adminOpen())return;
+ destination=window.RPTPresentation?.recovery()?'control.html#admin':['administracion.html','administracion.html#updates','usuarios.html','configuracion.html'].includes(target)?target:'administracion.html';build();if(dialog.open){dialog.querySelector('input').focus();return;}previousFocus=document.activeElement;dialog.querySelector('input').value='';dialog.querySelector('#adminAccessMessage').textContent='';dialog.showModal();dialog.querySelector('input').focus();}
