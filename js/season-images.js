@@ -47,6 +47,9 @@ export async function resolveImage(season){
  return inflight.get(id);
 }
 export function placeImage(el,s){
+ const source=s?.imageRef||s?.image||'';
+ if(source&&el.seasonSource===source&&!el.hidden)return;
+ el.seasonSource=source;
  const ticket=Symbol();el.seasonTicket=ticket;
  el.hidden=true;el.removeAttribute('src');
  if(!s?.imageRef&&!s?.image)return;

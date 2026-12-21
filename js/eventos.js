@@ -614,8 +614,9 @@ document.getElementById('fileInput').addEventListener('change', e => {
   if (!f) return;
   const reader = new FileReader();
   showPreloader();
-  reader.onload = ev => {
+  reader.onload = async ev => {
     try {
+      await window.ExcelFileSync.ensureReader();
       loadWorkbookFromArrayBuffer(ev.target.result);
       showToast('Archivo cargado correctamente');
     } catch (err) {
@@ -733,7 +734,7 @@ document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{
   c.classList.add('active'); currentFilter=c.dataset.filter; applyFilters();
 }));
 
-function refreshRowsFromSharedStorage(showMessage=false){
+async function refreshRowsFromSharedStorage(showMessage=false){
   const guardado = localStorage.getItem('eventData');
   if(!guardado){
     dataRows = [];
@@ -741,6 +742,12 @@ function refreshRowsFromSharedStorage(showMessage=false){
     return false;
   }
 
+  // Las instalaciones antiguas pueden tener fechas numéricas de Excel.
+  if(!window.XLSX&&/"FECHA"\s*:\s*\d/.test(guardado)){
+    try{await window.ExcelFileSync.ensureReader()}
+    catch(error){window.RPTPageLoad?.fail(error.message);return null}
+    if(localStorage.getItem('eventData')!==guardado)return refreshRowsFromSharedStorage(showMessage);
+  }
   try{
     const savedDateDays = new Map();
     dataRows = JSON.parse(guardado).map(record => {
@@ -769,10 +776,12 @@ function refreshRowsFromSharedStorage(showMessage=false){
   }
 }
 
-window.addEventListener('DOMContentLoaded',()=>{
+window.addEventListener('DOMContentLoaded',async()=>{
   syncFoodFilterStatus();
   syncFilterPanelButton();
-  if(refreshRowsFromSharedStorage(false)) showToast('Datos cargados del historial');
+  const result=await refreshRowsFromSharedStorage(false);
+  if(result===null)return;
+  if(result) showToast('Datos cargados del historial');
   hidePreloader();
 });
 
@@ -790,6 +799,7 @@ document.getElementById('btnLoadSample')?.addEventListener('click', async () => 
     const response = await fetch('data/MIN_PRODUCTIVIDAD_TACTICA_34.xlsx');
     if(!response.ok) throw new Error('No se pudo abrir el archivo incluido');
     const buffer = await response.arrayBuffer();
+    await window.ExcelFileSync.ensureReader();
     loadWorkbookFromArrayBuffer(buffer);
     showToast('Base incluida cargada correctamente');
   } catch (err) {

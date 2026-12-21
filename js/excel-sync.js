@@ -2,6 +2,20 @@
   if(window.RPTNavigation?.mobile())return;
   'use strict';
 
+  // Una única descarga compartida, únicamente al necesitar el lector.
+  let openingReader;
+  const readerURL=new URL('assets/vendor/xlsx-0.20.3.min.js',document.baseURI);
+  function ensureReader(){
+    if(window.XLSX)return Promise.resolve(window.XLSX);
+    return openingReader||(openingReader=new Promise((resolve,reject)=>{
+      const script=document.createElement('script');
+      script.src=readerURL.href;
+      const fail=()=>{openingReader=null;script.remove();reject(Error('No se pudo cargar el lector de Excel. Reintenta la lectura.'))};
+      script.onload=()=>window.XLSX?resolve(window.XLSX):fail();
+      script.onerror=fail;
+      document.head.append(script);
+    }));
+  }
   const DB_NAME = 'gestion-eventos-archivos';
   const DB_VERSION = 2;
   const HANDLE_STORE = 'handles';
@@ -514,7 +528,7 @@
       const file=event.target.files?.[0]; if(!file) return;
       try{
         setState('syncing',{fileName:file.name});
-        const parsed=parseWorkbookBuffer(await file.arrayBuffer());
+        await ensureReader();const parsed=parseWorkbookBuffer(await file.arrayBuffer());
         const result=await saveParsedData(parsed,file);
         setState('fallback',{fileName:file.name,message:result.changed?`${parsed.rows.length} eventos actualizados.`:'El archivo no contiene cambios.'});
       }catch(error){setState('error',{message:error.message});}
@@ -599,7 +613,7 @@
       const file=await fileHandle.getFile();const storedMeta=getStoredMeta();
       localStorage.setItem(LAST_CHECK_KEY,new Date().toISOString());
       if(!force&&sameFileVersion(file,storedMeta)){setState('ready',{fileName:file.name});return true;}
-      const parsed=parseWorkbookBuffer(await file.arrayBuffer());
+      await ensureReader();const parsed=parseWorkbookBuffer(await file.arrayBuffer());
       const result=await saveParsedData(parsed,file);
       setState('ready',{fileName:file.name,statusText:`${parsed.rows.length} eventos · ${result.changed?'cambios aplicados':'sin cambios'}`,message:showSuccess?(result.changed?'Información actualizada correctamente.':'No se encontraron cambios.') : ''});
       return true;
@@ -661,8 +675,8 @@
   }
 
   window.ExcelFileSync={
-    init:initialize,openPanel,chooseFile,refresh:()=>synchronize({force:true,requestPermission:true,showSuccess:true}),
-    unlink:unlinkFile,parseWorkbookBuffer,importFile:async file=>{if(!technicalAccess()){requestTechnicalAccess();throw new Error('Se requiere validación administrativa para importar el Archivo Maestro.');}window.RPTUpdateGuard?.setBusy('excel-import',true);try{const parsed=parseWorkbookBuffer(await file.arrayBuffer());await saveParsedData(parsed,file);return parsed;}finally{window.RPTUpdateGuard?.setBusy('excel-import',false);}},
+    init:initialize,ensureReader,openPanel,chooseFile,refresh:()=>synchronize({force:true,requestPermission:true,showSuccess:true}),
+    unlink:unlinkFile,parseWorkbookBuffer,importFile:async file=>{if(!technicalAccess()){requestTechnicalAccess();throw new Error('Se requiere validación administrativa para importar el Archivo Maestro.');}window.RPTUpdateGuard?.setBusy('excel-import',true);try{await ensureReader();const parsed=parseWorkbookBuffer(await file.arrayBuffer());await saveParsedData(parsed,file);return parsed;}finally{window.RPTUpdateGuard?.setBusy('excel-import',false);}},
     getHandle:()=>fileHandle
   };
 

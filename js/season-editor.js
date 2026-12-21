@@ -10,7 +10,7 @@ export const actions=`<div class="rp-actions season-actions">
  <button type="submit" class="rp-btn primary">Publicar para todos</button></div>`;
 export function grid(){
  return '<div id="monthGrid" aria-label="Temporadas mensuales">'+months.map((month,i)=>`
- <article class="month-tile" data-tile="${i+1}"><div class="month-image">${landscape(i+1)}<img hidden alt="Imagen asignada" loading="lazy" decoding="async"></div>
+ <article class="month-tile" data-tile="${i+1}"><div class="month-image"><img hidden alt="Imagen asignada" loading="lazy" decoding="async"></div>
  <div class="month-copy"><div><b>${month}</b><small></small></div><strong></strong><footer>
  <button type="button" data-edit-month="${i+1}">Editar</button>
  <button type="button" data-activate="${i+1}">Activar</button></footer></div></article>`).join('')+'</div>';
@@ -25,7 +25,7 @@ export function refreshTiles(c,selected){
   el.querySelector('strong').textContent=s.name;
   el.querySelector('small').textContent=!s.active?'Inactiva':!s.show?'Oculta':current===s?'Elegida':s.start&&s.end?'Con fechas':'Activa';
   const img=el.querySelector('img');
-  if(img.entry!==s){
+  if(!img.entry||img.entry.imageRef!==s.imageRef||img.entry.image!==s.image){
    img.entry=s;
    if(img.loaded)placeImage(img,s);
   }
@@ -33,12 +33,17 @@ export function refreshTiles(c,selected){
 }
 export function observeTiles(){
  observer?.disconnect();
- observer=new IntersectionObserver(entries=>{for(const {target,isIntersecting} of entries){
+ const loadTiles=entries=>{for(const {target,isIntersecting} of entries){
   if(!isIntersecting)continue;
-  const img=target.querySelector('img');img.loaded=true;placeImage(img,img.entry);
-  observer.unobserve(target);
- }});
- for(const el of document.querySelectorAll('[data-tile]'))observer.observe(el);
+  const img=target.querySelector('img');
+  if(!img.loaded)img.insertAdjacentHTML('beforebegin',landscape(+target.dataset.tile));
+  img.loaded=true;placeImage(img,img.entry);
+  observer?.unobserve(target);
+ }};
+ const tiles=[...document.querySelectorAll('[data-tile]')];
+ if(!window.IntersectionObserver)return loadTiles(tiles.map(target=>({target,isIntersecting:true})));
+ observer=new IntersectionObserver(loadTiles);
+ for(const el of tiles)observer.observe(el);
 }
 let template;
 export function homeTemplate(){
