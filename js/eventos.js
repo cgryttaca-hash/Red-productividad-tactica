@@ -45,9 +45,11 @@ function normalizeEstado(v){
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
+const eventDateLabel = new Intl.DateTimeFormat('es-ES',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'});
+const roomOrder = new Intl.Collator('es',{sensitivity:'base',numeric:true});
 function formatDate(d){
   if(!(d instanceof Date)) return '';
-  return d.toLocaleDateString('es-ES',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'});
+  return Number.isFinite(d.getTime()) ? eventDateLabel.format(d) : 'Invalid Date';
 }
 
 function escapeHtml(s){
@@ -161,6 +163,7 @@ function renderTable(rows){
 
   const today = colombianTime(new Date()).day;
   coloredDay = today;
+  const fragment = document.createDocumentFragment();
   rows.forEach(r => {
     const tr = document.createElement('tr');
     const eventDay = eventDayForColor(r);
@@ -182,8 +185,9 @@ function renderTable(rows){
 <td class="payment-cell center-wrap">${formatCenteredCell(r['MEDIO DE PAGO'])}</td>
 <td class="obs-cell">${escapeHtml(r['OBSERVACION'])}</td>
 `;
-    tbody.appendChild(tr);
+    fragment.appendChild(tr);
   });
+  tbody.appendChild(fragment);
   syncPreviewTable();
   window.__RPT_VISIBLE_EVENT_ROWS__=rows;
   window.dispatchEvent(new CustomEvent('rptEventRowsRendered', { detail: { rows } }));
@@ -247,16 +251,11 @@ function getDateSortKey(row, index){
 
 function sortScenarioGroup(group){
   return group
-    .map((row, index) => ({row, index}))
+    .map((row, index) => ({row,index,rank:getScenarioSortRank(row),name:getScenarioSortName(row)}))
     .sort((a,b) => {
-      const rankA = getScenarioSortRank(a.row);
-      const rankB = getScenarioSortRank(b.row);
-      if(rankA !== rankB) return rankA - rankB;
-      if(rankA === 3) return a.index - b.index;
-
-      const nameA = getScenarioSortName(a.row);
-      const nameB = getScenarioSortName(b.row);
-      const nameCompare = nameA.localeCompare(nameB, 'es', {sensitivity:'base', numeric:true});
+      if(a.rank !== b.rank) return a.rank - b.rank;
+      if(a.rank === 3) return a.index - b.index;
+      const nameCompare = roomOrder.compare(a.name,b.name);
       if(nameCompare !== 0) return nameCompare;
 
       return a.index - b.index;
@@ -631,7 +630,9 @@ document.getElementById('fileInput').addEventListener('change', e => {
 });
 
 // Eventos de interfaz
-function syncPreviewTable(){
+function syncPreviewTable(opening=false){
+  // Solo se necesita una segunda tabla mientras la vista previa está abierta.
+  if(!opening && !document.getElementById('previewModal')?.classList.contains('open'))return;
   const sourceTable = document.getElementById('dataTable');
   const previewHost = document.getElementById('previewTableHost');
   if(!sourceTable || !previewHost) return;
@@ -645,7 +646,7 @@ function syncPreviewTable(){
 function openPreviewModal(){
   const modal = document.getElementById('previewModal');
   if(!modal) return;
-  syncPreviewTable();
+  syncPreviewTable(true);
   modal.classList.add('open');
   modal.setAttribute('aria-hidden', 'false');
   document.body.classList.add('preview-open');
@@ -657,6 +658,7 @@ function closePreviewModal(){
   modal.classList.remove('open');
   modal.setAttribute('aria-hidden', 'true');
   document.body.classList.remove('preview-open');
+  document.getElementById('previewTableHost')?.replaceChildren();
 }
 
 function syncFilterPanelButton(){

@@ -123,6 +123,18 @@ if(!window.__RPT_PWA_STARTED__){
     if(checking)return checking;
     if(applying||window.RPTUpdateGuard?.locked)return;
     if(!force&&(document.hidden||!navigator.onLine||Date.now()-lastCheck<CHECK_INTERVAL))return;
+    // Reutiliza únicamente una comprobación correcta de esta misma versión y pestaña.
+    // Comprobar manualmente, una descarga pendiente o un fallo siempre consultan la red.
+    if(!force&&registration&&!registration.waiting&&!registration.installing&&!state.failure){
+      try{
+        const check=JSON.parse(sessionStorage.getItem('rptSameReleaseCheck'));
+        const elapsed=Date.now()-check?.at;
+        if(check?.version===RELEASE_VERSION&&elapsed>=0&&elapsed<CHECK_INTERVAL){
+          if(state.phase==='checking')update({phase:'current',checkedAt:check.at,publishedVersion:RELEASE_VERSION});
+          return;
+        }
+      }catch{}
+    }
     lastCheck=Date.now();
     checking=(async()=>{
       if(!registration)await window.__RPT_PWA_REGISTRATION__;
@@ -137,6 +149,9 @@ if(!window.__RPT_PWA_STARTED__){
           const value=await getStatus();
           if(order===0&&value.active?.version===RELEASE_VERSION&&value.active.digest!==published.digest){info('Los archivos publicados cambiaron sin cambiar el número de versión. Se conserva la versión activa; publica una versión nueva completa.',true);return;}
           if(!registration.installing)await confirmVersion(value);
+          if(order===0&&value.active?.verified&&value.active.digest===published.digest)try{
+            sessionStorage.setItem('rptSameReleaseCheck',JSON.stringify({at:checkedAt,version:RELEASE_VERSION}));
+          }catch{}
           return;
         }
         update({newVersion:published.version,failure:null});

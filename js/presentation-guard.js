@@ -7,6 +7,45 @@ const nav=window.RPTNavigation,session=()=>nav?.session(),isAdmin=()=>session()?
 const unlockKey='rptOnceOpenV1',lastKey='rptPausedPageV1';
 const atPause=current==='pausa';
 let exception='',device='',redirecting=false,confirmed=false,lockStamp='',rechecking=false,pendingQ=0;
+// Reutilizar la revisión recién recibida al pasar de una pantalla operativa a otra.
+// No sustituye la sesión ni la escucha en vivo. Las recargas y la pausa conservan su validación.
+const transitKey='rptScreenTransitionV1',mobileKey='rptMobileTransitionV1';
+const operational=['index','eventos','minuta','calendario'];
+function recentTransition(){
+ try{
+  const phone=current==='agenda_movil';
+  const fromHome=phone&&!!document.referrer&&new URL(document.referrer).href.split(/[?#]/)[0]===new URL('index.html',base).href;
+  const raw=fromHome?localStorage.getItem(mobileKey):sessionStorage.getItem(transitKey);
+  if(fromHome)localStorage.removeItem(mobileKey);
+  sessionStorage.removeItem(transitKey);
+  if(!raw||!navigator.onLine||performance.getEntriesByType('navigation')[0]?.type!=='navigate')return false;
+  const note=JSON.parse(raw),age=Date.now()-note.at;
+  if(age<0||age>5000||note.version!==state.version||!state.version||activeLock())return false;
+  if(phone)return fromHome&&note.mobile===true;
+  const active=session();
+  return Boolean(operational.includes(current)&&!nav?.mobile()&&active&&
+    note.login===active.loginAt&&note.uid===active.userId&&
+    (current!=='calendario'||state.config.calendarAudience==='all'));
+ }catch{return false}
+}
+function activeLock(){const t=state.config.timer;return t.lock&&timerOn(t)}
+const inTransit=recentTransition();
+function noteTransition(mobile=false){
+ try{
+  const active=session();
+  sessionStorage.removeItem(transitKey);
+  if(!active||!operational.includes(current)||!state.online||!navigator.onLine||state.error||
+     !state.version||activeLock()||exception||redirecting||nav?.mobile())return;
+  const note={at:Date.now(),version:state.version};
+  if(mobile&&current==='index')localStorage.setItem(mobileKey,JSON.stringify({...note,mobile:true}));
+  else sessionStorage.setItem(transitKey,JSON.stringify({...note,login:active.loginAt,uid:active.userId}));
+ }catch{}
+}
+observe(()=>{if(state.online)noteTransition()});
+addEventListener('click',e=>{
+ const link=e.target.closest?.('a[href],#btnInicio,#btnBack');
+ if(link)noteTransition(link.getAttribute('href')==='agenda_movil.html');
+},true);
 function getTarget(){
  const target=sessionStorage.getItem(lastKey);
  if(target==='consulta')return 'consulta/index.html';
@@ -74,7 +113,7 @@ function check(){
   }else go('index.html');
   return;
  }
- if(confirmed||state.error||!navigator.onLine||current==='index'&&!global&&(enabled(c,'admin')||!isAdmin()||!device||device!==c.adminController))release();
+ if(confirmed||state.error||!navigator.onLine||inTransit&&!global&&!exception||current==='index'&&!global&&(enabled(c,'admin')||!isAdmin()||!device||device!==c.adminController))release();
 }
 const resumeLogin='rptResumeAfterLogin';
 const activePause=()=>state.config.timer.lock&&timerOn(state.config.timer);

@@ -26,30 +26,41 @@
  const explicit=new Set(['login','index','eventos','minuta','agenda_movil','administracion','informacion','control','calendario','consulta']);
  const sheet=document.createElement('style');
  sheet.textContent=`
- html > #rptPagePreloader{box-sizing:border-box;position:fixed;inset:0;z-index:95000;display:grid!important;place-items:center;padding:24px;overflow:auto;background:radial-gradient(ellipse at 50% 39%,#193b57,#10283F 60%);font:500 15px/1.5 system-ui,sans-serif;text-align:center;color:#fff;visibility:visible}
+ html > #rptPagePreloader{box-sizing:border-box;position:fixed;inset:0;z-index:95000;display:grid!important;place-items:center;padding:22px;overflow:auto;background:#f5f8fb;color:#10283f;font:500 14px/1.45 "Segoe UI",system-ui,sans-serif;visibility:visible}
  html > #rptPagePreloader[hidden],#rptPagePreloader [hidden]{display:none!important}
- #rptPagePreloader .gold-stack{width:min(100%,380px);display:grid;justify-items:center;gap:17px}
- #rptPagePreloader .gold-mark{position:relative;display:grid;place-items:center;width:84px;height:84px;margin:0 0 7px}
- #rptPagePreloader .gold-mark::before,#rptPagePreloader .gold-mark::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #b99b623b}
- #rptPagePreloader .gold-mark::after{border-color:#B99B62 #edd39c transparent transparent;animation:rptGoldTurn 1.5s linear infinite}
- #rptPagePreloader .gold-mark svg{width:48px;height:48px}
- #rptPagePreloader .gold-kicker{font:650 10px/1.6 system-ui,sans-serif;letter-spacing:.18em;color:#e2c48d;text-transform:uppercase}
- #rptPagePreloader .gold-title{font:600 clamp(19px,4.6vw,24px)/1.25 system-ui,sans-serif;color:white;letter-spacing:-.02em}
- #rptPagePreloader .gold-track{width:min(76%,192px);height:3px;border-radius:4px;background:#ffffff1c;overflow:hidden}
- #rptPagePreloader .gold-track::before{content:"";display:block;width:44%;height:100%;background:linear-gradient(90deg,#B99B62,#ffe8b7,#B99B62);animation:rptGoldMove 1.5s ease-in-out infinite alternate}
- #rptPagePreloader .gold-help{font:400 15px/1.55 system-ui,sans-serif;color:#f1f6fc;margin:0}
- #rptPagePreloader button,#rptPagePreloader a{font:650 14px/1.45 system-ui,sans-serif;color:#f6dba3;cursor:pointer}
- #rptPagePreloader button{border:0;border-radius:9px;background:#f6dba3;color:#10283F;padding:12px 20px}
- #rptPagePreloader[data-error] .gold-mark::after{animation:none}
- @keyframes rptGoldTurn{to{transform:rotate(360deg)}}@keyframes rptGoldMove{to{transform:translateX(128%)}}
- @media(prefers-reduced-motion:reduce){#rptPagePreloader .gold-track::before,#rptPagePreloader .gold-mark::after{animation:none}}
+ #rptPagePreloader .load-content{width:min(100%,324px);display:grid;gap:16px;animation:rptEnter .18s ease-out .16s backwards}
+ #rptPagePreloader .load-brand{display:flex;align-items:center;justify-content:center;gap:14px}
+ #rptPagePreloader svg{width:49px;height:49px;flex:none}
+ #rptPagePreloader .clock-hand{transform-origin:33px 33px;animation:rptHand 2.4s linear infinite}
+ #rptPagePreloader .load-brand span{display:block;font:650 10px/1.6 "Segoe UI",system-ui,sans-serif;letter-spacing:.09em;color:#51677a;text-transform:uppercase}
+ #rptPagePreloader .rpt-loading-text{display:block;font:600 clamp(16px,3vw,19px)/1.4 "Segoe UI",system-ui,sans-serif;color:#10283f;letter-spacing:-.02em}
+ #rptPagePreloader .load-track{background:#dce4eb;height:3px;border-radius:3px;overflow:hidden}
+ #rptPagePreloader .load-track::after{content:"";display:block;width:44%;height:100%;border-radius:3px;background:linear-gradient(90deg,#b99b62,#e1bd7f,#b99b62);animation:rptSlide 1.35s ease-in-out infinite}
+ #rptPagePreloader .gold-help{font:400 15px/1.5 "Segoe UI",system-ui,sans-serif;text-align:center;color:#364c60;margin:0}
+ #rptPagePreloader button,#rptPagePreloader a{font:650 14px/1.45 "Segoe UI",system-ui,sans-serif;color:#153c59;text-align:center;cursor:pointer}
+ #rptPagePreloader button{border:0;border-radius:9px;background:#10283f;color:white;padding:12px 20px}
+ #rptPagePreloader[data-error] *{animation:none}
+ @keyframes rptEnter{from{opacity:0;transform:translateY(3px)}}
+ @keyframes rptHand{to{transform:rotate(360deg)}}
+ @keyframes rptSlide{from{transform:translateX(-102%)}to{transform:translateX(230%)}}
+ @media(prefers-reduced-motion:reduce){#rptPagePreloader *,#rptPagePreloader .load-track::after{animation:none!important}}
  @media print{html > #rptPagePreloader{display:none!important}}`;
  document.head.append(sheet);
  const host=document.createElement('div');
  host.id='rptPagePreloader';host.setAttribute('role','status');host.setAttribute('aria-live','polite');
- host.innerHTML=`<div class="gold-stack"><span class="gold-mark" aria-hidden="true"><svg viewBox="96 72 352 352" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="23"><path d="M144 352V176Q144 140 180 140H328Q364 140 364 176V211M144 220H286M144 352Q144 382 178 382H222M194 112V165M294 112V165M186 268H222M186 312H206" stroke="#fff"/><g stroke="#B99B62"><circle cx="320" cy="318" r="82"/><path d="M320 274V318L351 337"/></g></svg></span><div class="gold-kicker">Red de Productividad Táctica</div><strong class="gold-title rpt-loading-text"></strong><span class="gold-track" role="progressbar" aria-label="Cargando"></span><p class="gold-help" hidden></p><button hidden type="button" id="rptPageRetry">Reintentar carga</button><a hidden id="rptPageRecover">Recuperar acceso</a></div>`;
+ host.innerHTML=`<div class="load-content">
+  <div class="load-brand">
+   <svg viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" aria-hidden="true">
+    <g stroke="#10283f"><path d="M17 39H8a4 4 0 0 1-4-4V11a4 4 0 0 1 4-4h25a4 4 0 0 1 4 4v6M4 16h33M12 3v8M29 3v8M11 23h3M20 23h1M11 30h3"/></g>
+    <g stroke="#b99b62"><circle cx="33" cy="33" r="11"/><path d="M33 33l4 2"/><path class="clock-hand" d="M33 33v-7"/></g>
+   </svg>
+   <div><span>Red de Productividad Táctica</span><strong class="rpt-loading-text"></strong></div>
+  </div>
+  <span class="load-track" role="progressbar" aria-label="Cargando"></span>
+  <p class="gold-help" hidden></p><button hidden type="button" id="rptPageRetry">Reintentar carga</button><a hidden id="rptPageRecover">Recuperar acceso</a>
+ </div>`;
  root.append(host);
- const get=s=>host.querySelector(s),retry=get('button'),recover=get('a'),error=get('p'),title=get('strong'),track=get('.gold-track');
+ const get=s=>host.querySelector(s),retry=get('button'),recover=get('a'),error=get('p'),title=get('strong'),track=get('.load-track');
  retry.onclick=()=>location.reload();recover.href=new URL('recuperar_acceso.htm',base);
  const guarded=()=>root.matches('.auth-pending,.maintenance-pending,.rp-wait,.mobile-redirecting');
  const label=labels[page]||'Preparando la página';
@@ -62,7 +73,7 @@
   const text=problem?'La carga se interrumpió':root.matches('.auth-pending')?'Validando la sesión':value.ready&&guarded()?'Comprobando disponibilidad':value.text;
   if(title.textContent!==text)title.textContent=text;
   track.hidden=problem;error.hidden=retry.hidden=recover.hidden=!problem;
-  error.textContent=value.error;
+  if(error.textContent!==value.error)error.textContent=value.error;
   if(!busy){clearTimeout(deadline);deadline=null}
   else if(!deadline)deadline=setTimeout(()=>window.RPTPageLoad.fail('La carga está tardando demasiado. Puedes reintentar sin borrar los datos guardados.'),20000);
  }
