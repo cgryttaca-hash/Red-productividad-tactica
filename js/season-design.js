@@ -10,7 +10,7 @@ function customImage(el,item){
   if(el.seasonTicket===ticket)placeImage(el,item);
  }).catch(()=>{}); // Se conserva la escena vectorial sin conexión.
 }
-import {visible,enabled,seasonView,season,specialOn,dateNow,months,timerOn,photo,themeColor} from './presentation-model.js';
+import {colors,visible,enabled,seasonView,season,specialOn,dateNow,months,timerOn,photo,themeColor} from './presentation-model.js';
 import {card,tick} from './presentation-view.js';
 export const storageKey=kind=>'rptSeason106:'+kind+':'+(window.RPTNavigation?.session()?.userId||'');
 export function readLocal(kind,version){
@@ -24,9 +24,9 @@ export function saveLocal(kind,c,version){
  localStorage.setItem(storageKey(kind),JSON.stringify(data));
 }
 const days=['La programación y los servicios de tu jornada, en un solo lugar.','Nuevos comienzos, nuevos encuentros.','Celebremos los vínculos que nos unen.','Un mes para crecer juntos.','Nuevas ideas para cada encuentro.','Gracias por hacer posible cada jornada.','Tiempo de explorar nuevos horizontes.','Celebremos lo que nos une.','Aires de cambio para tus proyectos.','Cada encuentro fortalece nuestro equipo.','Una temporada llena de magia.','Encendamos las luces de fin de año.','Que cada encuentro encienda la alegría de esta Navidad.'];
-const base=['#102e50','#122a56','#962c51','#185e55','#594271','#74324e','#105966','#26457a','#275465','#823647','#532860','#354563','#0f5144'];
-const tints=['#3995bd','#73a4ed','#ff6882','#75c487','#bf8cf3','#ff8c85','#37bdc6','#ffb63a','#87cde7','#f9909c','#ff933b','#efa665','#5bc6a2'];
-const highlights=['#ae7620','#b07517','#c72f57','#208253','#7449ad','#c44365','#087e8e','#2259a3','#14798a','#c4455d','#bc561d','#a95823','#bd3738'];
+const base=['#10283f',...colors];
+const tints=['#245c81','#b99b62','#dc8b55','#99ba67','#70b7b3','#dfa35c','#43acaf','#ffca36','#68c7da','#cb9855','#d48347','#c7833b','#64b99c'];
+const highlights=['#93692f','#95661f','#a04829','#35724b','#146170','#964b23','#087585','#2259a3','#14798a','#925729','#a74e21','#905825','#206955'];
 export function palette(el,s){
  const n=s?.month||0;
  const val={'--base':themeColor(s?.color||base[n]),'--shine':themeColor(s?.accent||'#ffda89'),'--tint':tints[n],'--pop':highlights[n]};
@@ -73,10 +73,12 @@ export function paint(root,c,{admin=false,owner=false,day=dateNow(),now=Date.now
   scene.innerHTML=seasonal?landscape(n):'';scene.dataset.month=key;
  }
  const effect=find('.season-atmosphere'),motion=animated?current.effect:'none';
- const effectKey=[n,motion,mode].join('/');
+ const soft=current?.intensity==='soft';
+ root.dataset.intensity=soft?'soft':'normal';
+ const effectKey=[n,motion,mode,soft].join('/');
  if(effect.dataset.effect!==effectKey){
   effect.dataset.effect=effectKey;effect.dataset.motion=motion;
-  effect.innerHTML=animated?decoration(n,motion):'';
+  effect.innerHTML=animated?decoration(n,motion,soft):'';
  }
  const parts=[];
  if(banners&&visible(c,'specials'))for(const item of c.specials)if(specialOn(item,day,true))parts.push(card(item,{art,label:'Fecha especial'}));

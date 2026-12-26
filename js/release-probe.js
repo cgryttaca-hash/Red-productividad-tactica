@@ -6,9 +6,11 @@ export function compareVersions(left,right){
 }
 export async function readPublishedRelease(base=document.baseURI){
  const url=new URL('release.json',base);
+ // La URL cambia por intervalo para evitar un descriptor atrasado en una caché intermedia.
+ url.searchParams.set('__rpt_check',Math.floor(Date.now()/30000));
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
  try{
-  const response=await fetch(url,{cache:'no-cache',credentials:'same-origin',signal:controller.signal});
+  const response=await fetch(url,{cache:'no-store',credentials:'same-origin',signal:controller.signal});
   if(!response.ok||response.redirected||/text\/html/i.test(response.headers.get('Content-Type')||''))throw Error('No se pudo consultar el descriptor publicado.');
   const value=await response.json();
   if(!/^\d+\.\d+\.\d+$/.test(value.version)||!Array.isArray(value.assets)||!value.assets.length||!/^[a-f0-9]{64}$/.test(value.digest))throw Error('La publicación no tiene un descriptor válido.');

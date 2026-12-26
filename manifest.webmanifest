@@ -2,7 +2,7 @@
   "name": "Red Productividad Táctica 6.0",
   "short_name": "Eventos",
   "id": "./index.html",
-  "description": "Gestión operativa, minuta, agenda móvil y sincronización. · Versión 1.0.12",
+  "description": "Gestión operativa, minuta, agenda móvil y sincronización. · Versión 1.0.13",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

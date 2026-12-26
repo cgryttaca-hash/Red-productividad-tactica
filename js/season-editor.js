@@ -16,16 +16,20 @@ export function grid(){
  <button type="button" data-activate="${i+1}">Activar</button></footer></div></article>`).join('')+'</div>';
 }
 let observer;
-export function refreshTiles(c,selected,published){
- const day=dateNow(),current=season(published,day),candidate=season(c,day);
+export function refreshTiles(c,selected,published,local){
+ const effective=local?{...published,...local}:published;
+ const day=dateNow(),current=season(effective,day),candidate=season(c,day);
  const label=s=>s?.show?months[s.month-1]+' · '+seasonView(s).name:'Sin temporada';
  const summary=document.getElementById('seasonSummary');
- const message='Configuración compartida — '+label(current)+'   /   Vista previa — '+label(candidate);
+ const message=[local?'Este equipo · '+label(current):'', 'Compartida · '+label(season(published,day)),
+  c.mode==='manual'?'Elegida · '+months[c.chosen-1]:'', 'Vista previa · '+label(candidate)].filter(Boolean).join('   /   ');
  if(summary.textContent!==message)summary.textContent=message;
  for(const el of document.querySelectorAll('[data-tile]')){
   const n=+el.dataset.tile,s=c.seasons[n-1];
-  const status=seasonStatus(published,published.seasons[n-1],day,current);
-  palette(el,s);el.classList.toggle('editing',n===selected);
+  const status=seasonStatus(effective,effective.seasons[n-1],day,current);
+  el.toggleAttribute('data-chosen',c.mode==='manual'&&c.chosen===n);
+  el.toggleAttribute('data-preview',candidate?.show&&candidate.month===n);
+  palette(el,seasonView(s));el.classList.toggle('editing',n===selected);
   el.classList.toggle('current',status==='Activa ahora');
   el.dataset.status=status;
   el.querySelector('strong').textContent=seasonView(s).name;
@@ -60,7 +64,7 @@ export async function fullPreview(c){
  const tpl=await homeTemplate();
  if(!tpl)throw Error('No se pudo preparar la vista previa de Inicio.');
  const dlg=document.createElement('dialog');dlg.className='full-preview';dlg.setAttribute('aria-label','Vista previa de la pantalla principal');
- const v=seasonView(season(c));
+ const item=season(c),v=item?.show?seasonView(item):null;
  dlg.innerHTML=`<div class="preview-top"><strong>Vista previa · ${esc(v?.name||'Corporativa')}</strong><button type="button" class="rp-btn">Cerrar vista previa</button></div>`;
  const scene=tpl.cloneNode(true);scene.inert=true;
  scene.querySelector('#todayLabel').textContent=new Date().toLocaleDateString('es-CO',{weekday:'short',day:'numeric',month:'short',timeZone:'America/Bogota'});

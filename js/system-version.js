@@ -1,6 +1,6 @@
-export const SYSTEM_VERSION = '1.0.12';
+export const SYSTEM_VERSION = '1.0.13';
 export const RELEASE_DATE = '2026-12-25';
-export const RELEASE_NAME = "Agenda, Minuta y temporadas";
+export const RELEASE_NAME = "Doce nuevas ilustraciones y actualizaciones con reintento automático";
 export const PROTECTED_MODULES = Object.freeze({
   "eventos.html": "f1f640b9b28f76cfcfbb36ffee2c5ca306f12a09aeb30edd34ac7778623f8bcc",
   "js/eventos.js": "efca33457c0ac8448aa0d20e97690374b345aef83120456f369baaaeb0afeafe",

@@ -12,11 +12,15 @@ export const photo=value=>/^data:image\/(?:jpeg|png|webp);base64,[a-zA-Z0-9+/=]+
 export const themeColor=value=>/^#[0-9a-f]{6}$/i.test(value)?value:'#153c59';
 const previousNames=['Año Nuevo','Amor y Amistad','Renacer','Lluvias de abril','Gratitud','Luces de junio','Vacaciones','Vientos de agosto','Flores de septiembre','Halloween','Hojas de noviembre','Navidad'];
 const names=['Nuevos comienzos','Amistad','Renacer','Abril en flor','Gratitud','Mitad de año','Encuentros','Vientos de agosto','Amor y Amistad','Halloween','Luces de noviembre','Navidad'];
-// Los pares originales de nombre y título se traducen solo en la vista.
+const legacyColors=['#122a56','#962c51','#185e55','#594271','#74324e','#105966','#26457a','#275465','#823647','#532860','#354563','#0f5144'];
+export const colors=['#10283f','#71382f','#255442','#275364','#784425','#0a4955','#245c81','#155977','#124650','#322954','#624132','#123f40'];
+// Solo se adaptan los valores de fábrica para mostrarlos. Se respeta la personalización.
 export function seasonView(s){
- if(!s||s.name!==previousNames[s.month-1]||s.title!==s.name)return s;
- const name=names[s.month-1];
- return {...s,name,title:name};
+ if(!s)return s;
+ const i=s.month-1,view={...s};
+ if(s.name===previousNames[i]&&s.title===s.name)view.title=view.name=names[i];
+ if(s.color===legacyColors[i])view.color=colors[i];
+ return view;
 }
 export function seasonStatus(c,s,day=dateNow(),current=season(c,day)){
  if(!s.active||!s.show||c.mode==='off')return 'Desactivada';
@@ -25,7 +29,6 @@ export function seasonStatus(c,s,day=dateNow(),current=season(c,day)){
  return 'Disponible';
 }
 export function initial(){
- const colors=['#122a56','#962c51','#185e55','#594271','#74324e','#105966','#26457a','#275465','#823647','#532860','#354563','#0f5144'];
  return {seasons:names.map((name,i)=>({month:i+1,name,title:name,subtitle:'',color:colors[i],accent:'#ffe1a3',effect:i===11?'snow':i===9?'leaves':'stars',active:true,show:true,image:'',start:'',end:''})),
  mode:'auto',chosen:12,seasonArt:true,animations:true,animationMode:'continuous',specials:[],visible:{},access:{},calendar:true,calendarAudience:'all',adminAudience:'admin',logo:'',
  timer:{mode:'off',start:'',end:'',message:'Un nuevo año se acerca',effect:'stars',color:'#102e46',accent:'#ffe2a4',layout:'wide',image:'',lock:false,controller:'',id:''}};

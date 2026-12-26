@@ -18,7 +18,6 @@
 .rpt-portal::before,.rpt-portal::after{content:"";position:absolute;pointer-events:none;inset:0 0 auto;z-index:-2;height:calc(var(--bar) + var(--head) + 52px)}
 .rpt-portal::before{background:radial-gradient(ellipse 48% 120% at 80% 92%,color-mix(in srgb,var(--base),var(--tint) 57%),transparent 80%),linear-gradient(113deg,var(--night),var(--mid) 65%,var(--base))}
 .rpt-portal::after{z-index:-1;background:radial-gradient(circle at 84% 57%,#ffffff15,transparent 17%),repeating-radial-gradient(ellipse 61% 135% at 87% 76%,transparent 0 64px,#ffffff0c 65px 66px,transparent 67px 89px);mask-image:linear-gradient(90deg,transparent 19%,black 100%)}
-.rpt-portal[data-month="2"]::before,.rpt-portal[data-month="9"]::before{background:radial-gradient(ellipse 50% 115% at 83% 89%,#ff957c,transparent 81%),linear-gradient(117deg,var(--night),var(--base) 53%,#ec586b)}
 .rpt-portal[data-month="12"]::before{background:radial-gradient(ellipse 44% 117% at 78% 94%,#60b598 0%,transparent 85%),linear-gradient(104deg,var(--night),var(--base) 70%,#006553)}
 .rpt-portal *{box-sizing:border-box}
 .rpt-portal [hidden],.rpt-portal [data-rp-hidden]{display:none!important}
@@ -165,3 +164,6 @@ html.rpt-corporate-611 .rpt-portal .corp-home-accesses .corp-home-access:hover{b
  .rpt-portal:not([data-motion=off]) .s-burst{animation-name:rptBurst}
 }
 .rpt-portal[data-suspended] :is(.season-head *,.season-atmosphere span,.rp-art i){animation-play-state:paused!important}
+.rpt-portal[data-intensity=soft] .season-atmosphere{opacity:.54}
+.rpt-portal[data-intensity=soft][data-motion=continuous] .season-scene :is(.s-drift,.s-rain,.s-flutter,.s-burst,.s-glow,.s-twinkle){animation-duration:8s}
+@media(prefers-reduced-motion:reduce){.rpt-portal .season-atmosphere{display:none}}

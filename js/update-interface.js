@@ -26,6 +26,8 @@ body #pwaUpdateNotice {
 #pwaUpdateNotice #pwaNoticeBody { display:flex; gap:10px; flex-wrap:wrap; max-height:65dvh; overflow:auto; width:100% }
 #pwaNoticeBody > div { flex:1 0 100%; min-width:0; overflow-wrap:anywhere; display:grid; gap:4px }
 #pwaUpdateNotice #pwaUpdateTitle { color:#f4dbab; font:650 16px/1.3 system-ui,sans-serif }
+#pwaUpdateNotice #pwaUpdateCurrent {color:#bdd6e8;font-size:12px;grid-row:1}
+#pwaUpdateNotice #pwaUpdateSummary:empty {display:none}
 #pwaUpdateNotice #pwaUpdateDescription { color:#dfeaf4; font-size:13px }
 body #pwaUpdateNotice[data-priority="security"] {border:2px solid #f4dbab}
 body #pwaUpdateNotice.compact {width:fit-content;max-width:calc(100% - 28px);margin-right:0;padding:0}

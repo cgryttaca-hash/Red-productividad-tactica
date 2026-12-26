@@ -6,6 +6,16 @@
   },
   "releases": [
     {
+      "version": "6.1.23",
+      "displayVersion": "1.0.13",
+      "date": "2026-12-25",
+      "title": "Doce nuevas ilustraciones y actualizaciones con reintento automático",
+      "changes": [
+        "Temporadas distingue la selección, la vista previa y lo que se muestra en cada equipo. Puedes ajustar el movimiento.",
+        "Cada equipo comprueba la publicación, verifica los archivos y permite elegir cuándo aplicar la descarga."
+      ]
+    },
+    {
       "version": "6.1.22",
       "displayVersion": "1.0.12",
       "date": "2026-12-25",
