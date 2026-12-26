@@ -6,6 +6,16 @@
   },
   "releases": [
     {
+      "version": "6.1.22",
+      "displayVersion": "1.0.12",
+      "date": "2026-12-25",
+      "title": "Agenda, Minuta y temporadas",
+      "changes": [
+        "Busca por salón o empresa y avanza por fechas. La Minuta conserva la alineación de los servicios al imprimir.",
+        "Inicio incorpora doce ilustraciones y distingue las temporadas compartidas de los borradores. Se refuerzan la lectura del Excel y la recuperación en mantenimiento."
+      ]
+    },
+    {
       "version": "6.1.21",
       "displayVersion": "1.0.11",
       "date": "2026-12-25",

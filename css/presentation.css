@@ -123,3 +123,8 @@ html.rpt-corporate-611 body.rp-pausa #pauseView .rp-pause-note{color:#e4edf7!imp
 .rp-page .rp-cal-bar h2{min-width:96px}
 .rp-page .rp-row strong,.rp-page .rp-event strong{overflow-wrap:anywhere}
 @media(max-width:420px){.rp-page .rp-switch{font-size:12px}.rp-page .rp-row{justify-content:flex-start}.rp-page .rp-row>div{flex-basis:100%}}
+.rp-event[open] summary{border-inline-start:3px solid #245c81;padding-left:10px}
+.rp-event .rp-calendar-food{display:grid;grid-template-columns:41fr 59fr;gap:8px;border-top:1px solid var(--rp-line);padding-block:6px;font-size:13px;min-height:1lh;line-height:1.4;white-space:pre-wrap}
+.rp-calendar-food b{color:#245c81;font-weight:650}
+.rp-event .rp-calendar-food>*{min-width:0;overflow-wrap:anywhere}
+#rpGrid button[data-day]:focus-visible,.rp-event summary:focus-visible{outline:2px solid #245c81;outline-offset:2px}

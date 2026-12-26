@@ -1,5 +1,6 @@
 import {requireControlAccess} from './admin-records.js';
 import {state,observe,canWrite,controller,publish} from './presentation-store.js';
+import {seasonView} from './presentation-model.js';
 import {actions,grid,fullPreview,observeTiles,refreshTiles,homeTemplate} from './season-editor.js';
 import {storageKey,readLocal,saveLocal} from './season-design.js';
 import {placeImage} from './season-images.js';
@@ -29,7 +30,7 @@ const image=(label,src='')=>{
 };
 const art=v=>input('color','Fondo',v.color||'#164b62','color')+input('accent','Detalles',v.accent||'#ffe4ad','color')+select('effect','Animación',styles,v.effect||'none')+image('Imagen o banner',v.image);
 const range=(v,type='date')=>input('start','Inicio',v.start,type)+input('end','Fin',v.end,type);
-const nameList=()=>Object.fromEntries(draft.seasons.map(s=>[s.month,months[s.month-1]+' · '+s.name]));
+const nameList=()=>Object.fromEntries(draft.seasons.map(s=>[s.month,months[s.month-1]+' · '+seasonView(s).name]));
 function message(text='',bad=false){$('rpStatus').textContent=text;$('rpStatus').classList.toggle('rp-fail',bad)}
 function announce(text,bad=false){message(text,bad);$('rpFeedback').scrollIntoView({block:'nearest'})}
 function reload(){
@@ -58,12 +59,12 @@ function list(items,birthday){
 function panel(){
  const c=draft;
  if(section==='temporadas'){
-  const v=c.seasons[selected-1];imageRef=v.imageRef||'';
-  return group('Presentación activa',select('mode','Modo',{auto:'Automático por mes',manual:'Manual',scheduled:'Programado por fechas',off:'Desactivado'},c.mode)+select('chosen','Temporada para modo manual',nameList(),c.chosen)+
+  const v=seasonView(c.seasons[selected-1]);imageRef=v.imageRef||'';
+  return group('Configuración de la temporada',select('mode','Modo',{auto:'Automático por mes',manual:'Manual',scheduled:'Programado por fechas',off:'Desactivado'},c.mode)+select('chosen','Temporada para modo manual',nameList(),c.chosen)+
    check('seasonArt','Mostrar elementos de temporada',c.seasonArt!==false)+check('animations','Activar animaciones',c.animations!==false)+
    select('animationMode','Duración del movimiento',{entry:'Solo al ingresar',continuous:'Mientras esté en Inicio'},c.animationMode),'Con las animaciones desactivadas, la ilustración queda fija. Activa un mes para probarlo. Los demás equipos solo cambiarán al publicar.')+
   '<div class="season-picker"><h2>Los doce meses</h2>'+button('autoSeason','Volver a temporada automática')+'</div>'+grid()+'<div id="monthEditor">'+
-  group('Editar temporada',select('month','Mes a editar',nameList(),selected)+input('name','Nombre',v.name,'text','required')+input('title','Mensaje principal',v.title)+input('subtitle','Mensaje secundario',v.subtitle)+range(v)+check('active','Temporada activa',v.active)+check('show','Mostrar en Inicio',v.show)+art(v),'Las fechas incluyen ambos días. Fuera del rango programado se usa el mes actual.')+'<div id="rpPreview"></div></div>';
+  group('Editar temporada',select('month','Mes a editar',nameList(),selected)+input('name','Nombre',v.name,'text','required')+input('title','Mensaje principal',v.title)+input('subtitle','Mensaje secundario',v.subtitle)+range(v)+check('active','Habilitar temporada',v.active)+check('show','Mostrar en Inicio',v.show)+art(v),'Las fechas incluyen ambos días. Fuera del rango programado se usa el mes actual.')+'<div id="rpPreview"></div></div>';
  }
  if(section==='fechas'){
   const v=c.specials.find(x=>x.id===record)||{start:day,end:day,mode:'scheduled',show:true};
@@ -92,7 +93,7 @@ function preview(){
   cancelAnimationFrame(sampleFrame);
   sampleFrame=requestAnimationFrame(()=>{
    if(section!=='temporadas')return;
-   const data=build();refreshTiles(data,selected);
+   const data=build();refreshTiles(data,selected,state.config);
    container.replaceChildren();
   });
   return;
@@ -122,7 +123,7 @@ function draw(){
  if(form.elements.namedItem('image'))form.elements.namedItem('image').onchange=loadImage;
  if(section==='temporadas'){
   if(imageRef&&!img)placeImage($('rpThumb'),{imageRef});
-  observeTiles();refreshTiles(draft,selected);
+  observeTiles();refreshTiles(draft,selected,state.config);
   const switchMonth=(n,activate=false)=>{
    const next=build();
    const item=next.seasons[n-1];
@@ -135,7 +136,7 @@ function draw(){
   form.elements.chosen.onchange=e=>switchMonth(+e.target.value,true);
   for(const b of form.querySelectorAll('[data-edit-month]'))b.onclick=()=>switchMonth(+b.dataset.editMonth);
   for(const b of form.querySelectorAll('[data-activate]'))b.onclick=()=>switchMonth(+b.dataset.activate,true);
-  bind('autoSeason',()=>{draft=build();draft.mode='auto';selected=month;dirty=true;draw();announce('Modo automático seleccionado. Pulsa Publicar para todos para confirmarlo.')});
+  bind('autoSeason',()=>{draft=build();draft.mode='auto';selected=Number(dateNow().slice(5,7));dirty=true;draw();announce('Modo automático seleccionado. Pulsa Publicar para todos para confirmarlo.')});
   const stage=async action=>{
    try{
     requireControlAccess();
@@ -180,7 +181,9 @@ function build(){
  const period={start:val('start'),end:val('end')};
  if(section==='temporadas'){
   c.mode=val('mode');c.chosen=+val('chosen');c.seasonArt=on('seasonArt');c.animations=on('animations');c.animationMode=val('animationMode');
-  c.seasons[selected-1]={imageRef,month:selected,name:val('name'),title:val('title'),subtitle:val('subtitle'),active:on('active'),show:on('show'),...media,...period};
+  const original=c.seasons[selected-1],shown=seasonView(original);
+  const unchanged=val('name')===shown.name&&val('title')===shown.title;
+  c.seasons[selected-1]={imageRef,month:selected,name:unchanged?original.name:val('name'),title:unchanged?original.title:val('title'),subtitle:val('subtitle'),active:on('active'),show:on('show'),...media,...period};
  }else if(section==='fechas'||section==='personas'){
   const b=section==='personas',items=b?structuredClone(people):c.specials;
   const id=record||crypto.randomUUID();
@@ -221,6 +224,12 @@ async function save(remove){
   }
   saving=true;disable();message('Publicando en Firebase…');window.RPTUpdateGuard?.setBusy('rp-admin-save',true);
   await publish(data,version,b);
+  if(section==='contador'){
+   try{
+    const {addSystemLog}=await import('./system-log.js');
+    addSystemLog({source:'Contador',level:'success',title:data.timer.lock?'Configuración de bloqueo publicada':'Configuración publicada sin bloqueo general'});
+   }catch{}
+  }
   if(section==='temporadas'){localStorage.removeItem(storageKey('draft'));localStorage.removeItem(storageKey('applied'))}
   record='';dirty=false;reload();announce('Publicación confirmada por Firebase.');
   window.dispatchEvent(new CustomEvent('rpt:work-saved',{detail:{formId:form.id}}));

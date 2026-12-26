@@ -1,12 +1,12 @@
-export const SYSTEM_VERSION = '1.0.11';
+export const SYSTEM_VERSION = '1.0.12';
 export const RELEASE_DATE = '2026-12-25';
-export const RELEASE_NAME = "Comprobación de versiones cada 30 segundos";
+export const RELEASE_NAME = "Agenda, Minuta y temporadas";
 export const PROTECTED_MODULES = Object.freeze({
-  "eventos.html": "ceeb23296a5403389003c38c2da62537be52786db1f16065f0e406f4197ef41e",
-  "js/eventos.js": "ddcd89ccb84701c86b81356cbb97773c11279c9e46db24e66b29006554b91174",
-  "css/eventos.css": "dc717012d62cfa10ee3612eb94971c0a193a3ab489f1ec332e16003da9b28b1a",
+  "eventos.html": "f1f640b9b28f76cfcfbb36ffee2c5ca306f12a09aeb30edd34ac7778623f8bcc",
+  "js/eventos.js": "efca33457c0ac8448aa0d20e97690374b345aef83120456f369baaaeb0afeafe",
+  "css/eventos.css": "6a15fdccc4c496b5f63ba7848c905eb982c4ec1303bfdc7051f4f0534d8642ca",
   "minuta.html": "2e88d0f1aae1b122b0791d7484ffca3f4373d3c3761c1aae96d7b2fa60450374",
   "js/minuta.js": "d680e5b7086051fab33220c4fbd52a45d73e50930297e6fcf6832ad3f1c44d21",
-  "css/minuta.css": "b8542048fb1a76e2c7ef7bc00483ebe2c389c5b144c365a8085c8212f4eeed1d"
+  "css/minuta.css": "f5d83cefbd90d38fd5e068303b9dc4d69449e0f2e9ed59bf4f9ba2a7a0ced24d"
 });
 export function versionLabel(){return `Versión ${SYSTEM_VERSION} · ${RELEASE_DATE}`;}

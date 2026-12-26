@@ -70,9 +70,16 @@
 
     <section id="filterPanel" class="filter-shell filters-collapsed" aria-label="Filtros y controles de eventos">
       <div class="controls">
-        <input id="search" type="search" placeholder="Buscar empresa o salón…" />
-        <input id="dateFrom" type="date" />
-        <input id="dateTo" type="date" />
+        <div class="event-query">
+          <select id="searchBy" aria-label="Buscar en"><option value="">Todo</option><option value="company">Empresa</option><option value="room">Salón</option></select>
+          <input id="search" type="search" aria-label="Buscar empresa o salón" placeholder="Empresa o salón…" />
+        </div>
+        <div class="event-range">
+          <button type="button" id="prevDate" aria-label="Día anterior" title="Día anterior">‹</button>
+          <input id="dateFrom" type="date" aria-label="Desde" />
+          <input id="dateTo" type="date" aria-label="Hasta" />
+          <button type="button" id="nextDate" aria-label="Día siguiente" title="Día siguiente">›</button>
+        </div>
         <select id="paymentFilter" class="payment-filter" aria-label="Filtrar por medio de pago">
           <option value="">Todos los medios de pago</option>
         </select>

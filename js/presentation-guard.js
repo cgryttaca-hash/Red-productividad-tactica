@@ -205,6 +205,12 @@ function enterLocal(){
     window.RPTAdminAccess?.revoke();
     status.textContent='No se pudo validar el acceso.';field.focus();return;
    }
+   try{
+    const {addSystemLog}=await import('./system-log.js');
+    if(!eligible()||!isOwner()||!window.RPTAdminAccess?.hasAccess())return;
+    addSystemLog({source:'Recuperación',level:'success',title:'Validación administrativa de la pausa confirmada'});
+   }catch{}
+   if(!eligible()||!isOwner()||!window.RPTAdminAccess?.hasAccess())return;
    sessionStorage.setItem(unlockKey,t.id);dlg.close();
    go('control.html#contador');
   }catch{

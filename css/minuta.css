@@ -344,7 +344,7 @@ body{margin:0;min-height:100vh;background:linear-gradient(180deg,#f8fafc 0%,var(
   #printRoot .service-pair span {display:block;padding:5px 8px}
   #printRoot .service-pair .service-time {border-right:0;padding-bottom:0}
   #printRoot .service-pair .service-menu {padding-top:2px}
-  #printRoot .service-pair span:empty {display:none}
+  #printRoot .service-pair span:empty {min-height:1lh;padding-block:0}
   #printRoot .service-pair:first-child span::before {display:none}
   #printRoot td.service-pairs::before {content:'Horario A&B y alimentación';display:block!important;font-size:10px;padding:7px 8px 0;color:#685119}
   #printRoot .minute-title-row {gap:8px}
@@ -413,4 +413,25 @@ body{margin:0;min-height:100vh;background:linear-gradient(180deg,#f8fafc 0%,var(
   #printRoot .cowork-table td {font-weight:400!important;white-space:pre-wrap!important}
   #printRoot .empty-card {min-height:auto;padding:1.8mm;font-size:8pt;break-inside:avoid}
   #printRoot .minute-footer {display:flex;justify-content:space-between;font-size:6.6pt;line-height:1.25;padding:1.5mm 0 0;margin:0;break-before:avoid;color:#374859}
+}
+/* Los encabezados comparten guías con las celdas de servicio. */
+@media screen {
+  html[data-page=minuta] #printRoot .minute-actions .btn{min-height:36px;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+  #printRoot .minute-events-table :is(.date-cell,.range-cell,.pax-cell,.service-time){font-variant-numeric:tabular-nums}
+  #printRoot .service-pair span{line-height:1.35;min-height:1lh;word-break:normal}
+  #printRoot .minute-events-table .company-cell{line-height:1.36!important}
+  #printRoot .cowork-table [contenteditable=true]:focus{outline:2px solid #245c81;outline-offset:-2px;background:white}
+}
+@media screen and (min-width:981px) {
+  html[data-page=minuta] #printRoot .minute-events-table :is(th,td){border-radius:0!important}
+  html[data-page=minuta] #printRoot .minute-events-table thead th+th{border-left:1px solid #d6e3ed!important}
+  html[data-page=minuta] #printRoot .minute-events-table thead th:nth-child(n+9){padding-left:5px!important;text-align:left!important}
+  #printRoot .minute-events-table .service-pairs{border-top:1px solid #e4cf90!important}
+  #printRoot .minute-events-table .service-pairs .service-menu{text-align:left}
+  #printRoot .minute-events-table .no-food .service-menu{text-align:center}
+}
+@media print{
+  #printRoot .minute-events-table .service-pair span{min-height:1lh;white-space:pre-wrap;word-break:normal}
+  #printRoot .minute-events-table .service-pair+.service-pair{border-top:.15mm solid #b6b3a3}
+  #printRoot .minute-events-table .service-time{border-right:.15mm solid #b6b3a3}
 }

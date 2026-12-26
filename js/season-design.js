@@ -10,7 +10,7 @@ function customImage(el,item){
   if(el.seasonTicket===ticket)placeImage(el,item);
  }).catch(()=>{}); // Se conserva la escena vectorial sin conexión.
 }
-import {visible,enabled,season,specialOn,dateNow,months,timerOn,photo,themeColor} from './presentation-model.js';
+import {visible,enabled,seasonView,season,specialOn,dateNow,months,timerOn,photo,themeColor} from './presentation-model.js';
 import {card,tick} from './presentation-view.js';
 export const storageKey=kind=>'rptSeason106:'+kind+':'+(window.RPTNavigation?.session()?.userId||'');
 export function readLocal(kind,version){
@@ -35,7 +35,7 @@ export function palette(el,s){
 }
 const show=(el,yes)=>el?.toggleAttribute('data-rp-hidden',!yes);
 export function paint(root,c,{admin=false,owner=false,day=dateNow(),now=Date.now()}={}){
- const find=k=>root.querySelector(k),s=season(c,day),current=s?.show?s:null,n=current?.month||0;
+ const find=k=>root.querySelector(k),s=season(c,day),current=s?.show?seasonView(s):null,n=current?.month||0;
  palette(root,current);
  const art=visible(c,'art'),banners=visible(c,'banners'),intro=visible(c,'intro');
  const seasonal=!!current&&c.seasonArt!==false&&art&&banners;

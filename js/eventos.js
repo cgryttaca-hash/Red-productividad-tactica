@@ -142,6 +142,7 @@ function checkColorDate(){
       paintEventDate(tr, now.day);
     }
     coloredDay = now.day;
+    if(dataRows.length && currentFilter === 'Actuales') applyFilters();
   }
   midnightTimer = setTimeout(checkColorDate, dayLength - now.elapsed + 1);
 }
@@ -255,6 +256,14 @@ function sortScenarioGroup(group){
     .map(item => item.row);
 }
 
+const bySchedule = new Intl.Collator('es',{numeric:true});
+function chronologicalRows(rows){
+  return rows.sort((a,b)=>{
+    const difference=(a.FECHA?.getTime()||0)-(b.FECHA?.getTime()||0);
+    return difference || bySchedule.compare(text(a['HORARIO DEL EVENTO']),text(b['HORARIO DEL EVENTO']));
+  });
+}
+
 function sortRowsByScenarioWithinDate(rows){
   if(!Array.isArray(rows) || rows.length < 2) return rows;
 
@@ -278,11 +287,25 @@ function sortRowsByScenarioWithinDate(rows){
   return sortedRows;
 }
 
+const searchIndex = new WeakMap();
+let lastResult;
+function matchesEventSearch(row, query, field){
+  if(!searchIndex.has(row)){
+    searchIndex.set(row, {
+      company:normalizeText(row['NOMBRE DE LA EMPRESA']),
+      room:normalizeText(row['ESCENARIO ASIGNADO'])
+    });
+  }
+  const item = searchIndex.get(row);
+  return field ? item[field].includes(query) : item.company.includes(query) || item.room.includes(query);
+}
+
 function applyFilters(){
-  const s = document.getElementById('search').value.trim().toLowerCase();
+  const s = normalizeText(document.getElementById('search').value);
+  const field = document.getElementById('searchBy').value;
   const df = document.getElementById('dateFrom').value ? startOfDay(parseInputDate(document.getElementById('dateFrom').value)) : null;
   const dt = document.getElementById('dateTo').value ? endOfDay(parseInputDate(document.getElementById('dateTo').value)) : null;
-  const hoy = startOfDay(new Date());
+  const hoy = parseInputDate(new Date(colombianTime(new Date()).day * dayLength).toISOString().slice(0,10));
   const hasCustomDateRange = Boolean(df || dt);
   const hideNoFood = document.getElementById('hideNoFood')?.checked;
   const paymentFilter = normalizeText(document.getElementById('paymentFilter')?.value || '');
@@ -292,17 +315,14 @@ function applyFilters(){
     let ok = true;
     const fechaOk = r.FECHA instanceof Date;
 
-    if(s){
-      const emp = (r['NOMBRE DE LA EMPRESA']||'').toLowerCase();
-      const esc = (r['ESCENARIO ASIGNADO']||'').toLowerCase();
-      ok = ok && (emp.includes(s) || esc.includes(s));
-    }
+    if(s && !matchesEventSearch(r,s,field)) return false;
     if(df) ok = ok && fechaOk && r.FECHA >= df;
     if(dt) ok = ok && fechaOk && r.FECHA <= dt;
 
     ok = ok && window.RPTEventQuery.matchesCategory(r,currentFilter,{hasCustomDateRange,now:hoy});
     if(paymentFilter) ok = ok && normalizeText(r['MEDIO DE PAGO']).includes(paymentFilter);
     if(floorFilter) ok = ok && getFloorLabel(r) === floorFilter;
+    if(!ok) return false;
     if(hideNoFood){
       const alimentacionText = normalizeText(`${r['HORARIO AYB'] || ''} ${r['DESCRIPCION ALIMENTACION'] || ''}`);
       if(alimentacionText.includes('SIN ALIMENTACION')) ok = false;
@@ -310,9 +330,11 @@ function applyFilters(){
     return ok;
   });
 
+  if(lastResult && rows.length === lastResult.length && rows.every((row,i)=>row===lastResult[i])) return;
   const visualRows = sortRowsByScenarioWithinDate(rows);
 
   renderTable(visualRows);
+  lastResult = rows;
   updateDashboard(rows);
   document.getElementById('captionFiltro').textContent = buildFilterSummary(rows);
 }
@@ -569,18 +591,12 @@ function processWorkbook(workbook){
     throw new Error('No se encontraron eventos válidos en las hojas del archivo. Verifica que las hojas tengan FECHA, ESCENARIO ASIGNADO y NOMBRE DE LA EMPRESA.');
   }
 
-  dataRows = rowsFromWorkbook.sort((a,b) => {
-    const fechaA = a.FECHA instanceof Date ? a.FECHA.getTime() : 0;
-    const fechaB = b.FECHA instanceof Date ? b.FECHA.getTime() : 0;
-    if(fechaA !== fechaB) return fechaA - fechaB;
-    return text(a['HORARIO DEL EVENTO']).localeCompare(text(b['HORARIO DEL EVENTO']));
-  });
-
+  dataRows = chronologicalRows(rowsFromWorkbook.slice());
   loadedSheetNames = [...new Set(loaded)];
   updatePaymentOptions();
   updateFloorOptions();
 
-  localStorage.setItem('eventData', JSON.stringify(dataRows));
+  localStorage.setItem('eventData', JSON.stringify(rowsFromWorkbook));
   localStorage.setItem('eventDataSheets', JSON.stringify(loadedSheetNames));
   localStorage.setItem('eventDataUpdatedAt', new Date().toISOString());
 
@@ -677,7 +693,19 @@ function syncFoodFilterStatus(){
 }
 
 
-document.getElementById('search').addEventListener('input', applyFilters);
+document.getElementById('search').addEventListener('input',applyFilters);
+document.getElementById('searchBy').addEventListener('change', applyFilters);
+function shiftDates(delta){
+  const from = document.getElementById('dateFrom');
+  const to = document.getElementById('dateTo');
+  const anchor = from.valueAsDate || to.valueAsDate || new Date(colombianTime(new Date()).day * dayLength);
+  const end = to.valueAsDate || anchor;
+  from.valueAsDate = new Date(anchor.getTime() + delta * dayLength);
+  to.valueAsDate = new Date(end.getTime() + delta * dayLength);
+  applyDateRangeFilter();
+}
+document.getElementById('prevDate').addEventListener('click', ()=>shiftDates(-1));
+document.getElementById('nextDate').addEventListener('click', ()=>shiftDates(1));
 document.getElementById('toggleFiltersBtn')?.addEventListener('click', toggleFilterPanel);
 document.getElementById('btnPreview')?.addEventListener('click', openPreviewModal);
 document.getElementById('closePreview')?.addEventListener('click', closePreviewModal);
@@ -709,6 +737,7 @@ document.getElementById('paymentFilter')?.addEventListener('change', applyFilter
 document.getElementById('floorFilter')?.addEventListener('change', applyFilters);
 document.getElementById('resetBtn').addEventListener('click',()=>{
   document.getElementById('search').value='';
+  document.getElementById('searchBy').value='';
   document.getElementById('dateFrom').value='';
   document.getElementById('dateTo').value='';
   const paymentSelect = document.getElementById('paymentFilter');
@@ -731,6 +760,7 @@ document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{
 async function refreshRowsFromSharedStorage(showMessage=false){
   const guardado = localStorage.getItem('eventData');
   if(!guardado){
+    lastResult = null;
     dataRows = [];
     renderTable([]);
     return false;
@@ -744,18 +774,22 @@ async function refreshRowsFromSharedStorage(showMessage=false){
   }
   try{
     const savedDateDays = new Map();
-    dataRows = JSON.parse(guardado).map(record => {
+    const loaded = JSON.parse(guardado).map(record => {
       const row = {...record, FECHA:record.FECHA ? parseExcelDate(record.FECHA) : null};
       if(typeof record.FECHA === 'string' && /T.*(?:Z|[+-]\d\d:?\d\d)$/i.test(record.FECHA)){
         if(!savedDateDays.has(record.FECHA)){
           const instant = new Date(record.FECHA);
           savedDateDays.set(record.FECHA, Number.isFinite(instant.getTime()) ? colombianTime(instant).day : null);
         }
-        eventDateInstants.set(row, savedDateDays.get(record.FECHA));
+        const day = savedDateDays.get(record.FECHA);
+        eventDateInstants.set(row, day);
+        if(day!==null) row.FECHA = parseInputDate(new Date(day * dayLength).toISOString().slice(0,10));
       }
       return row;
     });
-    loadedSheetNames = JSON.parse(localStorage.getItem('eventDataSheets') || '[]');
+    const sheets = JSON.parse(localStorage.getItem('eventDataSheets') || '[]');
+    dataRows = chronologicalRows(loaded);
+    loadedSheetNames = sheets;
     updatePaymentOptions();
     updateFloorOptions();
     applyFilters();
@@ -763,9 +797,7 @@ async function refreshRowsFromSharedStorage(showMessage=false){
     return true;
   }catch(error){
     console.error(error);
-    localStorage.removeItem('eventData');
-    dataRows = [];
-    renderTable([]);
+    showToast('No fue posible abrir la copia guardada. Comprueba el Archivo Maestro.', 'error');
     return false;
   }
 }

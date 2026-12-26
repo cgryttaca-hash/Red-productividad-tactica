@@ -84,6 +84,23 @@ assert.equal(bogotaDate(Date.parse('2027-01-01T04:59:59Z')),'2026-12-31');
 assert.equal(bogotaDate(Date.parse('2027-01-01T05:00:00Z')),'2027-01-01');
 const model=await import('../js/presentation-model.js');
 for(let month=1;month<=12;month++)assert.equal(model.season(model.initial(),'2026-'+String(month).padStart(2,'0')+'-15').month,month);
+const seasons=model.initial(),day='2026-12-20';
+const {landscape,decoration}=await import('../js/season-art.js');
+assert.deepEqual(seasons.seasons.map(x=>x.name),['Nuevos comienzos','Amistad','Renacer','Abril en flor','Gratitud','Mitad de año','Encuentros','Vientos de agosto','Amor y Amistad','Halloween','Luces de noviembre','Navidad']);
+for(const item of seasons.seasons){
+ const svg=landscape(item.month);
+ assert(svg.includes('season-scene')&&!/undefined|NaN|<script|href=/i.test(svg));
+ assert.equal(decoration(item.month,'none'),'');
+}
+const statuses=()=>seasons.seasons.map(s=>model.seasonStatus(seasons,s,day));
+assert.equal(statuses().filter(v=>v==='Activa ahora').length,1);
+assert.equal(statuses()[11],'Activa ahora');
+seasons.mode='scheduled';Object.assign(seasons.seasons[0],{start:'2026-12-25',end:'2027-01-02'});
+assert.equal(statuses()[0],'Programada');
+seasons.seasons[0].active=false;assert.equal(statuses()[0],'Desactivada');
+seasons.mode='manual';seasons.chosen=4;
+assert.equal(statuses()[3],'Activa ahora');assert.equal(statuses()[11],'Disponible');
+assert.equal(model.seasonView({month:2,name:'Personal',title:'Personal'}).name,'Personal');
 assert.equal(model.nextBirthday('02-29','2026-05-12'),'2028-02-29');
 assert(!read('index.html').includes('data-rp-card="admin"'));
 assert(read('js/update-safety.js').includes('beforeprint')&&read('js/update-safety.js').includes('afterprint'));

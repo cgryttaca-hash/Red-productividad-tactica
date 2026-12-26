@@ -1,7 +1,18 @@
 import {subscribe,connect,refresh,getState} from './maintenance-client.js';
 import {PAGE_LABELS,MESSAGES,isBlocked,stateOf,remaining,duration,formatBogota} from './maintenance-state.js';
-const $=id=>document.getElementById(id),params=new URLSearchParams(location.search),requested=params.get('page');
-const page=Object.hasOwn(PAGE_LABELS,requested||'')?requested:'index',returnPage=window.RPTNavigation.safePage(page+'.html'),moduleLabel=PAGE_LABELS[page];
+const $=id=>document.getElementById(id),params=new URLSearchParams(location.search);
+const resumeKey='rptMaintenanceReturn';
+let resume=false;
+if(!params.has('page')){
+ try{
+  const pending=JSON.parse(sessionStorage.getItem(resumeKey));
+  if(pending?.until>Date.now()&&Object.hasOwn(PAGE_LABELS,pending.page)){
+   params.set('page',pending.page);resume=true;
+  }
+ }catch{}
+}
+sessionStorage.removeItem(resumeKey);
+const page=Object.hasOwn(PAGE_LABELS,params.get('page')||'')?params.get('page'):'index',returnPage=window.RPTNavigation.safePage(page+'.html'),moduleLabel=PAGE_LABELS[page];
 let lastCheck=Date.now(),checking=false,endingChecked=false;
 async function verify(){if(checking||!navigator.onLine)return;checking=true;lastCheck=Date.now();$('maintenanceCheck').disabled=true;try{await refresh();}catch(_){}finally{checking=false;$('maintenanceCheck').disabled=false;render();}}
 function render(){
@@ -22,3 +33,29 @@ function tick(){if(document.hidden)return;render();if(Date.now()-lastCheck>=3000
 let ticker=setInterval(tick,1000);
 $('maintenanceCheck').addEventListener('click',verify);window.addEventListener('online',()=>connect().catch(()=>{}));window.addEventListener('focus',verify);window.addEventListener('pagehide',()=>clearInterval(ticker));
 window.addEventListener('pageshow',event=>{if(event.persisted){clearInterval(ticker);ticker=setInterval(tick,1000);verify();}});
+// Mismo formulario y permisos que Ctrl + M. El atajo no cambia el bloqueo.
+async function recoverMaintenance(){
+ if(window.RPTNavigation.mobile()){
+  window.open('mantenimiento.html?page='+encodeURIComponent(page)+'#validar','_blank','noopener,noreferrer');
+  return;
+ }
+ const session=window.RPTNavigation.session();
+ if(!session){
+  sessionStorage.setItem(resumeKey,JSON.stringify({page,until:Date.now()+300000}));
+  location.assign('login.html?return=mantenimiento.html');
+  return;
+ }
+ if(session.role!=='admin')return;
+ const {openAdministrationAccess}=await import('./admin-modal.js');
+ openAdministrationAccess('administracion.html#maintenance');
+}
+window.addEventListener('keydown',event=>{
+ if(event.defaultPrevented||event.isComposing||!event.ctrlKey||event.shiftKey||event.altKey||event.metaKey||
+    !(event.code==='KeyQ'||event.key?.toLowerCase()==='q'))return;
+ event.preventDefault();event.stopImmediatePropagation();
+ if(!event.repeat)recoverMaintenance();
+},true);
+if(resume||location.hash==='#validar'){
+ history.replaceState(null,'','mantenimiento.html?page='+encodeURIComponent(page));
+ recoverMaintenance();
+}

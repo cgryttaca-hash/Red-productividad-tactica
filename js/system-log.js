@@ -1,3 +1,4 @@
+import {SYSTEM_VERSION} from './system-version.js';
 const KEY = 'rptSystemLogV2';
 const LIMIT = 120;
 
@@ -26,7 +27,7 @@ export function addSystemLog({source='Sistema',level='info',title='',detail='',m
     level:['success','warning','error'].includes(level) ? level : 'info',
     title:String(title || 'Actividad registrada'),
     detail:String(detail || ''),
-    meta:meta && typeof meta === 'object' ? meta : {}
+    meta:{...(meta && typeof meta==='object'?meta:{}),version:SYSTEM_VERSION,online:navigator.onLine}
   };
   write([entry,...read()]);
   window.dispatchEvent(new CustomEvent('rptSystemLogUpdated',{detail:entry}));

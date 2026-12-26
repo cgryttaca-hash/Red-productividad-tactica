@@ -65,3 +65,28 @@ html.rpt-corporate-611 .technical-center .workspace-header :is(.ops-brand small,
 .technical-center .workspace-header .ops-brand img{background:white;padding:3px;border-radius:7px}
 #adminDirectory #adminCategories button{transition:none}
 #adminDirectory #adminCategories button[aria-pressed=true]{background:#143650!important;color:white!important}
+.rp-page #monthGrid{gap:16px}
+.rp-page .month-tile{position:relative;display:flex;flex-direction:column;border-radius:14px;box-shadow:0 4px 14px #10283f09}
+.rp-page .month-tile .month-image{height:auto;aspect-ratio:500/245}
+.rp-page .month-tile .month-image svg{mask-image:none;display:block;height:100%}
+.rp-page .month-tile .month-copy{flex:1;display:flex;flex-direction:column}
+.rp-page .month-copy>strong{white-space:normal;overflow-wrap:anywhere;line-height:1.3;margin:7px 0 14px}
+.rp-page .month-copy>div{flex-wrap:wrap;gap:4px}
+.rp-page .month-copy footer{margin-top:auto}
+.rp-page .month-copy small{background:#eff4f8;color:#506780;border-radius:5px;padding:3px 6px}
+.rp-page .month-tile.current small{color:#0c694f;background:#def6eb}
+.rp-page [data-status=Programada] small{color:#204d96;background:#e2efff}
+.rp-page [data-status=Desactivada] small{color:#6a5654;background:#f5eceb}
+.rp-page .month-tile.editing{outline:2px solid #b99b62;outline-offset:2px}
+.month-edit-label{display:none;position:absolute;top:7px;left:7px;padding:3px 7px;background:#10283fee;color:white;border-radius:5px;font-size:10px;font-weight:600}
+.editing .month-edit-label{display:block}
+.season-summary{border-left:3px solid #b99b62;padding:9px 14px;color:#245c81;font-size:13px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f7fa}
+@media(max-width:530px){.rp-page #monthGrid{gap:12px}.rp-page .month-copy footer{flex-wrap:wrap}.rp-page .month-copy footer button{min-width:48px}}
+#adminDirectory #adminCategories{gap:6px;border-radius:14px;box-shadow:0 4px 14px #10283f08}
+#adminDirectory #adminCategories button{border-radius:10px;min-width:0;overflow-wrap:anywhere;gap:7px}
+#adminDirectory #adminCategories button[aria-pressed=true]{box-shadow:inset 0 -3px #b99b62}
+#adminDirectory [data-admin-tool]:focus-visible,#adminDirectory #adminCategories button:focus-visible{outline:3px solid #b99b62;outline-offset:1px}
+#adminDirectory [data-tool-category] h2{border-left:3px solid #b99b62;padding-left:10px}
+#adminDirectory [data-admin-tool]{border-radius:12px;border-color:#d9e4ed;box-shadow:0 3px 12px #10283f06}
+@media(min-width:941px){#adminDirectory #adminCategories button{min-height:82px}}
+@media(max-width:475px){#adminDirectory #adminCategories{grid-template-columns:repeat(2,minmax(0,1fr))}}

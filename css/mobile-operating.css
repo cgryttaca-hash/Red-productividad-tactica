@@ -63,3 +63,15 @@
  html[data-page="agenda_movil"] .detail-food-card .food-line{border-color:#d4e0e9}
  @media(max-width:650px){html[data-page="agenda_movil"] .agenda-topbar{padding:13px 15px}html[data-page="agenda_movil"] .event-summary-row{padding:12px}html[data-page="agenda_movil"] .detail-heading{padding:16px}html[data-page="agenda_movil"] .detail-heading h2{font-size:21px}}
 }
+@media screen{
+  html[data-page=agenda_movil] .detail-food-card .food-line{display:grid;grid-template-columns:minmax(0,41fr) minmax(0,59fr);gap:0;align-items:stretch;padding:0;min-height:1.5em}
+  html[data-page=agenda_movil] .detail-food-card .food-line :is(b,span){padding:7px 8px;line-height:1.4;white-space:pre-wrap;word-break:normal;overflow-wrap:anywhere;min-width:0}
+  html[data-page=agenda_movil] .detail-food-card .food-line b{font-variant-numeric:tabular-nums;padding-left:0;border-right:1px solid #cedfea}
+  html[data-page=agenda_movil] .detail-food-card .food-line span{padding-right:0}
+  html[data-page=agenda_movil] .detail-food-card .food-combo{gap:0}
+  html[data-page=agenda_movil] .detail-food-card .food-line+.food-line{border-top:1px solid #cedfea}
+}
+@media screen and (max-width:600px) {
+  html[data-page=agenda_movil] .event-table .event-summary-row{row-gap:5px;padding-block:10px}
+  html[data-page=agenda_movil] .detail-food-card .food-line :is(b,span){padding-block:6px}
+}

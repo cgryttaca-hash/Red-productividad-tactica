@@ -1,7 +1,7 @@
 import {paint,palette} from './season-design.js';
 import {landscape} from './season-art.js';
 import {placeImage} from './season-images.js';
-import {season,months,dateNow,escapeHTML as esc} from './presentation-model.js';
+import {season,seasonView,seasonStatus,months,dateNow,escapeHTML as esc} from './presentation-model.js';
 
 export const actions=`<div class="rp-actions season-actions">
  <button type="button" id="draftSeason" class="rp-btn">Guardar cambios</button>
@@ -9,21 +9,27 @@ export const actions=`<div class="rp-actions season-actions">
  <button type="button" id="applySeason" class="rp-btn">Aplicar en este equipo</button>
  <button type="submit" class="rp-btn primary">Publicar para todos</button></div>`;
 export function grid(){
- return '<div id="monthGrid" aria-label="Temporadas mensuales">'+months.map((month,i)=>`
+ return '<p class="season-summary" id="seasonSummary" aria-live="polite"></p><div id="monthGrid" aria-label="Temporadas mensuales">'+months.map((month,i)=>`
  <article class="month-tile" data-tile="${i+1}"><div class="month-image"><img hidden alt="Imagen asignada" loading="lazy" decoding="async"></div>
- <div class="month-copy"><div><b>${month}</b><small></small></div><strong></strong><footer>
+ <div class="month-copy"><span class="month-edit-label">En edición</span><div><b>${month}</b><small></small></div><strong></strong><footer>
  <button type="button" data-edit-month="${i+1}">Editar</button>
  <button type="button" data-activate="${i+1}">Activar</button></footer></div></article>`).join('')+'</div>';
 }
 let observer;
-export function refreshTiles(c,selected){
- const current=season(c,dateNow());
+export function refreshTiles(c,selected,published){
+ const day=dateNow(),current=season(published,day),candidate=season(c,day);
+ const label=s=>s?.show?months[s.month-1]+' · '+seasonView(s).name:'Sin temporada';
+ const summary=document.getElementById('seasonSummary');
+ const message='Configuración compartida — '+label(current)+'   /   Vista previa — '+label(candidate);
+ if(summary.textContent!==message)summary.textContent=message;
  for(const el of document.querySelectorAll('[data-tile]')){
   const n=+el.dataset.tile,s=c.seasons[n-1];
+  const status=seasonStatus(published,published.seasons[n-1],day,current);
   palette(el,s);el.classList.toggle('editing',n===selected);
-  el.classList.toggle('current',current===s&&s.show);
-  el.querySelector('strong').textContent=s.name;
-  el.querySelector('small').textContent=!s.active?'Inactiva':!s.show?'Oculta':current===s?'Elegida':s.start&&s.end?'Con fechas':'Activa';
+  el.classList.toggle('current',status==='Activa ahora');
+  el.dataset.status=status;
+  el.querySelector('strong').textContent=seasonView(s).name;
+  el.querySelector('small').textContent=status;
   const img=el.querySelector('img');
   if(!img.entry||img.entry.imageRef!==s.imageRef||img.entry.image!==s.image){
    img.entry=s;
@@ -54,7 +60,7 @@ export async function fullPreview(c){
  const tpl=await homeTemplate();
  if(!tpl)throw Error('No se pudo preparar la vista previa de Inicio.');
  const dlg=document.createElement('dialog');dlg.className='full-preview';dlg.setAttribute('aria-label','Vista previa de la pantalla principal');
- const v=season(c);
+ const v=seasonView(season(c));
  dlg.innerHTML=`<div class="preview-top"><strong>Vista previa · ${esc(v?.name||'Corporativa')}</strong><button type="button" class="rp-btn">Cerrar vista previa</button></div>`;
  const scene=tpl.cloneNode(true);scene.inert=true;
  scene.querySelector('#todayLabel').textContent=new Date().toLocaleDateString('es-CO',{weekday:'short',day:'numeric',month:'short',timeZone:'America/Bogota'});

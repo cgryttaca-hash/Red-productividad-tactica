@@ -733,3 +733,33 @@ body{
  .event-food .event-food-line{grid-template-columns:minmax(0,12fr) minmax(0,20fr)}
  .event-food .event-food-line .multi-line-item{padding-inline:2px}
 }
+@media screen {
+  #filterPanel .controls{grid-template-columns:minmax(235px,1.4fr) minmax(355px,1.5fr) minmax(165px,1fr);align-items:center}
+  #filterPanel :is(.event-query,.event-range){display:flex;gap:5px;align-items:center;min-width:0}
+  #filterPanel .event-query select{flex:0 0 100px}
+  #filterPanel .controls :is(.event-query,.event-range) input{flex:1;min-width:0;width:0;padding-inline:6px}
+  #filterPanel .event-range button{flex:0 0 30px;min-height:36px;border:1px solid #cddce8;background:white;color:#245c81;font:600 21px/1 system-ui;cursor:pointer;padding:0}
+  #filterPanel .event-range button:hover{background:#edf4fa}
+  #dataTable tbody td.event-food .event-food-line+.event-food-line{margin-top:3px;border-top:1px solid #10283f14;padding-top:3px}
+  @media(max-width:960px){
+    #filterPanel .controls{grid-template-columns:minmax(0,1fr)}
+    #filterPanel .event-range button{flex-basis:25px}
+    #filterPanel .controls .event-range input{font-size:12px;padding-inline:1px}
+  }
+  @media(max-width:385px){
+    #filterPanel .event-range{display:grid;grid-template-columns:32px minmax(0,1fr) 32px}
+    #filterPanel .controls .event-range input{grid-column:2;width:100%;padding-inline:6px}
+    #prevDate,#nextDate{grid-row:1/3;height:100%}
+    #nextDate{grid-column:3}
+  }
+}
+@media screen{
+  #filterPanel .controls{margin:0;padding:0}
+}
+@media screen and (min-width:981px){
+  :is(#dataTable,#previewDataTable) thead th:nth-child(6){width:16%!important}
+  :is(#dataTable,#previewDataTable) thead th:nth-child(7){width:19%!important}
+  :is(#dataTable,#previewDataTable) tbody td.event-food{width:35%!important}
+  :is(#dataTable,#previewDataTable) .event-food-line{grid-template-columns:minmax(0,16fr) minmax(0,19fr)}
+  :is(#dataTable,#previewDataTable) .event-food-line>:first-child{font-variant-numeric:tabular-nums}
+}

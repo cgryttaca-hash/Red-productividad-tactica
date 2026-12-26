@@ -55,12 +55,29 @@ function render(force=false){
 }
 function pulse(){if(!document.hidden){tick();render()}}
 $('#seasonLocal').onclick=()=>{localStorage.removeItem(storageKey('applied'));render(true)};
-observe(()=>render());
+function showStatus(){
+ const node=$('#homeNetwork'),update=$('#homeUpdate'),phase=window.__RPT_UPDATE_STATE__?.phase;
+ const network=!navigator.onLine?'Sin conexión':state.online?'En línea':state.error?'Conexión pendiente':'';
+ const text=({available:'Actualización pendiente',detected:'Nueva versión',downloading:'Descargando versión',verifying:'Verificando versión',error:'Revisar actualización'})[phase]||'';
+ if(node.textContent!==network)node.textContent=network;
+ node.hidden=!network;node.dataset.live=String(navigator.onLine&&state.online);
+ if(update.textContent!==text)update.textContent=text;
+ update.hidden=!text;
+}
+observe(()=>{showStatus();render()});
+addEventListener('rptUpdateState',showStatus);
+addEventListener('offline',showStatus);
+addEventListener('online',showStatus);
 addEventListener('storage',e=>{
  if(e.key==='rptBdayDismissed'){reminder='';render()}
  if(e.key===storageKey('applied'))render(true);
 });
 addEventListener('online',()=>render(true));
 addEventListener('pageshow',e=>{if(e.persisted)render(true)});
-document.addEventListener('visibilitychange',()=>render());
+function visibility(){
+ document.querySelector('.rpt-portal').toggleAttribute('data-suspended',document.hidden);
+ render();
+}
+document.addEventListener('visibilitychange',visibility);
+if(document.hidden)visibility();
 window.RPTPageLoad?.ready();

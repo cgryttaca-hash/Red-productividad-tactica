@@ -1,5 +1,6 @@
 import {observe,state} from './presentation-store.js';
 import {specialOn,escapeHTML as esc,dateNow,dateLabel,addDays,months} from './presentation-model.js';
+import {sourceFoodRows} from './agenda-content.js';
 import {eventISO,eventWindow} from './agenda-operations.js';
 const $=id=>document.getElementById(id);
 let focus=dateNow(),mode='month',today=dateNow(),byDay=new Map(),upcoming=[],failed=false;
@@ -18,7 +19,11 @@ function read(){
   }
   for(const list of byDay.values())list.sort((a,b)=>eventWindow(a).start-eventWindow(b).start);
  }catch{failed=true}
- upcoming=Array.from(byDay.keys()).filter(d=>d>today).sort().flatMap(d=>byDay.get(d).map(row=>({d,row}))).slice(0,6);
+ upcoming=[];
+ for(const d of Array.from(byDay.keys()).filter(d=>d>today).sort()){
+  for(const row of byDay.get(d).slice(0,6-upcoming.length))upcoming.push({d,row});
+  if(upcoming.length===6)break;
+ }
  render();
 }
 function data(day){
@@ -32,8 +37,10 @@ function info(day){
  const out=people.map(p=>`<p class="rp-mark bday">Cumpleaños · ${esc(p.name)}</p>`)
  .concat(notes.map(s=>`<div class="rp-mark date"><strong>${esc(s.title)}</strong><p>${esc(s.subtitle)}</p></div>`));
  for(const event of events){
-  const fields=Object.entries(event).filter(([k,v])=>!k.startsWith('__')&&!['HOJA_ORIGEN','foodGroups','NOMBRE DE LA EMPRESA','FECHA','HORARIO DEL EVENTO','ESCENARIO ASIGNADO'].includes(k)&&v!==null&&v!==''&&typeof v!=='object');
-  out.push(`<details class="rp-event"><summary><small>${esc(time(event))}</small><strong>${esc(label(event))}</strong><span>${esc(room(event))}</span></summary><dl>${fields.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></details>`);
+  const pairs=sourceFoodRows(event);
+  const services=pairs.length?`<dt>Horario AyB y alimentación</dt><dd>${pairs.map(item=>`<div class="rp-calendar-food"><b>${esc(item.time)}</b><span>${esc(item.description)}</span></div>`).join('')}</dd>`:'';
+  const fields=Object.entries(event).filter(([k,v])=>!k.startsWith('__')&&!(pairs.length&&['HORARIO AYB','DESCRIPCION ALIMENTACION','horarioAyB','descripcionAlimentacion'].includes(k))&&!['HOJA_ORIGEN','foodGroups','NOMBRE DE LA EMPRESA','FECHA','HORARIO DEL EVENTO','ESCENARIO ASIGNADO'].includes(k)&&v!==null&&v!==''&&typeof v!=='object');
+  out.push(`<details class="rp-event"><summary><small>${esc(time(event))}</small><strong>${esc(label(event))}</strong><span>${esc(room(event))}</span></summary><dl>${fields.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}${services}</dl></details>`);
  }
  return out.join('')||'<p class="rp-help">'+(failed?'No se pudo leer la programación guardada.':'Sin registros para esta fecha.')+'</p>';
 }
@@ -76,6 +83,12 @@ $('today').onclick=()=>choose(dateNow());
 $('pickDate').onchange=e=>choose(e.target.value);
 addEventListener('eventDataUpdated',read);
 addEventListener('storage',e=>{if(e.key==='eventData')read()});
-setInterval(()=>{const d=dateNow();if(d!==today){if(focus===today)focus=d;today=d;read()}},30000);
+function checkDate(){
+ if(document.hidden)return;
+ const d=dateNow();
+ if(d!==today){if(focus===today)focus=d;today=d;read()}
+}
+document.addEventListener('visibilitychange',checkDate);
+setInterval(checkDate,30000);
 read();observe(render);
 window.RPTPageLoad?.ready();

@@ -4,7 +4,7 @@ import {SYSTEM_VERSION} from './system-version.js';
 import {getSystemLogs} from './system-log.js';
 import {formatBogota} from './maintenance-state.js';
 import './technical-log.js';
-const $=id=>document.getElementById(id),loaded=new Map(),sections=['system','updates','activity'];let active='system';
+const $=id=>document.getElementById(id),loaded=new Map(),sections=['system','updates','activity','maintenance'];let active='system';
 function clock(){const now=new Date();$('todayLabel').textContent=now.toLocaleDateString('es-CO',{timeZone:'America/Bogota',weekday:'short',day:'2-digit',month:'short'});$('reloj').textContent=now.toLocaleTimeString('es-CO',{timeZone:'America/Bogota',hour:'2-digit',minute:'2-digit'});}
 function resource(source,style=false){if(loaded.has(source))return loaded.get(source);const task=new Promise((resolve,reject)=>{const node=document.createElement(style?'link':'script');if(style){node.rel='stylesheet';node.href=source;}else node.src=source;node.onload=resolve;node.onerror=()=>{node.remove();loaded.delete(source);reject(Error('No se pudo cargar el recurso. Comprueba la conexión y vuelve a abrir esta sección.'));};document.head.append(node);});loaded.set(source,task);return task;}
 let connections;
@@ -20,7 +20,7 @@ function renderConnections(){
 function renderLogs(){
  const target=$('technicalLogList');target.replaceChildren();const entries=getSystemLogs({limit:120}).filter(entry=>entry&&Number.isFinite(Date.parse(entry.timestamp))).sort((a,b)=>Date.parse(b.timestamp)-Date.parse(a.timestamp));
  $('logNote').textContent='Registro local de solo lectura · más reciente primero · hasta 120 entradas. No es una auditoría de servidor.';
- for(const entry of entries){const row=document.createElement('tr');for(const text of [formatBogota(entry.timestamp),entry.source,entry.level==='error'?'Error':entry.level==='warning'?'Aviso':entry.level==='success'?'Confirmado':'Información',entry.title,entry.detail]){const cell=document.createElement('td');cell.textContent=text||'—';row.append(cell);}target.append(row);}
+ for(const entry of entries){const row=document.createElement('tr');for(const text of [formatBogota(entry.timestamp),entry.source,entry.level==='error'?'Error':entry.level==='warning'?'Aviso':entry.level==='success'?'Confirmado':'Información',entry.title,[entry.detail,entry.meta?.version?'v'+entry.meta.version+' · '+(entry.meta.online?'En línea':'Sin conexión'):''].filter(Boolean).join(' · ')]){const cell=document.createElement('td');cell.textContent=text||'—';row.append(cell);}target.append(row);}
  if(!entries.length){const row=document.createElement('tr'),cell=document.createElement('td');cell.colSpan=5;cell.textContent='Todavía no hay actividad registrada en este navegador.';row.append(cell);target.append(row);}
 }
 const labels={detected:'Disponible para descargar',checking:'Comprobando actualización',current:'Sistema actualizado',available:'Actualización disponible y verificada',downloading:'Descargando y verificando',verifying:'Verificando integridad',ready:'Actualización preparada',preparing:'Actualización en preparación',activating:'Actualización en progreso',activated:'Versión activada',completed:'Actualización confirmada',error:'Error de comprobación'};
