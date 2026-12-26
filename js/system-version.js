@@ -1,6 +1,6 @@
-export const SYSTEM_VERSION = '1.0.10';
+export const SYSTEM_VERSION = '1.0.11';
 export const RELEASE_DATE = '2026-12-25';
-export const RELEASE_NAME = "Actualización sin interrupciones y alimentación alineada";
+export const RELEASE_NAME = "Comprobación de versiones cada 30 segundos";
 export const PROTECTED_MODULES = Object.freeze({
   "eventos.html": "ceeb23296a5403389003c38c2da62537be52786db1f16065f0e406f4197ef41e",
   "js/eventos.js": "ddcd89ccb84701c86b81356cbb97773c11279c9e46db24e66b29006554b91174",

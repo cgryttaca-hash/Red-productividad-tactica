@@ -88,4 +88,6 @@ assert.equal(model.nextBirthday('02-29','2026-05-12'),'2028-02-29');
 assert(!read('index.html').includes('data-rp-card="admin"'));
 assert(read('js/update-safety.js').includes('beforeprint')&&read('js/update-safety.js').includes('afterprint'));
 assert(read('js/pwa-release.js').includes('confirmed:offer.digest')&&!read('js/pwa-release.js').includes('automaticApply('));
+const updater=read('js/pwa-release.js');
+assert(updater.includes('CHECK_INTERVAL=30000')&&updater.includes('startPolling(CHECK_INTERVAL-elapsed)')&&updater.includes('checkUpdate(false,true);'));
 console.log('Verificación correcta',SYSTEM_VERSION,version,assets.length,'recursos,',links,'referencias,',js,'scripts, SDK',[...sdk][0]);

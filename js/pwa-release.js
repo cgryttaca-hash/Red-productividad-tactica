@@ -6,7 +6,7 @@ import {prepareUpdateStyles} from './update-interface.js';
 const appRoot=new URL('../',import.meta.url);
 if(!window.__RPT_PWA_STARTED__){
   window.__RPT_PWA_STARTED__=true;
-  let registration,deferredPrompt,justInstalled=false,lastCheck=0,checking,notice,switchTarget,nonce,preparingWorker,applying=false,pollTimer,offerTask,publishedRelease,lastWake=0;
+  let registration,deferredPrompt,justInstalled=false,checking,notice,switchTarget,nonce,preparingWorker,applying=false,pollTimer,offerTask,publishedRelease,lastWake=0;
   const watchedRegistrations=new WeakSet(),watchedWorkers=new WeakSet(),CHECK_INTERVAL=30000;
   const byId=id=>document.getElementById(id),read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))||fallback;}catch(_){return fallback;}};
   let preferences=read('rptUpdatePreferencesV1',{automatic:true}),state={phase:'checking',version:RELEASE_VERSION,newVersion:'',checkedAt:read('rptUpdateCheckedV42',null),online:navigator.onLine,last:read('rptLastUpdateV42',null)};
@@ -175,11 +175,19 @@ if(!window.__RPT_PWA_STARTED__){
     // updatefound puede haber ocurrido antes de resolver register().
     watchWorker(value.installing);if(value.waiting)offerUpdate();
   }
-  function startPolling(){clearInterval(pollTimer);pollTimer=setInterval(()=>checkUpdate(),CHECK_INTERVAL);}
+  function startPolling(delay=CHECK_INTERVAL){
+    clearTimeout(pollTimer);
+    pollTimer=setTimeout(()=>{
+      if(document.hidden||!navigator.onLine||checking||applying||window.RPTUpdateGuard?.locked){startPolling();return;}
+      // En cada vencimiento visible se revalida la publicación. El tiempo de
+      // respuesta anterior no debe convertir dos consultas de 30 s en una de 60.
+      checkUpdate(false,true);
+    },delay);
+  }
   async function checkUpdate(force=false,wake=false){
     if(checking)return checking;
     if(applying||window.RPTUpdateGuard?.locked)return;
-    if(!force&&(document.hidden||!navigator.onLine||(!wake&&Date.now()-lastCheck<CHECK_INTERVAL-100)))return;
+    if(!force&&(document.hidden||!navigator.onLine))return;
     // Reutiliza únicamente una comprobación correcta de esta misma versión y pestaña.
     // Comprobar manualmente, una descarga pendiente o un fallo siempre consultan la red.
     if(!force&&!wake&&registration&&!registration.waiting&&!registration.installing&&!state.failure){
@@ -187,12 +195,13 @@ if(!window.__RPT_PWA_STARTED__){
         const check=JSON.parse(sessionStorage.getItem('rptSameReleaseCheck'));
         const elapsed=Date.now()-check?.at;
         if(check?.version===RELEASE_VERSION&&elapsed>=0&&elapsed<CHECK_INTERVAL){
+          startPolling(CHECK_INTERVAL-elapsed);
           if(state.phase==='checking')update({phase:'current',checkedAt:check.at,publishedVersion:RELEASE_VERSION});
           return;
         }
       }catch{}
     }
-    lastCheck=Date.now();
+    startPolling();
     checking=(async()=>{
       if(!registration)await window.__RPT_PWA_REGISTRATION__;
       if(!registration)return;
@@ -242,5 +251,5 @@ if(!window.__RPT_PWA_STARTED__){
     if(document.hidden||!navigator.onLine||Date.now()-lastWake<500)return;
     lastWake=Date.now();checkUpdate(false,true);
   }
-  window.addEventListener('online',()=>{network();lastWake=0;wakeCheck();});window.addEventListener('offline',network);window.addEventListener('focus',()=>{installationState();wakeCheck();},{passive:true});document.addEventListener('visibilitychange',()=>{if(!document.hidden){installationState();wakeCheck();}});startPolling();window.addEventListener('pagehide',()=>{clearInterval(pollTimer);unlock();});window.addEventListener('pageshow',event=>{if(event.persisted){startPolling();lastCheck=0;navigator.serviceWorker?.getRegistration(appRoot.href).then(value=>{watchRegistration(value);checkUpdate(true);}).catch(()=>checkUpdate(true));}});network();installationState();
+  window.addEventListener('online',()=>{network();lastWake=0;wakeCheck();});window.addEventListener('offline',network);window.addEventListener('focus',()=>{installationState();wakeCheck();},{passive:true});document.addEventListener('visibilitychange',()=>{if(!document.hidden){installationState();wakeCheck();}});startPolling();window.addEventListener('pagehide',()=>{clearTimeout(pollTimer);unlock();});window.addEventListener('pageshow',event=>{if(event.persisted){startPolling();navigator.serviceWorker?.getRegistration(appRoot.href).then(value=>{watchRegistration(value);checkUpdate(true);}).catch(()=>checkUpdate(true));}});network();installationState();
 }

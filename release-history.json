@@ -6,6 +6,15 @@
   },
   "releases": [
     {
+      "version": "6.1.21",
+      "displayVersion": "1.0.11",
+      "date": "2026-12-25",
+      "title": "Comprobación de versiones cada 30 segundos",
+      "changes": [
+        "Al cambiar de pantalla se conserva el tiempo que falta para volver a comprobar. La duración de la consulta anterior ya no retrasa la siguiente."
+      ]
+    },
+    {
       "version": "6.1.20",
       "displayVersion": "1.0.10",
       "date": "2026-12-25",
