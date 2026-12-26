@@ -509,3 +509,115 @@ html.rpt-corporate-611 :is(.corp-home-title, .corp-tool-copy strong, .detail-fie
 }
 }
 }
+/* El diseño existente se mantiene intacto si la temporada no está disponible. */
+@media screen{
+ html.rpt-corporate-611[data-page="login"] body:has(.access-shell[data-login-season]){
+  background:#eff3f7;
+  background-image:radial-gradient(ellipse at 18% 86%,#dfe9f1,transparent 56%);
+  display:grid;align-items:center;min-height:100dvh;padding:clamp(20px,4vh,48px) 4vw;
+ }
+ html.rpt-corporate-611 .access-shell[data-login-season]{
+  --soft-base:color-mix(in srgb,#10283f 60%,var(--base));
+  width:100%;max-width:1152px;min-height:clamp(594px,77dvh,746px);margin:auto;overflow:hidden;
+  grid-template-columns:minmax(0,1.21fr) minmax(384px,1fr);place-items:stretch;
+  padding:0;gap:0;background:white;border-radius:24px;box-shadow:0 21px 75px #10283f16,0 3px 9px #10283f09;
+ }
+ .access-shell[data-login-season] .corp-login-intro{
+  position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;
+  width:100%;max-width:none;min-width:0;overflow:hidden;padding:clamp(29px,3.75vw,54px) clamp(32px,4vw,64px) 0;
+  color:#fff;background:radial-gradient(ellipse at 88% 57%,color-mix(in srgb,var(--base),#10283f 28%),transparent 72%),
+   linear-gradient(158deg,#0b2138 8%,var(--soft-base) 64%,var(--base));
+ }
+ .access-shell[data-login-season] .login-identity{display:flex;align-items:center;gap:13px;font-size:clamp(14px,1.4vw,18px);line-height:1.2;font-weight:690;letter-spacing:-.035em}
+ .access-shell[data-login-season] .login-identity img{background:#fff;width:42px;height:42px;border-radius:12px;padding:7px}
+ .access-shell[data-login-season] .login-greeting{margin-top:clamp(40px,7vh,80px);padding-bottom:clamp(235px,23vw,312px);max-width:100%}
+ .access-shell[data-login-season] .login-greeting small{
+  display:flex;align-items:center;gap:12px;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.19em;
+  color:color-mix(in srgb,#fff 62%,var(--shine));
+ }
+ .access-shell[data-login-season] .login-greeting small::before{content:"";width:31px;height:2px;background:var(--shine)}
+ html.rpt-corporate-611 .access-shell[data-login-season] .login-greeting h2{
+  font:720 clamp(36px,4.55vw,63px)/1.04 Inter,"Segoe UI",sans-serif;letter-spacing:-.052em;
+  color:#fff;margin:16px 0 17px;text-wrap:balance;overflow-wrap:anywhere;
+ }
+ .access-shell[data-login-season] .login-greeting p{
+  font-size:clamp(15px,1.3vw,18px);font-weight:420;line-height:1.55;letter-spacing:-.015em;
+  max-width:38ch;margin:0;color:#e9f2f9;overflow-wrap:anywhere;text-wrap:pretty;
+ }
+ .access-shell[data-login-season] .login-landscape{
+  position:absolute;z-index:-1;left:0;bottom:0;width:100%;color:var(--shine);pointer-events:none;
+  mask-image:linear-gradient(transparent,#000 25%);
+ }
+ .login-landscape svg{display:block;width:100%;height:auto}
+ html.rpt-corporate-611 .access-shell[data-login-season] .access-card{
+  min-width:0;align-self:center;padding:clamp(36px,5vw,68px);box-shadow:none;border:0;border-radius:0;
+  color:#10283f;
+ }
+ .access-shell[data-login-season] .access-card>img{display:none}
+ .access-shell[data-login-season] .access-eyebrow{color:#245c81;font-size:10px;font-weight:700;letter-spacing:.18em}
+ html.rpt-corporate-611 .access-shell[data-login-season] .access-card h1{font-size:clamp(25px,2.5vw,34px);letter-spacing:-.045em;line-height:1.12;margin:14px 0 10px}
+ html.rpt-corporate-611 .access-shell[data-login-season] #loginContext{color:#536a7c;font-size:14px;line-height:1.56;margin:0 0 27px}
+ html.rpt-corporate-611 .access-shell[data-login-season] #loginForm{gap:9px}
+ html.rpt-corporate-611 .access-shell[data-login-season] #loginForm label{font-size:13px;font-weight:600}
+ html.rpt-corporate-611 .access-shell[data-login-season] #loginForm input{
+  min-height:48px;background:#fbfcfe;border-radius:9px;border:1px solid #bfcedc;font-size:16px;
+ }
+ html.rpt-corporate-611 .access-shell[data-login-season] #loginForm input:focus{outline:3px solid #245c8121;outline-offset:1px;border-color:#245c81}
+ .access-shell[data-login-season] #password{padding-right:82px}
+ html.rpt-corporate-611 .access-shell[data-login-season] #togglePassword{font-size:12px;font-weight:580}
+ html.rpt-corporate-611 .access-shell[data-login-season] #setupConfirm label{display:block;margin-bottom:8px;color:#10283f}
+ .access-shell[inert] #loginForm button:disabled{opacity:1}
+ html.rpt-corporate-611 .access-shell[data-login-season] #loginButton{margin-top:16px;min-height:49px;border-radius:9px;font-size:14px;background:var(--soft-base)!important}
+ html.rpt-corporate-611 .access-shell[data-login-season] #loginButton:hover{background:#245c81!important}
+ .access-shell[data-login-season] .login-message{overflow-wrap:anywhere}
+}
+@media screen and (max-width:920px){
+ html.rpt-corporate-611[data-page="login"] body:has(.access-shell[data-login-season]){padding:18px}
+ html.rpt-corporate-611 .access-shell[data-login-season]{grid-template-columns:minmax(0,1fr) minmax(340px,1fr);border-radius:18px;min-height:555px}
+ html.rpt-corporate-611 .access-shell[data-login-season] .access-card{padding:30px}
+ .access-shell[data-login-season] .corp-login-intro{padding:34px 28px 0}
+ .access-shell[data-login-season] .login-greeting{padding-bottom:194px}
+}
+@media screen and (max-width:730px){
+ html.rpt-corporate-611[data-page="login"] body:has(.access-shell[data-login-season]){padding:18px 14px;display:grid;align-items:center}
+ html.rpt-corporate-611 .access-shell[data-login-season]{display:block;max-width:460px;min-height:0}
+ .access-shell[data-login-season] .corp-login-intro{display:block;padding:20px 23px 21px;min-height:158px}
+ .access-shell[data-login-season] .login-identity{font-size:14px;gap:9px}
+ .access-shell[data-login-season] .login-identity img{width:30px;height:30px;padding:5px;border-radius:8px}
+ .access-shell[data-login-season] .login-greeting{margin-top:18px;padding:0;width:61%}
+ .access-shell[data-login-season] .login-greeting small{font-size:9px;gap:7px;letter-spacing:.13em}
+ .access-shell[data-login-season] .login-greeting small::before{width:15px}
+ html.rpt-corporate-611 .access-shell[data-login-season] .login-greeting h2{margin:7px 0 0;font-size:clamp(23px,6.4vw,29px);line-height:1.1}
+ .access-shell[data-login-season] .login-greeting p{font-size:12px;line-height:1.45;margin-top:8px}
+ .access-shell[data-login-season] .login-landscape{width:80%;right:-24%;left:auto;mask-image:linear-gradient(90deg,transparent 16%,#000 53%),linear-gradient(transparent,#000 30%);mask-composite:intersect}
+ html.rpt-corporate-611 .access-shell[data-login-season] .access-card{padding:25px}
+ html.rpt-corporate-611 .access-shell[data-login-season] .access-card h1{font-size:24px;margin:0 0 7px}
+ .access-shell[data-login-season] .access-eyebrow{display:none}
+ html.rpt-corporate-611 .access-shell[data-login-season] #loginContext{margin-bottom:18px;font-size:13px}
+}
+@media screen and (max-width:730px) and (max-height:720px){
+ html.rpt-corporate-611[data-page="login"] body:has(.access-shell[data-login-season]){padding:0}
+ html.rpt-corporate-611 .access-shell[data-login-season]{border-radius:0}
+ .access-shell[data-login-season] .corp-login-intro{min-height:115px;padding:13px 20px}
+ .access-shell[data-login-season] .login-greeting{margin-top:12px}
+ .access-shell[data-login-season] .login-greeting p{display:none}
+ html.rpt-corporate-611 .access-shell[data-login-season] .access-card{padding:19px 20px}
+}
+@keyframes loginShine{50%{opacity:.45}}
+@keyframes loginDrift{50%{transform:translateY(-5px)}}
+@keyframes loginRain{0%{transform:translate(2px,-4px);opacity:.4}55%{opacity:1}100%{transform:translate(-3px,9px);opacity:.4}}
+@keyframes loginFlutter{50%{transform:translateY(-4px) rotate(3deg)}}
+@keyframes loginBurst{0%,100%{transform:scale(.91);opacity:.65}50%{transform:scale(1);opacity:1}}
+@media screen and (prefers-reduced-motion:no-preference){
+ .access-shell[data-motion=continuous]{--login-plays:infinite}
+ .access-shell[data-motion=entry]{--login-plays:1}
+ .access-shell:is([data-motion=continuous],[data-motion=entry]) .login-landscape :is(.s-drift,.s-twinkle,.s-glow,.s-rain,.s-flutter,.s-burst){
+  transform-origin:center;transform-box:fill-box;animation:var(--login-motion,loginShine) 4.8s ease-in-out var(--login-plays);
+ }
+ .login-landscape .s-drift{--login-motion:loginDrift}
+ .login-landscape .s-rain{--login-motion:loginRain}
+ .login-landscape .s-burst{--login-motion:loginBurst}
+ .login-landscape .s-flutter{--login-motion:loginFlutter}
+ .access-shell[data-intensity=soft][data-motion=continuous] .login-landscape g[class]{animation-duration:9s}
+ .access-shell[data-paused] .login-landscape g[class]{animation-play-state:paused!important}
+}

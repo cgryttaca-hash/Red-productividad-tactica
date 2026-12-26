@@ -6,6 +6,16 @@
   },
   "releases": [
     {
+      "version": "6.1.24",
+      "displayVersion": "1.0.14",
+      "date": "2026-12-26",
+      "title": "Inicio de sesión sincronizado con las doce temporadas",
+      "changes": [
+        "La pantalla de acceso presenta la temporada de Inicio, incluso con la última configuración disponible sin conexión.",
+        "Super Admin permite ver el resultado antes de publicarlo, ajustar el movimiento o recuperar el diseño original."
+      ]
+    },
+    {
       "version": "6.1.23",
       "displayVersion": "1.0.13",
       "date": "2026-12-25",

@@ -13,6 +13,18 @@ function customImage(el,item){
 import {colors,visible,enabled,seasonView,season,specialOn,dateNow,months,timerOn,photo,themeColor} from './presentation-model.js';
 import {card,tick} from './presentation-view.js';
 export const storageKey=kind=>'rptSeason106:'+kind+':'+(window.RPTNavigation?.session()?.userId||'');
+// Un puntero por navegador permite aplicar el diseño antes del ingreso sin copiar los doce meses.
+export const loginLocalKey='rptSeasonLoginApplied';
+export function readLoginLocal(version){
+ try{
+  const key=localStorage.getItem(loginLocalKey);
+  if(!key?.startsWith('rptSeason106:applied:'))return null;
+  const data=JSON.parse(localStorage.getItem(key));
+  if(data?.version!==version||!Array.isArray(data.seasons)||data.seasons.length!==12)return null;
+  const {seasons,mode,chosen,animations,seasonArt,animationMode,loginSeason,loginMotion}=data;
+  return {seasons,mode,chosen,animations,seasonArt,animationMode,loginSeason,loginMotion};
+ }catch{return null}
+}
 export function readLocal(kind,version){
  try{
   const data=JSON.parse(localStorage.getItem(storageKey(kind)));
@@ -20,10 +32,12 @@ export function readLocal(kind,version){
  }catch{return null}
 }
 export function saveLocal(kind,c,version){
- const data={version,seasons:c.seasons,chosen:c.chosen,mode:c.mode,animations:c.animations,animationMode:c.animationMode,seasonArt:c.seasonArt};
- localStorage.setItem(storageKey(kind),JSON.stringify(data));
+ const data={version,seasons:c.seasons,chosen:c.chosen,mode:c.mode,animations:c.animations,animationMode:c.animationMode,seasonArt:c.seasonArt,loginSeason:c.loginSeason!==false,loginMotion:c.loginMotion!==false};
+ const key=storageKey(kind);
+ localStorage.setItem(key,JSON.stringify(data));
+ if(kind==='applied')localStorage.setItem(loginLocalKey,key);
 }
-const days=['La programación y los servicios de tu jornada, en un solo lugar.','Nuevos comienzos, nuevos encuentros.','Celebremos los vínculos que nos unen.','Un mes para crecer juntos.','Nuevas ideas para cada encuentro.','Gracias por hacer posible cada jornada.','Tiempo de explorar nuevos horizontes.','Celebremos lo que nos une.','Aires de cambio para tus proyectos.','Cada encuentro fortalece nuestro equipo.','Una temporada llena de magia.','Encendamos las luces de fin de año.','Que cada encuentro encienda la alegría de esta Navidad.'];
+export const days=['La programación y los servicios de tu jornada, en un solo lugar.','Nuevos comienzos, nuevos encuentros.','Celebremos los vínculos que nos unen.','Un mes para crecer juntos.','Nuevas ideas para cada encuentro.','Gracias por hacer posible cada jornada.','Tiempo de explorar nuevos horizontes.','Celebremos lo que nos une.','Aires de cambio para tus proyectos.','Cada encuentro fortalece nuestro equipo.','Una temporada llena de magia.','Encendamos las luces de fin de año.','Que cada encuentro encienda la alegría de esta Navidad.'];
 const base=['#10283f',...colors];
 const tints=['#245c81','#b99b62','#dc8b55','#99ba67','#70b7b3','#dfa35c','#43acaf','#ffca36','#68c7da','#cb9855','#d48347','#c7833b','#64b99c'];
 const highlights=['#93692f','#95661f','#a04829','#35724b','#146170','#964b23','#087585','#2259a3','#14798a','#925729','#a74e21','#905825','#206955'];

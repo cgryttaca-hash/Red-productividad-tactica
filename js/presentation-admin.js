@@ -38,7 +38,7 @@ function reload(){
  if(section==='temporadas'){
   const copy=readLocal('draft',state.version);
   if(copy){draft.seasons=copy.seasons;draft.mode=copy.mode;draft.chosen=copy.chosen;
-   for(const key of ['seasonArt','animations','animationMode'])if(key in copy)draft[key]=copy[key];
+   for(const key of ['seasonArt','animations','animationMode','loginSeason','loginMotion'])if(key in copy)draft[key]=copy[key];
    message('Borrador de este navegador. Aún no se ha publicado.')}
   if(draft.mode==='manual')selected=draft.chosen;
  }
@@ -63,6 +63,9 @@ function panel(){
   return group('Configuración de la temporada',select('mode','Modo',{auto:'Automático por mes',manual:'Manual',scheduled:'Programado por fechas',off:'Desactivado'},c.mode)+select('chosen','Temporada para modo manual',nameList(),c.chosen)+
    check('seasonArt','Mostrar elementos de temporada',c.seasonArt!==false)+check('animations','Activar animaciones',c.animations!==false)+
    select('animationMode','Duración del movimiento',{entry:'Solo al ingresar',continuous:'Mientras esté en Inicio'},c.animationMode),'Con las animaciones desactivadas, la ilustración queda fija. Activa un mes para probarlo. Los demás equipos solo cambiarán al publicar.')+
+  group('Inicio de sesión',check('loginSeason','Login dinámico',c.loginSeason!==false)+check('loginMotion','Animar el Login',c.loginMotion!==false)+
+   button('previewLogin','Vista previa del Login')+button('resetLogin','Restaurar diseño original'),
+   'El acceso usa el mes, los colores y el mensaje de la temporada elegida para Inicio. El mensaje se verá antes de ingresar. Las animaciones requieren que el movimiento general esté activo.')+
   '<div class="season-picker"><h2>Los doce meses</h2>'+button('autoSeason','Volver a temporada automática')+'</div>'+grid()+'<div id="monthEditor">'+
   group('Editar temporada',select('month','Mes a editar',nameList(),selected)+input('name','Nombre',v.name,'text','required')+input('title','Mensaje principal',v.title)+input('subtitle','Mensaje secundario',v.subtitle)+range(v)+check('active','Habilitar temporada',v.active)+check('show','Mostrar en Inicio',v.show)+select('intensity','Intensidad del movimiento',{normal:'Normal',soft:'Suave'},v.intensity||'normal')+art(v),'Las fechas incluyen ambos días. Fuera del rango programado se usa el mes actual.')+'<div id="rpPreview"></div></div>';
  }
@@ -123,6 +126,19 @@ function draw(){
  if(form.elements.namedItem('image'))form.elements.namedItem('image').onchange=loadImage;
  if(section==='temporadas'){
   if(imageRef&&!img)placeImage($('rpThumb'),{imageRef});
+  bind('previewLogin',async()=>{
+   try{
+    requireControlAccess();
+    const data=build();validate(data);
+    const {previewLogin}=await import('./season-login.js');
+    await previewLogin(data);
+   }catch(e){announce(e.message,true)}
+  });
+  bind('resetLogin',()=>{
+   form.elements.loginSeason.checked=false;dirty=true;
+   form.elements.loginSeason.dispatchEvent(new Event('input',{bubbles:true}));
+   announce('Diseño original seleccionado. Puedes revisar el Login, aplicarlo aquí o publicarlo para todos.');
+  });
   observeTiles();refreshTiles(draft,selected,state.config,readLocal('applied',state.version));
   const switchMonth=(n,activate=false)=>{
    const next=build();
@@ -181,6 +197,7 @@ function build(){
  const period={start:val('start'),end:val('end')};
  if(section==='temporadas'){
   c.mode=val('mode');c.chosen=+val('chosen');c.seasonArt=on('seasonArt');c.animations=on('animations');c.animationMode=val('animationMode');
+  c.loginSeason=on('loginSeason');c.loginMotion=on('loginMotion');
   const original=c.seasons[selected-1],shown=seasonView(original);
   const unchanged=val('name')===shown.name&&val('title')===shown.title;
   if(media.color===shown.color)media.color=original.color;
