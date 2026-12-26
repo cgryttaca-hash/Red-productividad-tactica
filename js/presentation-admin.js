@@ -79,9 +79,9 @@ function panel(){
   const t=c.timer;
   return group('Año Nuevo · Hora de Colombia',select('mode','Activación del contador',modes,t.mode)+select('layout','Presentación',{wide:'Horizontal',center:'Centrada'},t.layout)+range(t,'datetime-local')+input('message','Mensaje',t.message,'text','required')+check('lock','Bloquear todos los equipos durante la cuenta',t.lock)+art(t),'En modo manual permanece activo hasta desactivarlo. El modo programado termina a la hora elegida. El bloqueo impide usar la aplicación. Solo el equipo que lo publica puede volver al panel con Ctrl + Q y su contraseña.')+'<div id="rpPreview"></div>';
  }
- if(section==='admin')return group('Administración protegida',check('visible','Mostrar el botón Super Admin',visible(c,'admin'))+check('enabled','Habilitar el acceso administrativo',enabled(c,'admin'))+select('audience','Quién ve el botón',{admin:audience.admin,owner:audience.owner},c.adminAudience),'Siempre se solicita la contraseña. Si bloqueas el panel, podrás rehabilitarlo desde este navegador propietario con Ctrl + M y tu clave.');
+ if(section==='admin')return group('Administración protegida',check('enabled','Habilitar el acceso administrativo',enabled(c,'admin')),'Acceso oculto mediante Ctrl + M. Siempre se solicita la contraseña. Si bloqueas el panel, podrás rehabilitarlo desde este navegador propietario con Ctrl + M y tu clave.');
  const home=section==='pantalla';
- const keys=home?['intro','tools','buttons','logo','banners','art','specials','birthdays','clock']:['events','minutes','mobile','calendar','admin'];
+ const keys=home?['intro','tools','buttons','logo','banners','art','specials','birthdays','clock']:['events','minutes','mobile','calendar'];
  if(!home)keys.push(...Object.keys(extraControls));
  const rows=keys.map(k=>`<div class="rp-row"><strong>${esc(controls[k]||extraControls[k])}</strong>${check('v_'+k,'Visible',visible(c,k))}${!home&&k!=='admin'&&!extraControls[k]?check('e_'+k,'Acceso',enabled(c,k)):''}</div>`).join('');
  return `<section class="rp-panel"><div class="rp-actions">${button('rpShow','Mostrar todos')+button('rpHide','Ocultar todos')}</div><p class="rp-help">${home?'Los cambios de visibilidad conservan las cuentas y permisos.':'Visible controla el botón. Acceso controla también el enlace directo. El bloqueo administrativo tiene su propio apartado.'}</p><div class="rp-list">${rows}</div>${home?image('Logotipo alternativo',c.logo):''}</section>`;
@@ -191,8 +191,8 @@ function build(){
   if(b)return items;
  }else if(section==='calendario'||section==='admin'){
   const k=section==='calendario'?'calendar':'admin';
-  c.visible[k]=on('visible');c.access[k]=on('enabled');c[k+'Audience']=val('audience');
-  if(k==='calendar')c.calendar=on('calendar');
+  c.access[k]=on('enabled');
+  if(k==='calendar'){c.visible[k]=on('visible');c.calendarAudience=val('audience');c.calendar=on('calendar');}
  }else if(section==='contador'){
   c.timer={...media,...period,mode:val('mode'),message:val('message'),layout:val('layout'),lock:on('lock')&&val('mode')!=='off',id:crypto.randomUUID(),controller:''};
  }else{

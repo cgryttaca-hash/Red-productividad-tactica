@@ -1,5 +1,5 @@
 import {state,observe,isOwner} from './presentation-store.js';
-import {visible,enabled,season,dateNow,addDays,timerOn,escapeHTML as esc,photo} from './presentation-model.js';
+import {visible,season,dateNow,addDays,timerOn,escapeHTML as esc,photo} from './presentation-model.js';
 import {tick} from './presentation-view.js';
 import {readLocal,paint,storageKey} from './season-design.js';
 const $=selector=>document.querySelector(selector),notices=$('#rpNotices');
@@ -55,11 +55,6 @@ function render(force=false){
 }
 function pulse(){if(!document.hidden){tick();render()}}
 $('#seasonLocal').onclick=()=>{localStorage.removeItem(storageKey('applied'));render(true)};
-$('[data-rp-card="admin"]').addEventListener('click',async e=>{
- e.preventDefault();
- if(!admin()||!enabled(state.config,'admin'))return;
- (await import('./admin-modal.js')).openAdministrationAccess();
-});
 observe(()=>render());
 addEventListener('storage',e=>{
  if(e.key==='rptBdayDismissed'){reminder='';render()}

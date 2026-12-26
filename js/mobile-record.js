@@ -1,20 +1,6 @@
-import {foodFields} from './food-alerts-core.js';
+export {sourceFoodRows} from './agenda-content.js';
 import {eventWindow} from './agenda-operations.js';
 
-export function sourceFoodRows(record) {
-  const pairs = [];
-  for (const {schedule, description} of foodFields(record)) {
-    if (!schedule.trim() && !description.trim()) continue;
-    const times = schedule.split('\n'), descriptions = description.split('\n');
-    if (times.length === descriptions.length) {
-      times.forEach((time, index) => pairs.push({time, description: descriptions[index]}));
-    } else {
-      // Un número desigual de líneas no establece una correspondencia por servicio.
-      pairs.push({time: schedule, description});
-    }
-  }
-  return pairs;
-}
 export function chronological(a,b) {
   const dateOrder = (a.fechaISO || '9999').localeCompare(b.fechaISO || '9999');
   return dateOrder || eventWindow(a).start - eventWindow(b).start || 0;

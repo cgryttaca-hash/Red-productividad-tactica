@@ -6,6 +6,18 @@
   },
   "releases": [
     {
+      "version": "6.1.20",
+      "displayVersion": "1.0.10",
+      "date": "2026-12-25",
+      "title": "Actualización sin interrupciones y alimentación alineada",
+      "changes": [
+        "Descarga en segundo plano y recordatorio para aplicar cuando decidas.",
+        "Sin espera fija al cambiar de versión. Protección durante la impresión.",
+        "Horarios y descripciones alineados por fila en Agenda y copia de eventos.",
+        "Acceso administrativo oculto en el inicio."
+      ]
+    },
+    {
       "version": "6.1.19",
       "displayVersion": "1.0.9",
       "date": "2026-12-21",

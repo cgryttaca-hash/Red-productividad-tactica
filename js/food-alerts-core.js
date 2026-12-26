@@ -60,13 +60,16 @@ export function parseFoodTimes(value) {
 }
 
 const foodKey=value=>normalize(value).replace(/[^A-Z0-9]/g,'');
-export function foodFields(record){
+export function foodFields(record,preserveLines=false){
   if(Array.isArray(record?.foodGroups)){const groups=record.foodGroups.filter(g=>g&&typeof g.schedule==='string'&&typeof g.description==='string').map(g=>({schedule:g.schedule,description:g.description}));if(groups.length)return groups;}
   const groups=new Map();
   for(const[key,value]of Object.entries(record||{})){
     const normalized=foodKey(key),schedule=/^(?:HORARIOS?(?:AYB|AB|ALIMENTACION)|HORARIOAYB)(\d*)$/.exec(normalized),description=/^(?:DESCRIPCION(?:DE)?ALIMENTACION|ALIMENTACION|DESCRIPCIONALIMENTOS)(\d*)$/.exec(normalized);
     if(!schedule&&!description)continue;const group=(schedule||description)[1]||'',entry=groups.get(group)||{schedule:[],description:[]};
-    const raw=schedule&&typeof value==='number'&&value>=0&&value<1?`${String(Math.round(value*1440)/60|0).padStart(2,'0')}:${String(Math.round(value*1440)%60).padStart(2,'0')}`:text(value).replace(/_x000D_|<br\s*\/?\s*>/gi,'\n').replace(/\r\n?/g,'\n');
+    // Las vistas necesitan también los renglones vacíos de los extremos.
+    // La publicación y las alertas conservan el tratamiento anterior.
+    const source=preserveLines?String(value??'').replace(/_x000D_(?:_x000A_|\r?\n)|_x000A_/gi,'\n'):text(value);
+    const raw=schedule&&typeof value==='number'&&value>=0&&value<1?`${String(Math.round(value*1440)/60|0).padStart(2,'0')}:${String(Math.round(value*1440)%60).padStart(2,'0')}`:source.replace(/_x000D_|<br\s*\/?\s*>/gi,'\n').replace(/\r\n?/g,'\n');
     const target=schedule?entry.schedule:entry.description;if(raw&&!target.includes(raw))target.push(raw);groups.set(group,entry);
   }
   return[...groups.values()].map(entry=>({schedule:entry.schedule.join('\n'),description:entry.description.join('\n')}));

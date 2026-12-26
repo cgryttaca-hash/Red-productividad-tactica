@@ -23,11 +23,15 @@ function renderLogs(){
  for(const entry of entries){const row=document.createElement('tr');for(const text of [formatBogota(entry.timestamp),entry.source,entry.level==='error'?'Error':entry.level==='warning'?'Aviso':entry.level==='success'?'Confirmado':'Información',entry.title,entry.detail]){const cell=document.createElement('td');cell.textContent=text||'—';row.append(cell);}target.append(row);}
  if(!entries.length){const row=document.createElement('tr'),cell=document.createElement('td');cell.colSpan=5;cell.textContent='Todavía no hay actividad registrada en este navegador.';row.append(cell);target.append(row);}
 }
-const labels={checking:'Comprobando actualización',current:'Sistema actualizado',available:'Actualización disponible y verificada',downloading:'Descargando y verificando',verifying:'Verificando integridad',ready:'Actualización preparada',preparing:'Actualización en preparación',activating:'Actualización en progreso',activated:'Versión activada',completed:'Actualización confirmada',error:'Error de comprobación'};
+const labels={detected:'Disponible para descargar',checking:'Comprobando actualización',current:'Sistema actualizado',available:'Actualización disponible y verificada',downloading:'Descargando y verificando',verifying:'Verificando integridad',ready:'Actualización preparada',preparing:'Actualización en preparación',activating:'Actualización en progreso',activated:'Versión activada',completed:'Actualización confirmada',error:'Error de comprobación'};
 function renderUpdates(){
  const updates=window.RPTUpdates,state=updates?.state||{};$('configuredRelease').textContent=SYSTEM_VERSION;
- $('availableRelease').textContent=state.phase==='current'?displayRelease(state.version)||SYSTEM_VERSION:displayRelease(state.newVersion)||'Pendiente de comprobación';$('technicalUpdateState').textContent=labels[state.phase]||'Pendiente de comprobación';$('technicalCheckedAt').textContent=state.checkedAt?formatBogota(state.checkedAt):'Sin comprobación registrada';
- $('automaticMode').textContent='Detección automática al iniciar, recuperar conexión y durante el uso. '+(updates?.automatic===false?'La activación automática está desactivada en las preferencias actuales.':'La activación conserva la protección de ediciones pendientes.');$('technicalUpdateError').textContent=state.phase==='error'?state.message||'La verificación no se completó. Se conserva la versión activa.':'';
+ $('availableRelease').textContent=displayRelease(state.publishedVersion)||'Pendiente de comprobación';
+ $('pendingRelease').textContent=displayRelease(state.downloadedVersion)||'—';
+ $('deviceNetwork').textContent=navigator.onLine?'Con conexión':'Sin conexión';
+ $('technicalUpdateState').textContent=labels[state.phase]||'Pendiente de comprobación';$('technicalCheckedAt').textContent=state.checkedAt?formatBogota(state.checkedAt):'Sin comprobación registrada';
+ $('automaticMode').textContent='Estado de este equipo. '+(updates?.automatic===false?'Descarga manual.':'Descarga automática.')+' Elige cuándo aplicar la versión verificada.';
+ $('technicalUpdateError').textContent=state.phase==='error'?state.message||'La verificación no se completó. Se conserva la versión activa.':'';
  const progress=$('technicalUpdateProgress'),visible=['downloading','verifying'].includes(state.phase)&&state.total>0;progress.hidden=!visible;if(visible){progress.max=state.total;progress.value=state.verified||state.done||0;}$('technicalResources').textContent=visible?`${state.verified||state.done||0} de ${state.total} recursos verificados`:'';$('checkSystemUpdate').disabled=['checking','downloading','verifying','preparing','activating'].includes(state.phase);
 }
 async function select(name,focus=false){

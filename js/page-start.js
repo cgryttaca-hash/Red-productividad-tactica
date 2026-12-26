@@ -34,16 +34,13 @@
  #rptPagePreloader .clock-hand{transform-origin:33px 33px;animation:rptHand 2.4s linear infinite}
  #rptPagePreloader .load-brand span{display:block;font:650 10px/1.6 "Segoe UI",system-ui,sans-serif;letter-spacing:.09em;color:#51677a;text-transform:uppercase}
  #rptPagePreloader .rpt-loading-text{display:block;font:600 clamp(16px,3vw,19px)/1.4 "Segoe UI",system-ui,sans-serif;color:#10283f;letter-spacing:-.02em}
- #rptPagePreloader .load-track{background:#dce4eb;height:3px;border-radius:3px;overflow:hidden}
- #rptPagePreloader .load-track::after{content:"";display:block;width:44%;height:100%;border-radius:3px;background:linear-gradient(90deg,#b99b62,#e1bd7f,#b99b62);animation:rptSlide 1.35s ease-in-out infinite}
  #rptPagePreloader .gold-help{font:400 15px/1.5 "Segoe UI",system-ui,sans-serif;text-align:center;color:#364c60;margin:0}
  #rptPagePreloader button,#rptPagePreloader a{font:650 14px/1.45 "Segoe UI",system-ui,sans-serif;color:#153c59;text-align:center;cursor:pointer}
  #rptPagePreloader button{border:0;border-radius:9px;background:#10283f;color:white;padding:12px 20px}
  #rptPagePreloader[data-error] *{animation:none}
  @keyframes rptEnter{from{opacity:0;transform:translateY(3px)}}
  @keyframes rptHand{to{transform:rotate(360deg)}}
- @keyframes rptSlide{from{transform:translateX(-102%)}to{transform:translateX(230%)}}
- @media(prefers-reduced-motion:reduce){#rptPagePreloader *,#rptPagePreloader .load-track::after{animation:none!important}}
+ @media(prefers-reduced-motion:reduce){#rptPagePreloader *{animation:none!important}}
  @media print{html > #rptPagePreloader{display:none!important}}`;
  document.head.append(sheet);
  const host=document.createElement('div');
@@ -56,11 +53,10 @@
    </svg>
    <div><span>Red de Productividad Táctica</span><strong class="rpt-loading-text"></strong></div>
   </div>
-  <span class="load-track" role="progressbar" aria-label="Cargando"></span>
   <p class="gold-help" hidden></p><button hidden type="button" id="rptPageRetry">Reintentar carga</button><a hidden id="rptPageRecover">Recuperar acceso</a>
  </div>`;
  root.append(host);
- const get=s=>host.querySelector(s),retry=get('button'),recover=get('a'),error=get('p'),title=get('strong'),track=get('.load-track');
+ const get=s=>host.querySelector(s),retry=get('button'),recover=get('a'),error=get('p'),title=get('strong');
  retry.onclick=()=>location.reload();recover.href=new URL('recuperar_acceso.htm',base);
  const guarded=()=>root.matches('.auth-pending,.maintenance-pending,.rp-wait,.mobile-redirecting');
  const label=labels[page]||'Preparando la página';
@@ -72,7 +68,7 @@
   host.toggleAttribute('data-error',problem);
   const text=problem?'La carga se interrumpió':root.matches('.auth-pending')?'Validando la sesión':value.ready&&guarded()?'Comprobando disponibilidad':value.text;
   if(title.textContent!==text)title.textContent=text;
-  track.hidden=problem;error.hidden=retry.hidden=recover.hidden=!problem;
+  error.hidden=retry.hidden=recover.hidden=!problem;
   if(error.textContent!==value.error)error.textContent=value.error;
   if(!busy){clearTimeout(deadline);deadline=null}
   else if(!deadline)deadline=setTimeout(()=>window.RPTPageLoad.fail('La carga está tardando demasiado. Puedes reintentar sin borrar los datos guardados.'),20000);

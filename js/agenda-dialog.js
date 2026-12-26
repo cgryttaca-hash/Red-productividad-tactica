@@ -1,5 +1,4 @@
-import {buildAgenda,displayDate,field,resolveEvent} from './agenda-content.js';
-import {eventFoodServices} from './food-alerts-core.js';
+import {buildAgenda,displayDate,field,resolveEvent,sourceFoodRows} from './agenda-content.js';
 import {noteState,agendaRecord,saveTemplate} from './event-notes.js';
 let modal,identity='',generator=false,previousFocus,note,initialDraft='',saving=false,promise;
 const byId=id=>document.getElementById(id),text=(record,aliases)=>field(record,aliases)||'No registrado';
@@ -24,13 +23,26 @@ function refresh(){
  const form=element('form');form.id='eventObservationForm';byId('generatedAgendaContent').replaceChildren(form);
  const general=block('Información general'),list=fields(general,[['Fecha',displayDate(field(record,['FECHA']))],['Empresa',field(record,['NOMBRE DE LA EMPRESA','EMPRESA','CLIENTE'])],['Escenario',field(record,['ESCENARIO ASIGNADO','ESCENARIO','SALON'])],['Personas',field(record,['CANTIDAD DE PERSONAS','PAX'])],['Horario del evento',field(record,['HORARIO DEL EVENTO','HORARIO'])],['Tipo de evento',field(record,['TIPO DE EVENTO','TIPO EVENTO'])],['Tipo de servicio',field(record,['MODALIDAD DE SERVICIO','MODALIDAD','TIPO DE SERVICIO'])],['Acomodación',field(record,['ACOMODACION','MONTAJE'])],['Medio de pago',field(record,['MEDIO DE PAGO','FORMA DE PAGO'])],['Estado',field(record,['ESTADO'])]]);
  for(const[label,id,key,type,max]of [['Ejecutivo','eventExecutive','name','text',300],['Correo','eventExecutiveEmail','email','email',320],['Teléfono','eventExecutivePhone','phone','tel',80]]){const term=element('dt'),lab=element('label',label);lab.htmlFor=id;term.append(lab);const detail=element('dd'),input=element('input');input.id=id;input.type=type;input.maxLength=max;input.value=note.contacts[key]||'';input.readOnly=!note.canEditContacts;input.autocomplete='off';input.setAttribute('aria-label',label);detail.append(input);list.append(term,detail);}
- const service=block('Programación de servicios'),paired=eventFoodServices(record);
+ const service=block('Programación de servicios'),paired=sourceFoodRows(record);
  if(generator&&document.documentElement.dataset.page==='agendas'){
   const wrap=element('div',undefined,'agenda-source-scroll'),table=element('table',undefined,'agenda-service-table agenda-source-services'),head=element('thead'),heading=element('tr');
   for(const label of ['HORARIO AYB','DESCRIPCION ALIMENTACION'])heading.append(element('th',label));head.append(heading);table.append(head);
-  const body=element('tbody'),row=element('tr');row.append(element('td',paired.schedule),element('td',paired.description));body.append(row);table.append(body);wrap.append(table);service.append(wrap);
+  const body=element('tbody');
+  for(const {time,description} of paired){
+   const row=element('tr');row.append(element('td',time),element('td',description));body.append(row);
+  }
+  table.append(body);wrap.append(table);service.append(wrap);
  }else{
- const table=element('table',undefined,'agenda-service-table'),head=element('thead'),heading=element('tr');for(const label of ['Hora','Alimentación o servicio','Descripción'])heading.append(element('th',label));head.append(heading);table.append(head);const body=element('tbody');for(const item of paired.services){const row=element('tr');row.append(element('td',item.originalTime),element('td',item.service||'Sin correspondencia identificable'),element('td',item.description||'—'));body.append(row);}if(!paired.services.length){const row=element('tr');row.append(element('td',paired.schedule||'Sin horario registrado'),element('td',paired.description||'Sin alimentación registrada'),element('td',''));body.append(row);}table.append(body);service.append(table);if(paired.unassigned.length)service.append(element('p','Información del origen sin horario o relación inequívoca:\n'+paired.unassigned.join('\n'),'agenda-unassigned'));
+  const table=element('table',undefined,'agenda-service-table'),head=element('thead'),heading=element('tr');
+  for(const label of ['Hora','Alimentación o servicio','Descripción'])heading.append(element('th',label));
+  head.append(heading);table.append(head);
+  const body=element('tbody');
+  for(const {time,description} of paired){
+   const match=time.match(/^\s*(\d{1,2}:\d{2}(?:\s*[ap]\.?\s*m\.?)?)\s*[-–—]?\s*(.*)$/i);
+   const row=element('tr');row.append(element('td',match?.[1]||''),element('td',match?.[2]??time),element('td',description));body.append(row);
+  }
+  if(!paired.length){const row=element('tr');row.append(element('td','Sin horario registrado'),element('td','Sin alimentación registrada'),element('td',''));body.append(row);}
+  table.append(body);service.append(table);
  }
  const activity=field(record,['DESARROLLO ACTIVIDAD','DESARROLLO DE ACTIVIDAD','PROGRAMACION']),requirements=field(record,['REQUERIMIENTOS OPERATIVOS','REQUERIMIENTOS']);if(activity||requirements)fields(block('Información complementaria'),[['Actividades registradas',activity],['Requerimientos',requirements]]);
  const observations=block('Observaciones'),label=element('label','Observación del evento');label.htmlFor='eventObservation';const textarea=element('textarea');textarea.id='eventObservation';textarea.rows=4;textarea.maxLength=12000;textarea.value=note.text;textarea.readOnly=!note.canEdit;

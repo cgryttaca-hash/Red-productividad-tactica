@@ -467,26 +467,26 @@ body:has(.filter-shell:not(.filters-collapsed)) .table-wrapper{height:calc(100vh
 #dataTable th:nth-child(3),#dataTable td:nth-child(3),
 #dataTable th:nth-child(4),#dataTable td:nth-child(4),
 #dataTable th:nth-child(5),#dataTable td:nth-child(5),
-#dataTable th:nth-child(8),#dataTable td:nth-child(8),
-#dataTable th:nth-child(9),#dataTable td:nth-child(9),
-#dataTable th:nth-child(10),#dataTable td:nth-child(10),
+#dataTable th:nth-child(8),#dataTable td.accommodation-cell,
+#dataTable th:nth-child(9),#dataTable td.service-mode-cell,
+#dataTable th:nth-child(10),#dataTable td.payment-cell,
 #previewDataTable th:nth-child(1),#previewDataTable td:nth-child(1),
 #previewDataTable th:nth-child(2),#previewDataTable td:nth-child(2),
 #previewDataTable th:nth-child(3),#previewDataTable td:nth-child(3),
 #previewDataTable th:nth-child(4),#previewDataTable td:nth-child(4),
 #previewDataTable th:nth-child(5),#previewDataTable td:nth-child(5),
-#previewDataTable th:nth-child(8),#previewDataTable td:nth-child(8),
-#previewDataTable th:nth-child(9),#previewDataTable td:nth-child(9),
-#previewDataTable th:nth-child(10),#previewDataTable td:nth-child(10){
+#previewDataTable th:nth-child(8),#previewDataTable td.accommodation-cell,
+#previewDataTable th:nth-child(9),#previewDataTable td.service-mode-cell,
+#previewDataTable th:nth-child(10),#previewDataTable td.payment-cell{
   text-align:center;
   vertical-align:middle;
 }
-#dataTable th:nth-child(6),#dataTable td:nth-child(6),
-#dataTable th:nth-child(7),#dataTable td:nth-child(7),
-#dataTable th:nth-child(11),#dataTable td:nth-child(11),
-#previewDataTable th:nth-child(6),#previewDataTable td:nth-child(6),
-#previewDataTable th:nth-child(7),#previewDataTable td:nth-child(7),
-#previewDataTable th:nth-child(11),#previewDataTable td:nth-child(11){
+#dataTable th:nth-child(6),#dataTable td.event-food,
+#dataTable th:nth-child(7),#dataTable td.desc-food,
+#dataTable th:nth-child(11),#dataTable td.obs-cell,
+#previewDataTable th:nth-child(6),#previewDataTable td.event-food,
+#previewDataTable th:nth-child(7),#previewDataTable td.desc-food,
+#previewDataTable th:nth-child(11),#previewDataTable td.obs-cell{
   text-align:left;
   vertical-align:middle;
 }
@@ -500,18 +500,18 @@ body:has(.filter-shell:not(.filters-collapsed)) .table-wrapper{height:calc(100vh
 #previewDataTable th:nth-child(4), #previewDataTable td:nth-child(4){width:12%;}
 #dataTable th:nth-child(5), #dataTable td:nth-child(5),
 #previewDataTable th:nth-child(5), #previewDataTable td:nth-child(5){width:4%;}
-#dataTable th:nth-child(6), #dataTable td:nth-child(6),
-#previewDataTable th:nth-child(6), #previewDataTable td:nth-child(6){width:12%;}
-#dataTable th:nth-child(7), #dataTable td:nth-child(7),
-#previewDataTable th:nth-child(7), #previewDataTable td:nth-child(7){width:21%;}
-#dataTable th:nth-child(8), #dataTable td:nth-child(8),
-#previewDataTable th:nth-child(8), #previewDataTable td:nth-child(8){width:6%;}
-#dataTable th:nth-child(9), #dataTable td:nth-child(9),
-#previewDataTable th:nth-child(9), #previewDataTable td:nth-child(9){width:7%;}
-#dataTable th:nth-child(10), #dataTable td:nth-child(10),
-#previewDataTable th:nth-child(10), #previewDataTable td:nth-child(10){width:7%;}
-#dataTable th:nth-child(11), #dataTable td:nth-child(11),
-#previewDataTable th:nth-child(11), #previewDataTable td:nth-child(11){width:9%;}
+#dataTable th:nth-child(6), #dataTable td.event-food,
+#previewDataTable th:nth-child(6), #previewDataTable td.event-food{width:12%;}
+#dataTable th:nth-child(7), #dataTable td.desc-food,
+#previewDataTable th:nth-child(7), #previewDataTable td.desc-food{width:21%;}
+#dataTable th:nth-child(8), #dataTable td.accommodation-cell,
+#previewDataTable th:nth-child(8), #previewDataTable td.accommodation-cell{width:6%;}
+#dataTable th:nth-child(9), #dataTable td.service-mode-cell,
+#previewDataTable th:nth-child(9), #previewDataTable td.service-mode-cell{width:7%;}
+#dataTable th:nth-child(10), #dataTable td.payment-cell,
+#previewDataTable th:nth-child(10), #previewDataTable td.payment-cell{width:7%;}
+#dataTable th:nth-child(11), #dataTable td.obs-cell,
+#previewDataTable th:nth-child(11), #previewDataTable td.obs-cell{width:9%;}
 .center-line{display:block;margin:0 auto;max-width:100%;line-height:1.16;text-align:center;}
 .multi-line-item{display:block;line-height:1.22;white-space:normal;}
 .multiline-cell{white-space:normal;}
@@ -675,23 +675,23 @@ body.preview-open{overflow:hidden;}
   #dataTable th:nth-child(3), #dataTable td:nth-child(3){width:7% !important;}
   #dataTable th:nth-child(4), #dataTable td:nth-child(4){width:12% !important;}
   #dataTable th:nth-child(5), #dataTable td:nth-child(5){width:4% !important;}
-  #dataTable th:nth-child(6), #dataTable td:nth-child(6){width:12% !important;}
-  #dataTable th:nth-child(7), #dataTable td:nth-child(7){width:20% !important;}
-  #dataTable th:nth-child(8), #dataTable td:nth-child(8){width:6% !important;}
-  #dataTable th:nth-child(9), #dataTable td:nth-child(9){width:7% !important;}
-  #dataTable th:nth-child(10), #dataTable td:nth-child(10){width:6% !important;}
-  #dataTable th:nth-child(11), #dataTable td:nth-child(11){width:13% !important;}
+  #dataTable th:nth-child(6), #dataTable td.event-food{width:12% !important;}
+  #dataTable th:nth-child(7), #dataTable td.desc-food{width:20% !important;}
+  #dataTable th:nth-child(8), #dataTable td.accommodation-cell{width:6% !important;}
+  #dataTable th:nth-child(9), #dataTable td.service-mode-cell{width:7% !important;}
+  #dataTable th:nth-child(10), #dataTable td.payment-cell{width:6% !important;}
+  #dataTable th:nth-child(11), #dataTable td.obs-cell{width:13% !important;}
   #dataTable th:nth-child(1),#dataTable td:nth-child(1),
   #dataTable th:nth-child(2),#dataTable td:nth-child(2),
   #dataTable th:nth-child(3),#dataTable td:nth-child(3),
   #dataTable th:nth-child(4),#dataTable td:nth-child(4),
   #dataTable th:nth-child(5),#dataTable td:nth-child(5),
-  #dataTable th:nth-child(8),#dataTable td:nth-child(8),
-  #dataTable th:nth-child(9),#dataTable td:nth-child(9),
-  #dataTable th:nth-child(10),#dataTable td:nth-child(10){text-align:center !important;}
-  #dataTable th:nth-child(6),#dataTable td:nth-child(6),
-  #dataTable th:nth-child(7),#dataTable td:nth-child(7),
-  #dataTable th:nth-child(11),#dataTable td:nth-child(11){text-align:left !important;}
+  #dataTable th:nth-child(8),#dataTable td.accommodation-cell,
+  #dataTable th:nth-child(9),#dataTable td.service-mode-cell,
+  #dataTable th:nth-child(10),#dataTable td.payment-cell{text-align:center !important;}
+  #dataTable th:nth-child(6),#dataTable td.event-food,
+  #dataTable th:nth-child(7),#dataTable td.desc-food,
+  #dataTable th:nth-child(11),#dataTable td.obs-cell{text-align:left !important;}
   .center-line{line-height:1.10 !important;text-align:center !important;}
   .multi-line-item{display:block !important;line-height:1.10 !important;white-space:normal !important;}
   .hl-tercer,.hl-salon{padding:0 2px !important;border-radius:4px !important;}
@@ -717,4 +717,19 @@ body{
 .table-wrapper{
     width:100%;
     overflow-x:auto;
+}
+
+/* Una fila compartida por servicio, también en la copia de vista previa. */
+:is(#dataTable,#previewDataTable) tbody td.event-food{width:33%;padding-inline:0!important;text-align:left;grid-column:1/-1}
+.event-food-line{display:grid;grid-template-columns:minmax(0,12fr) minmax(0,21fr);align-items:start;break-inside:avoid}
+.event-food .event-food-line .multi-line-item{padding-inline:6px;min-height:1lh;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
+@media screen and (max-width:980px){
+ html.rpt-corporate-611 .corp-responsive-table td.event-food::before{content:"HORARIO AYB / DESCRIPCIÓN ALIMENTACIÓN"}
+ html.rpt-corporate-611 .corp-responsive-table td.event-food .event-food-line{grid-template-columns:minmax(0,44fr) minmax(0,56fr)}
+ html.rpt-corporate-611 .corp-responsive-table td.event-food .multi-line-item{grid-column:auto;line-height:1.45}
+}
+@media print{
+ #dataTable tbody td.event-food{width:32%!important}
+ .event-food .event-food-line{grid-template-columns:minmax(0,12fr) minmax(0,20fr)}
+ .event-food .event-food-line .multi-line-item{padding-inline:2px}
 }

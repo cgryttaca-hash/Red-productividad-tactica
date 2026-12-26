@@ -68,21 +68,14 @@ function highlightText(text){
     .replace(/(salon\s*\d*|\bsalon\b)/gi, '<span class="hl-salon">$1</span>');
 }
 
-function formatMultilineCell(value){
-  const normalized = text(value)
-    .replace(/<br\s*\/?\s*>/gi, '\n')
-    .replace(/_x000D_/gi, '\n')
-    .replace(/_x000A_/gi, '\n')
-    .replace(/\r\n/g, '\n')
-    .replace(/\r/g, '\n')
-    .replace(/\u2028|\u2029/g, '\n');
-
-  if(!normalized.trim()) return '';
-
-  return normalized.split('\n').map(line => {
-    const cleanLine = line.replace(/\t+/g, ' ').replace(/\s{2,}/g, ' ').trim();
-    return `<div class="multi-line-item">${cleanLine ? escapeHtml(cleanLine) : '&nbsp;'}</div>`;
-  }).join('');
+function foodLines(schedule,description){
+  const split=value=>normalizeMultilineText(String(value??'').replace(/_x000D_(?:_x000A_|\r?\n)/gi,'\n')).split('\n');
+  const times=split(schedule),details=split(description);
+  let html='';
+  for(let i=0;i<Math.max(times.length,details.length);i++){
+    html+='<div class="event-food-line"><span class="horario-ayb multi-line-item">'+escapeHtml(times[i]||'')+'</span><span class="desc-food multi-line-item">'+escapeHtml(details[i]||'')+'</span></div>';
+  }
+  return html;
 }
 
 function normalizeMultilineText(value){
@@ -178,8 +171,7 @@ function renderTable(rows){
 <td class="event-time-cell center-wrap">${formatCenteredCell(r['HORARIO DEL EVENTO'])}</td>
 <td class="company-cell center-wrap">${formatCenteredCell(r['NOMBRE DE LA EMPRESA'])}</td>
 <td class="people-cell center-wrap">${formatCenteredCell(r['CANTIDAD DE PERSONAS'])}</td>
-<td class="horario-ayb multiline-cell">${formatMultilineCell(r['HORARIO AYB'] || '')}</td>
-<td class="desc-food multiline-cell">${formatMultilineCell(r['DESCRIPCION ALIMENTACION'] || '')}</td>
+<td colspan="2" class="event-food" aria-label="Horario AYB y descripción de alimentación">${foodLines(r['HORARIO AYB'],r['DESCRIPCION ALIMENTACION'])}</td>
 <td class="accommodation-cell center-wrap">${formatCenteredCell(r['ACOMODACION'])}</td>
 <td class="service-mode-cell center-wrap">${formatCenteredCell(r['MODALIDAD DE SERVICIO'])}</td>
 <td class="payment-cell center-wrap">${formatCenteredCell(r['MEDIO DE PAGO'])}</td>

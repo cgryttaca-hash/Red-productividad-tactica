@@ -22,7 +22,16 @@ body #pwaUpdateNotice {
   text-align: left;
   font: 500 14px/1.45 system-ui, sans-serif;
 }
-#pwaUpdateNotice #pwaUpdateDescription { flex: 1 0 100%; overflow-wrap: anywhere; }
+#pwaUpdateNotice [hidden] { display:none!important }
+#pwaUpdateNotice #pwaNoticeBody { display:flex; gap:10px; flex-wrap:wrap; max-height:65dvh; overflow:auto; width:100% }
+#pwaNoticeBody > div { flex:1 0 100%; min-width:0; overflow-wrap:anywhere; display:grid; gap:4px }
+#pwaUpdateNotice #pwaUpdateTitle { color:#f4dbab; font:650 16px/1.3 system-ui,sans-serif }
+#pwaUpdateNotice #pwaUpdateDescription { color:#dfeaf4; font-size:13px }
+body #pwaUpdateNotice[data-priority="security"] {border:2px solid #f4dbab}
+body #pwaUpdateNotice.compact {width:fit-content;max-width:calc(100% - 28px);margin-right:0;padding:0}
+body #pwaUpdateNotice #pwaReminder {border:none;max-width:100%;color:#f4dbab;white-space:normal}
+@media(max-width:385px){ #pwaUpdateNotice #pwaNoticeBody button{flex:1 1 100%} }
+
 #pwaUpdateNotice button {
   box-sizing: border-box;
   min-height: 42px;
@@ -65,13 +74,6 @@ html > #rptUpdateLock {
 #rptUpdateLock .update-identity { font: 650 10px/1.6 system-ui,sans-serif; text-transform: uppercase; color: #e2c48d; letter-spacing: .16em; margin-top: 14px; }
 #rptUpdateLock .update-lock-card h2 { margin: 17px 0 7px; font: 680 clamp(22px, 5vw, 28px)/1.2 system-ui, sans-serif; color: #fff; }
 #rptUpdateLock .update-lock-card p { margin: 0; font: 500 14px/1.5 system-ui, sans-serif; color: #d9e6f1; }
-#rptUpdateLock .update-lock-card strong {
-  display: block;
-  margin: 14px 0;
-  font: 660 clamp(25px, 7vw, 38px)/1.1 system-ui, sans-serif;
-  font-variant-numeric: tabular-nums;
-  color: #f4d89e;
-}
 #rptUpdateLock .update-spinner {
   display: inline-block;
   box-sizing: border-box;
@@ -87,7 +89,7 @@ html > #rptUpdateLock {
   #rptUpdateLock .update-spinner { animation: none; }
 }
 @media print {
-  #pwaUpdateNotice, #rptUpdateLock { display: none !important; }
+  body #pwaUpdateNotice, html > #rptUpdateLock { display: none !important; }
 }
 `;
 
@@ -109,7 +111,6 @@ export function createUpdateCover(label) {
       <span class="update-spinner" aria-hidden="true"></span>
       <div class="update-identity">Red de Productividad Táctica</div><h2>Actualizando el sistema</h2>
       <p id="updateLockTask"></p>
-      <strong id="updateCountdown" aria-hidden="true"></strong>
       <p>La aplicación se abrirá cuando la versión esté lista.</p>
     </div>`;
   const task = cover.querySelector('#updateLockTask');
