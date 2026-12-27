@@ -325,8 +325,20 @@ if(!window.__RPT_PWA_STARTED__){
         }
         if(order<=0){
           if(!registration.active&&!navigator.serviceWorker.controller)return;
-          const value=await getStatus();
-          if(!value.failure&&value.active?.verified)clearRetry();
+          let value=await getStatus();
+          const active=registration.active;
+          // La comprobación manual también revisa los archivos de la edición
+          // en uso. El sondeo ordinario solo repara si falta la marca.
+          if(order===0&&active?.state==='activated'&&!registration.waiting&&!registration.installing&&
+             (!value.active||value.active.digest===published.digest&&(force||value.failure?.version===RELEASE_VERSION))){
+            const result=await rpc(active,'RPT_RELEASE_REPAIR',{digest:published.digest});
+            if(!result.ok){if(!retryVisible)retryDownload();return}
+            value=await getStatus();
+          }
+          if(!value.failure&&value.active?.verified){
+            clearRetry();
+            if(state.failure)update({failure:null});
+          }
           if(order===0&&value.active?.version===RELEASE_VERSION&&value.active.digest!==published.digest){info('Los archivos publicados cambiaron sin cambiar el número de versión. Se conserva la versión activa; publica una versión nueva completa.',true);return;}
           if(!registration.installing)await confirmVersion(value);
           if(order===0&&value.active?.verified&&value.active.digest===published.digest)try{

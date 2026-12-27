@@ -40,6 +40,13 @@ for(const file of all){
   assert(!/(?:^|\/)(?:\.env(?:\.|$)|.*\.(?:p12|pfx|pem|key)$|.*service.account.*\.json$)/i.test(file),'Archivo privado '+file);
   if(!/\.(?:html?|m?js|css|json|webmanifest|yml|txt|svg)$/i.test(file))continue;
   const s=read(file);
+  assert(!/^[ \t]*(?:<{7,}|>{7,}|\|{7,})(?:[ \t].*)?$/m.test(s),'Conflicto de Git sin resolver en '+file);
+  if(/\.html?$/.test(file)){
+    assert(!/^[ \t]*={7,}[ \t]*$/m.test(s),'Separador de conflicto en '+file);
+    for(const token of [/<html(?:\s|>)/gi,/<head(?:\s|>)/gi,/<body(?:\s|>)/gi]){
+      assert.equal(s.match(token)?.length,1,'Documento HTML incompleto o duplicado en '+file);
+    }
+  }
   for(const pattern of secrets)assert(!pattern.test(s),'Revisar posible secreto en '+file);
   if(/\.m?js$/.test(file)){
     const mod=new vm.SourceTextModule(s,{identifier:file});

@@ -6,6 +6,16 @@
   },
   "releases": [
     {
+      "version": "6.1.26",
+      "displayVersion": "1.0.16",
+      "date": "2026-12-26",
+      "title": "Recuperación de páginas y actualización verificada",
+      "changes": [
+        "Se comprueba que las páginas pertenezcan a la misma versión.",
+        "Se recuperan archivos incompletos sin borrar datos locales ni cambiar los permisos."
+      ]
+    },
+    {
       "version": "6.1.25",
       "displayVersion": "1.0.15",
       "date": "2026-12-26",

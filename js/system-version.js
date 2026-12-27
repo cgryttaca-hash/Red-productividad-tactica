@@ -1,6 +1,6 @@
-export const SYSTEM_VERSION = '1.0.15';
+export const SYSTEM_VERSION = '1.0.16';
 export const RELEASE_DATE = '2026-12-26';
-export const RELEASE_NAME = "Mejoras de lectura, temporadas y recuperación de actualizaciones";
+export const RELEASE_NAME = "Recuperación de páginas y actualización verificada";
 export const PROTECTED_MODULES = Object.freeze({
   "eventos.html": "f1f640b9b28f76cfcfbb36ffee2c5ca306f12a09aeb30edd34ac7778623f8bcc",
   "js/eventos.js": "39380f25f3e48f537db0b406bc26bde19e287e171dcea2d0c94800bb52c82e0d",
