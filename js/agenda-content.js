@@ -1,4 +1,4 @@
-import {eventFoodServices} from './food-alerts-core.js';
+import {eventFoodServices,foodFields} from './food-alerts-core.js';
 const asText = value => value === undefined || value === null ? '' : String(value).replace(/\r\n?/g, '\n').trim();
 const normalized = value => asText(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').toUpperCase();
 const escapeHtml = value => asText(value).replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
@@ -46,6 +46,17 @@ export function executiveForEvent(record){
   };for(const key of Object.keys(result))if(/^(no registrado|sin registrar)$/i.test(result[key]))result[key]='';return result;
 }
 
+// El orden de las dos celdas se conserva incluso si se repiten horas o faltan líneas.
+export function sourceFoodRows(record){
+  const pairs=[];
+  for(const {schedule,description} of foodFields(record,true)){
+    if(!schedule.trim()&&!description.trim())continue;
+    const times=schedule.split('\n'),details=description.split('\n');
+    for(let i=0;i<Math.max(times.length,details.length);i++)
+      pairs.push({time:times[i]??'',description:details[i]??''});
+  }
+  return pairs;
+}
 export function buildAgenda(record, {sourceServices=false}={}) {
   const company = field(record, ['NOMBRE DE LA EMPRESA', 'EMPRESA', 'CLIENTE']);
   const date = field(record, ['FECHA']);
@@ -71,11 +82,19 @@ export function buildAgenda(record, {sourceServices=false}={}) {
   add('Observaciones y pendientes', [{ label: 'Observaciones operativas', value: field(record, ['OBSERVACION', 'OBSERVACIONES']) }, { label: 'Información pendiente de confirmar', value: missing.join('; ') }]);
   add('Control del evento', [{ label: 'Estado', value: field(record, ['ESTADO']) || 'No registrado' }, { label: 'Medio de pago', value: field(record, ['MEDIO DE PAGO', 'FORMA DE PAGO']) }]);
   const title = 'AGENDA OPERATIVA DEL EVENTO';
-  const text = [title, ...sections.map((section, index) => `${index + 1}. ${section.title.toUpperCase()}\n${section.entries.map(entry => `- ${entry.label}: ${entry.value.replace(/\n/g, '\n  ')}`).join('\n')}`)].join('\n\n');
+  let text = [title, ...sections.map((section, index) => `${index + 1}. ${section.title.toUpperCase()}\n${section.entries.map(entry => `- ${entry.label}: ${entry.value.replace(/\n/g, '\n  ')}`).join('\n')}`)].join('\n\n');
   let html = `<article><h1>${title}</h1>${sections.map((section, index) => `<section><h2>${index + 1}. ${escapeHtml(section.title)}</h2><dl>${section.entries.map(entry => `<dt>${escapeHtml(entry.label)}</dt><dd>${escapeHtml(entry.value).replace(/\n/g, '<br>')}</dd>`).join('')}</dl></section>`).join('')}</article>`;
   if(sourceServices){
     const cellStyle='vertical-align:top;white-space:pre-wrap;overflow-wrap:anywhere;padding:8px;text-align:left;border-bottom:1px solid #dce4eb';
-    const services=`<table style="width:100%;border-collapse:collapse;table-layout:fixed"><thead><tr><th style="${cellStyle};width:42%">HORARIO AYB</th><th style="${cellStyle}">DESCRIPCION ALIMENTACION</th></tr></thead><tbody><tr><td style="${cellStyle}">${escapeHtml(food.schedule)}</td><td style="${cellStyle}">${escapeHtml(food.description)}</td></tr></tbody></table>`;
+    const rows=sourceFoodRows(record);
+    const lines=rows.map(({time,description})=>time+'\t'+description).join('\n');
+    const services=rows.length?`<table style="width:100%;border-collapse:collapse;table-layout:fixed"><thead><tr><th style="${cellStyle};width:42%">HORARIO AYB</th><th style="${cellStyle}">DESCRIPCION ALIMENTACION</th></tr></thead><tbody>${rows.map(({time,description})=>`<tr style="break-inside:avoid"><td style="${cellStyle}">${escapeHtml(time)}</td><td style="${cellStyle}">${escapeHtml(description)}</td></tr>`).join('')}</tbody></table>`:'';
+    if(rows.length)text=[title,...sections.map((section,index)=>{
+      const items=section.entries.filter(entry=>!['Horarios A/B','Descripción de alimentos'].includes(entry.label));
+      const info=items.map(entry=>'- '+entry.label+': '+entry.value.replace(/\n/g,'\n  '));
+      if(section.title==='Programación y horarios')info.push('HORARIO AYB\tDESCRIPCION ALIMENTACION\n'+lines);
+      return [(index+1)+'. '+section.title.toUpperCase(),...info].join('\n');
+    })].join('\n\n');
     html=`<article><h1>${title}</h1>${sections.map((section,index)=>{
       const entries=section.entries.filter(entry=>!['Horarios A/B','Descripción de alimentos'].includes(entry.label));
       return `<section><h2>${index+1}. ${escapeHtml(section.title)}</h2><dl>${entries.map(entry=>`<dt>${escapeHtml(entry.label)}</dt><dd>${escapeHtml(entry.value).replace(/\n/g,'<br>')}</dd>`).join('')}</dl>${section.title==='Programación y horarios'?services:''}</section>`;

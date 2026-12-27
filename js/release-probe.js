@@ -5,7 +5,9 @@ export function compareVersions(left,right){
  return 0;
 }
 export async function readPublishedRelease(base=document.baseURI){
- const url=new URL('release.json',base);url.searchParams.set('__rpt_check',String(Date.now()));
+ const url=new URL('release.json',base);
+ // La URL cambia por intervalo para evitar un descriptor atrasado en una caché intermedia.
+ url.searchParams.set('__rpt_check',Math.floor(Date.now()/30000));
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
  try{
   const response=await fetch(url,{cache:'no-store',credentials:'same-origin',signal:controller.signal});

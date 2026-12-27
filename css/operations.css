@@ -6,7 +6,7 @@
 .op-settings button{font:600 12px/1.5 Inter,'Segoe UI',sans-serif;border:1px solid var(--op-line);background:white;color:var(--op-navy);border-radius:6px;min-height:39px;padding:9px 14px;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .op-settings :is(input,select,textarea){font:inherit;background:white;border:1px solid #bdcdd9;border-radius:5px;min-height:38px;padding:8px 10px;color:var(--op-navy);max-width:100%}
 .op-note{font-size:11px;color:var(--op-muted);line-height:1.7}
-.op-settings{margin:24px 0;padding:24px;background:white;border:1px solid var(--op-line);border-radius:10px}
+.op-settings{margin:24px 0;padding:clamp(12px,2vw,18px);background:white;border:1px solid var(--op-line);border-radius:var(--rpt-surface);box-shadow:var(--rpt-shadow)}
 .op-settings form{display:grid;gap:16px}
 .op-settings textarea{width:100%;min-height:100px}
 .op-settings h2{font-size:20px}
@@ -18,5 +18,5 @@
 .rpt-visual-610 :is(button,input,select,textarea){font-family:inherit}
 .rpt-visual-610 :is(.tool-header,.users-header,.workspace-header){border-bottom-color:var(--op-gold)}
 .op-settings :focus-visible{outline:3px solid var(--op-gold);outline-offset:3px}
-.op-settings{padding:18px}
+.op-settings fieldset{min-width:0;background:var(--rpt-bg);gap:10px 18px}
 }

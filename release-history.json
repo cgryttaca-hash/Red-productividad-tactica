@@ -6,6 +6,120 @@
   },
   "releases": [
     {
+      "version": "6.1.25",
+      "displayVersion": "1.0.15",
+      "date": "2026-12-26",
+      "title": "Mejoras de lectura, temporadas y recuperación de actualizaciones",
+      "changes": [
+        "Controles comunes y vistas adaptadas a escritorio y celular.",
+        "Escenas mensuales y disponibilidad confirmada en mantenimiento.",
+        "Reintento de descargas y comprobación de archivos antes de cambiar de versión."
+      ]
+    },
+    {
+      "version": "6.1.24",
+      "displayVersion": "1.0.14",
+      "date": "2026-12-26",
+      "title": "Inicio de sesión sincronizado con las doce temporadas",
+      "changes": [
+        "La pantalla de acceso presenta la temporada de Inicio, incluso con la última configuración disponible sin conexión.",
+        "Super Admin permite ver el resultado antes de publicarlo, ajustar el movimiento o recuperar el diseño original."
+      ]
+    },
+    {
+      "version": "6.1.23",
+      "displayVersion": "1.0.13",
+      "date": "2026-12-25",
+      "title": "Doce nuevas ilustraciones y actualizaciones con reintento automático",
+      "changes": [
+        "Temporadas distingue la selección, la vista previa y lo que se muestra en cada equipo. Puedes ajustar el movimiento.",
+        "Cada equipo comprueba la publicación, verifica los archivos y permite elegir cuándo aplicar la descarga."
+      ]
+    },
+    {
+      "version": "6.1.22",
+      "displayVersion": "1.0.12",
+      "date": "2026-12-25",
+      "title": "Agenda, Minuta y temporadas",
+      "changes": [
+        "Busca por salón o empresa y avanza por fechas. La Minuta conserva la alineación de los servicios al imprimir.",
+        "Inicio incorpora doce ilustraciones y distingue las temporadas compartidas de los borradores. Se refuerzan la lectura del Excel y la recuperación en mantenimiento."
+      ]
+    },
+    {
+      "version": "6.1.21",
+      "displayVersion": "1.0.11",
+      "date": "2026-12-25",
+      "title": "Comprobación de versiones cada 30 segundos",
+      "changes": [
+        "Al cambiar de pantalla se conserva el tiempo que falta para volver a comprobar. La duración de la consulta anterior ya no retrasa la siguiente."
+      ]
+    },
+    {
+      "version": "6.1.20",
+      "displayVersion": "1.0.10",
+      "date": "2026-12-25",
+      "title": "Actualización sin interrupciones y alimentación alineada",
+      "changes": [
+        "Descarga en segundo plano y recordatorio para aplicar cuando decidas.",
+        "Sin espera fija al cambiar de versión. Protección durante la impresión.",
+        "Horarios y descripciones alineados por fila en Agenda y copia de eventos.",
+        "Acceso administrativo oculto en el inicio."
+      ]
+    },
+    {
+      "version": "6.1.19",
+      "displayVersion": "1.0.9",
+      "date": "2026-12-21",
+      "title": "Carga y ajuste de la Minuta",
+      "changes": [
+        "Indicador de carga más discreto y apertura más rápida entre módulos.",
+        "Minuta con horarios y alimentación alineados por servicio y el mismo formato de impresión desde el botón y el teclado."
+      ]
+    },
+    {
+      "version": "6.1.18",
+      "displayVersion": "1.0.8",
+      "date": "2026-12-21",
+      "title": "Acceso a la configuración durante la pausa",
+      "changes": [
+        "Ctrl + Q abre la validación desde la pantalla de pausa de escritorio o Agenda Móvil.",
+        "Regreso directo a Contador y bloqueo global después de validar el acceso."
+      ]
+    },
+    {
+      "version": "6.1.17",
+      "displayVersion": "1.0.7",
+      "date": "2026-12-20",
+      "title": "Temporadas ilustradas y carga del sistema",
+      "changes": [
+        "Doce ilustraciones y controles de animación en Temporadas.",
+        "Indicador dorado durante el inicio y las actualizaciones.",
+        "Carga optimizada de acceso y módulos."
+      ]
+    },
+    {
+      "version": "6.1.16",
+      "displayVersion": "1.0.6",
+      "date": "2026-12-20",
+      "title": "Corrección del aviso de actualización",
+      "changes": [
+        "Preloader integrado en todas las pantallas.",
+        "Un solo aviso durante el cambio de versión."
+      ]
+    },
+    {
+      "version": "6.1.15",
+      "displayVersion": "1.0.6",
+      "date": "2026-12-20",
+      "title": "Temporadas y organización de Super Admin",
+      "changes": [
+        "Inicio con doce ambientaciones mensuales y vista previa.",
+        "Super Admin organizado en siete categorías.",
+        "Carga selectiva de imágenes de temporada."
+      ]
+    },
+    {
       "version": "6.1.14",
       "displayVersion": "1.0.5",
       "date": "2026-12-20",

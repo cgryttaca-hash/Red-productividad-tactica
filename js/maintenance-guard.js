@@ -1,11 +1,12 @@
 import {subscribe,connect} from './maintenance-client.js';
-import {isBlocked,stateOf} from './maintenance-state.js';
+import {stateOf} from './maintenance-state.js';
 const page=document.documentElement.dataset.maintenancePage||'';let current,timer,disposed=false;
 const release=()=>document.documentElement.classList.remove('maintenance-pending');
 function check(){
  clearTimeout(timer);if(disposed||!page)return;const item=current?.pages?.[page];
- if(isBlocked(item)){const query=new URLSearchParams({page,return:location.pathname.split('/').pop()||'index.html'});location.replace('mantenimiento.html?'+query);return;}
- release();if(stateOf(item)==='scheduled')timer=setTimeout(check,Math.min(2147483647,Math.max(1,Date.parse(item.startsAt)-Date.now())));
+ const status=stateOf(item);
+ if(status==='active'||status==='invalid'){const query=new URLSearchParams({page,return:location.pathname.split('/').pop()||'index.html'});location.replace('mantenimiento.html?'+query);return;}
+ release();if(status==='scheduled')timer=setTimeout(check,Math.min(2147483647,Math.max(1,Date.parse(item.startsAt)-Date.now())));
 }
 if(page&&!document.documentElement.classList.contains('auth-pending')){
  if(!window.RPTNavigation?.mobile()&&window.RPTNavigation?.session()){

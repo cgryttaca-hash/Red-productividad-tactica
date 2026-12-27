@@ -66,9 +66,10 @@ function parseEventDate(value){
   return Number.isNaN(d.getTime()) ? null : startOfDay(d);
 }
 
+const minuteDay = new Intl.DateTimeFormat('es-CO', { day:'2-digit', month:'2-digit', year:'numeric' });
 function formatDate(date){
   if(!(date instanceof Date)) return '';
-  return date.toLocaleDateString('es-CO', { day:'2-digit', month:'2-digit', year:'numeric' });
+  return minuteDay.format(date);
 }
 
 function formatLongDate(date){
@@ -87,24 +88,28 @@ function formatInputDate(date){
 function cleanMultiline(value){
   return text(value)
     .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/_x000D_/gi, '\n')
+    .replace(/_x000D_(?:_x000A_|\r?\n)/gi, '\n').replace(/_x000D_/gi, '\n')
     .replace(/_x000A_/gi, '\n')
     .replace(/\r\n/g, '\n')
     .replace(/\r/g, '\n')
     .replace(/\u2028|\u2029/g, '\n')
     .split('\n')
     .map(line => line.replace(/\t+/g, ' ').replace(/\s{2,}/g, ' ').trim())
-    .filter(Boolean)
-    .join('\n');
+    .join('\n').replace(/\n+$/, '');
 }
 
+const normalizedKeys = new WeakMap();
 function getAny(row, keys){
   for(const key of keys){
     if(row[key] !== undefined && row[key] !== null && text(row[key]).trim() !== '') return row[key];
   }
 
-  const normalizedRow = {};
-  Object.keys(row || {}).forEach(k => normalizedRow[normalize(k)] = row[k]);
+  let normalizedRow = normalizedKeys.get(row);
+  if(!normalizedRow){
+    normalizedRow = Object.create(null);
+    Object.keys(row || {}).forEach(k => normalizedRow[normalize(k)] = row[k]);
+    if(row && typeof row === 'object') normalizedKeys.set(row, normalizedRow);
+  }
 
   for(const key of keys){
     const nk = normalize(key);
@@ -211,24 +216,31 @@ function makeCell(textValue, className=''){
   return td;
 }
 
-function makeFoodScheduleCell(evento){
+// Cada servicio ocupa una fila común. Un texto largo amplía solo su propia fila.
+function makeFoodPairs(evento){
   const hasFood = !isSinAlimentacion(evento);
-  const td = document.createElement('td');
-  td.className = `food-time-cell ${hasFood ? 'has-food' : 'no-food'}`;
-  td.textContent = hasFood
-    ? (evento.horarioAyB || 'HORARIO SIN REGISTRAR').toUpperCase()
-    : 'SIN ALIMENTACIÓN';
-  return td;
-}
-
-function makeFoodDetailCell(evento){
-  const hasFood = !isSinAlimentacion(evento);
-  const td = document.createElement('td');
-  td.className = `food-detail-cell ${hasFood ? 'has-food' : 'no-food'}`;
-  td.textContent = hasFood
-    ? (evento.alimentacion || 'ALIMENTACIÓN SIN DETALLE').toUpperCase()
-    : 'NO APLICA';
-  return td;
+  const times = hasFood ? (evento.horarioAyB || 'HORARIO SIN REGISTRAR').split('\n') : ['SIN ALIMENTACIÓN'];
+  const details = hasFood ? (evento.alimentacion || 'ALIMENTACIÓN SIN DETALLE').split('\n') : ['NO APLICA'];
+  const cell = document.createElement('td');
+  cell.colSpan = 2;
+  cell.className = 'service-pairs ' + (hasFood ? 'has-food' : 'no-food');
+  cell.setAttribute('aria-label','Horario A&B y alimentación');
+  for(let i=0;i<Math.max(times.length,details.length);i++){
+    const pair = document.createElement('div');
+    pair.className = 'service-pair';
+    for(const [className,label,value] of [
+      ['service-time','Horario A&B',times[i]],
+      ['service-menu','Alimentación',details[i]]
+    ]){
+      const line=document.createElement('span');
+      line.className=className;
+      line.dataset.label=label;
+      line.textContent=(value || '').toUpperCase();
+      pair.append(line);
+    }
+    cell.append(pair);
+  }
+  return cell;
 }
 
 function splitEventTime(value){
@@ -283,7 +295,7 @@ function renderEventsTable(rows){
   rows.forEach(evento => {
     const tr = document.createElement('tr');
     const horas = splitEventTime(evento.horario || '');
-    const rangoHorario = [horas.inicio, horas.final].filter(Boolean).join(' – ') || 'No registra';
+    const rangoHorario = [horas.inicio, horas.final].filter(Boolean).map(h => h.replace(/ (A\.?M\.?|P\.?M\.?)$/i, '\u00a0$1')).join(' – ') || 'No registra';
     tr.append(
       makeCell(formatDate(evento.fecha) || 'No registra', 'date-cell'),
       makeCell(evento.empresa || 'Evento sin empresa', 'company-cell'),
@@ -293,8 +305,7 @@ function renderEventsTable(rows){
       makeCell(evento.modalidadServicio || 'No registra', 'service-mode-cell'),
       makeCell(`${evento.pax || 0}`, 'pax-cell'),
       makeCell(evento.medioPago || 'No registra', 'payment-cell'),
-      makeFoodScheduleCell(evento),
-      makeFoodDetailCell(evento)
+      makeFoodPairs(evento)
     );
     tbody.appendChild(tr);
   });
@@ -367,9 +378,9 @@ function renderMinute(){
 
   tomorrowEvents = minuteEventsForDate(allEvents, targetDate);
 
-  const segundo = tomorrowEvents.filter(e => e.piso === 'segundo').sort(sortForMinute);
+  const segundo = tomorrowEvents.filter(e => e.piso === 'segundo');
   const zona = tomorrowEvents.filter(e => e.piso === 'zona').sort(sortForMinute);
-  const tercero = tomorrowEvents.filter(e => e.piso === 'tercero' || e.piso === 'zona').sort(sortForMinute);
+  const tercero = tomorrowEvents.filter(e => e.piso === 'tercero' || e.piso === 'zona');
 
   renderFloor(segundo, 'listaSegundo');
   renderFloor(tercero, 'listaTercero');
@@ -400,9 +411,12 @@ function renderMinute(){
   }
 }
 
+let lastEventData;
 function loadFromEventStorage(showMessage=false){
   const stored = localStorage.getItem(STORAGE_EVENTOS);
 
+  if(stored === lastEventData && !showMessage) return stored !== null;
+  lastEventData = stored;
   if(!stored){
     allEvents = [];
     renderMinute();
@@ -526,6 +540,7 @@ function createMinutePrintSnapshot(dateISO, generatedAt=Date.now()){
 
 window.RPTMinuteExport = Object.freeze({snapshot:createMinutePrintSnapshot, notify:showToast});
 
+window.addEventListener('beforeprint',preparePrintFit);
 window.addEventListener('afterprint', () => {
   document.body.classList.remove('printing-events', 'print-compact', 'print-dense', 'print-ultra');
 });

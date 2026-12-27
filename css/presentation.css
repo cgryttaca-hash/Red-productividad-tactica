@@ -1,6 +1,6 @@
 @font-face{font-family:RPTInter;src:url(../assets/operations/inter-latin.woff2) format("woff2");font-weight:100 900;font-display:swap}
 html.rpt-corporate-611 body [data-rp-hidden],html.rpt-corporate-611 body.rp-page [hidden]{display:none!important}
-.rp-page,.rp-banner,.rp-birthday{--rp-ink:#122e44;--rp-blue:#153d5b;--rp-line:#d9e3ec;--rp-muted:#516a80;font-family:RPTInter,Arial,sans-serif}
+.rp-page,.rp-banner,.rp-birthday{--rp-ink:var(--rpt-ink,#10283f);--rp-blue:var(--rpt-blue,#245c81);--rp-line:var(--rpt-line,#d3dfe7);--rp-muted:var(--rpt-muted,#50667a);font-family:RPTInter,Arial,sans-serif}
 html.rpt-corporate-611 body.rp-page{margin:0;min-height:100vh;background:#f4f7fa;color:var(--rp-ink);font:14px/1.5 RPTInter,Arial,sans-serif}
 .rp-page *,.rp-banner *,.rp-birthday *{box-sizing:border-box}
 .rp-wrap{width:min(1120px,calc(100% - 40px));margin:28px auto 56px}
@@ -92,7 +92,7 @@ html.rpt-corporate-611 body.rp-pausa{display:grid;place-items:center;padding:24p
 #rpGrid.weekly button strong{min-width:60px}
 #rpGrid.weekly small{text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
 #rpGrid button.other{color:#788b9b;background:#f9fbfd}
-#rpGrid button.today{border-color:#ae7820;box-shadow:inset 0 0 0 1px #ae7820}
+#rpGrid button.today{background:#fffaee;border-color:#ae7820;box-shadow:inset 0 0 0 1px #ae7820}
 #rpGrid button[aria-pressed=true]{color:white;background:var(--rp-blue);border-color:var(--rp-blue)}
 #rpGrid button span{display:flex;gap:3px;flex-wrap:wrap}
 #rpGrid i,.rp-mark,.rp-key span:before{font:600 11px/1.4 RPTInter,Arial,sans-serif;background:#d9eaf8;color:#174e77;border-radius:5px;padding:2px 6px}
@@ -123,3 +123,34 @@ html.rpt-corporate-611 body.rp-pausa #pauseView .rp-pause-note{color:#e4edf7!imp
 .rp-page .rp-cal-bar h2{min-width:96px}
 .rp-page .rp-row strong,.rp-page .rp-event strong{overflow-wrap:anywhere}
 @media(max-width:420px){.rp-page .rp-switch{font-size:12px}.rp-page .rp-row{justify-content:flex-start}.rp-page .rp-row>div{flex-basis:100%}}
+.rp-event[open] summary{border-inline-start:3px solid #245c81;padding-left:10px}
+.rp-event .rp-calendar-food{display:grid;grid-template-columns:41fr 59fr;gap:8px;border-top:1px solid var(--rp-line);padding-block:6px;font-size:13px;min-height:1lh;line-height:1.4;white-space:pre-wrap}
+.rp-calendar-food b{color:#245c81;font-weight:650}
+.rp-event .rp-calendar-food>*{min-width:0;overflow-wrap:anywhere}
+#rpGrid button[data-day]:focus-visible,.rp-event summary:focus-visible{outline:2px solid #245c81;outline-offset:2px}
+@media screen{
+ .rp-page .rp-wrap .rp-panel{border:1px solid var(--rp-line);border-radius:var(--rpt-surface);box-shadow:var(--rpt-shadow)}
+ .rp-wrap .rp-heading h1{font-size:var(--rpt-title);letter-spacing:-.03em}
+ .rp-wrap .rp-heading{border-bottom:1px solid var(--rp-line);padding-bottom:var(--rpt-md)}
+ .rp-wrap .rp-cal-bar{gap:8px 10px}
+ .rp-wrap .rp-list .rp-row{padding-block:10px;border-bottom:1px solid var(--rp-line)}
+ .rp-wrap .rp-switch{line-height:1.5}
+ .rp-wrap .rp-media img,.rp-birthday>img{outline:2px solid white;box-shadow:0 0 0 3px #b99b6270}
+ .rp-birthday{border-color:var(--rp-line);border-left:3px solid var(--rpt-gold);background:linear-gradient(105deg,#fff9ed,white 80%);box-shadow:var(--rpt-shadow)}
+ .rp-birthday button{min-width:40px;min-height:40px}
+ #rpGrid button,.rp-upcoming button,.rp-numbers{font-variant-numeric:tabular-nums}
+ #rpGrid.monthly>b{color:var(--rp-blue);background:var(--rpt-soft);border-radius:6px}
+ #rpGrid.weekly button{border-inline-start:3px solid var(--rp-blue);padding-inline:12px}
+ .rp-page .rp-event{border-inline-start:3px solid var(--rp-blue);padding-inline-start:12px;overflow-wrap:anywhere}
+ .rp-cal-layout .rp-key{line-height:1.5}
+ @media(max-width:540px){
+  .rp-cal-layout #rpGrid.monthly button{min-width:0}
+  #rpGrid.monthly i{padding-inline:3px;max-width:100%;overflow-wrap:anywhere}
+  .rp-wrap .rp-media>*{max-width:100%;min-width:0}
+ }
+}
+@media screen{
+ .rp-pausa .service-scene{position:fixed;inset:0;pointer-events:none;overflow:hidden;opacity:.35;mask-image:linear-gradient(black,transparent 66%)}
+ .rp-pausa .service-scene svg{width:100%;height:auto;display:block}
+ .rp-pausa #pauseView{position:relative;max-width:100%;min-width:0}
+}

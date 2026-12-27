@@ -11,7 +11,12 @@ function notify(message, error = false) { window.RPTMinuteExport?.notify(message
 
 function minuteText(snapshot){
  const content=node=>[...node.childNodes].map(child=>child.nodeType===Node.TEXT_NODE?child.textContent:child.nodeName==='BR'?'\n':content(child)+(/^(DIV|P|LI)$/.test(child.nodeName)?'\n':'')).join('').trim();
- const sections=[];for(const[id,title]of [['listaSegundo','SEGUNDO PISO'],['listaTercero','TERCER PISO'],['tbodyCoworking','COWORKING']]){const source=snapshot.node.querySelector('#'+id);if(!source)continue;const rows=[...source.querySelectorAll('tr')];sections.push(title+'\n'+(rows.length?rows.map(row=>[...row.querySelectorAll('th,td')].map(content).join(' | ')).join('\n'):'Sin registros.'));}return 'MINUTA · '+window.RPTMinuteTime.displayDate(snapshot.dateISO)+'\n\n'+sections.join('\n\n');
+ // Conserva las dos columnas del texto compartido y las líneas del Excel.
+ const rowText=row=>[...row.cells].flatMap(cell=>{
+   if(!cell.classList.contains('service-pairs'))return [content(cell).replace(/\u00a0/g,' ')];
+   return ['.service-time','.service-menu'].map(key=>[...cell.querySelectorAll(key)].map(line=>line.textContent).join('\n').replace(/\n+$/,''));
+ }).join(' | ');
+ const sections=[];for(const[id,title]of [['listaSegundo','SEGUNDO PISO'],['listaTercero','TERCER PISO'],['tbodyCoworking','COWORKING']]){const source=snapshot.node.querySelector('#'+id);if(!source)continue;const rows=[...source.querySelectorAll('tr')];sections.push(title+'\n'+(rows.length?rows.map(rowText).join('\n'):'Sin registros.'));}return 'MINUTA · '+window.RPTMinuteTime.displayDate(snapshot.dateISO)+'\n\n'+sections.join('\n\n');
 }
 function fallback(){let link=document.getElementById('minuteShareFallback');if(!link){link=document.createElement('a');link.id='minuteShareFallback';link.target='rpt-minute-share';link.textContent='Abrir la vista para compartir la Minuta';link.className='minute-share-fallback';document.getElementById('printRoot').before(link);link.addEventListener('click',()=>{if(busy)return;prepareShare(link.hash.slice(1));});}link.href='./minuta_compartir.html#'+crypto.randomUUID();link.hidden=false;}
 

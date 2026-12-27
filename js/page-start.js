@@ -1,49 +1,93 @@
-(function(){
+// El indicador pertenece al documento, fuera del body que ocultan los controles de acceso.
+(()=>{
  if(window.RPTPageLoad)return;
- const page=document.documentElement.dataset.page||location.pathname.split('/').pop().replace('.html','')||'index';
- const labels={login:'Validando acceso',index:'Preparando centro operativo',eventos:'Cargando Agenda de Eventos',minuta:'Cargando Minuta',agenda_movil:'Cargando Agenda Móvil',administracion:'Validando acceso administrativo'};
- let value={page,text:labels[page]||'Preparando página',ready:false,error:'',warnings:[]},deadline;
- const guarded=()=>document.documentElement.matches('.auth-pending,.maintenance-pending');
- const notify=()=>{paint();window.dispatchEvent(new CustomEvent('rptPageLoadChanged',{detail:value}));};
- function armDeadline(){clearTimeout(deadline);if(value.ready&&!guarded())return;deadline=setTimeout(()=>{
-  if(value.ready&&!guarded())return;
-  window.RPTPageLoad.fail('La página no terminó de iniciar. Puedes reintentar o abrir Recuperar acceso; tus datos guardados se conservan.');
- },20000);}
- window.RPTPageLoad=Object.freeze({get state(){return value;},ready(){
-  value={...value,ready:true,error:''};notify();armDeadline();
- },fail(text='No fue posible preparar esta página. Puedes reintentar o recuperar el acceso.'){
-  clearTimeout(deadline);value={...value,ready:false,error:String(text)};notify();
- }});
- // Un recurso opcional no invalida un controlador que sí terminó de iniciar.
+ const base=new URL('../',document.currentScript.src);
+ const root=document.documentElement;
+ const page=root.dataset.page||(location.pathname.includes('/consulta/')?'consulta':location.pathname.split('/').pop().replace('.html','')||'index');
+ // Se registra antes del arranque de los módulos, incluso en la aplicación instalada.
+ addEventListener('keydown',e=>{
+  if(!e.ctrlKey||e.altKey||e.shiftKey||e.metaKey||!(e.code==='KeyQ'||e.key?.toLowerCase()==='q'))return;
+  const pause=page==='pausa';
+  if(!pause&&!window.RPTPresentation?.paused?.()){
+   if(page!=='login')return;
+   try{if(!JSON.parse(localStorage.getItem('rptSharedScreenV1'))?.config?.timer?.lock)return}catch{return}
+  }
+  e.preventDefault();e.stopImmediatePropagation();
+  if(e.repeat)return;
+  if(pause){
+   if(window.RPTPresentation?.requestControl)window.RPTPresentation.requestControl();
+   else window.rptControlRequested=true;
+   return;
+  }
+  // Abrir aparte conserva el trabajo de la pantalla actual y separa el contexto móvil.
+  window.open(new URL('pausa.html#validar',base).href,'_blank','noopener,noreferrer');
+ },true);
+ const labels={login:'Preparando el acceso',index:'Preparando el centro operativo',eventos:'Cargando Agenda de Eventos',minuta:'Preparando la Minuta',agenda_movil:'Abriendo Agenda Móvil',administracion:'Abriendo la administración',informacion:'Consultando información',control:'Abriendo las herramientas',calendario:'Preparando el calendario',consulta:'Preparando la consulta',pausa:'Comprobando disponibilidad',minuta_compartir:'Preparando la vista previa',usuarios:'Cargando usuarios',recuperacion:'Comprobando la versión'};
+ const explicit=new Set(['login','index','eventos','minuta','agenda_movil','administracion','informacion','control','calendario','consulta']);
+ const sheet=document.createElement('style');
+ sheet.textContent=`
+ html > #rptPagePreloader{box-sizing:border-box;position:fixed;inset:0;z-index:95000;display:grid!important;place-items:center;padding:22px;overflow:auto;background:#f5f8fb;color:#10283f;font:500 14px/1.45 "Segoe UI",system-ui,sans-serif;visibility:visible}
+ html > #rptPagePreloader[hidden],#rptPagePreloader [hidden]{display:none!important}
+ #rptPagePreloader .load-content{width:min(100%,324px);display:grid;gap:16px;animation:rptEnter .18s ease-out .16s backwards}
+ #rptPagePreloader .load-brand{display:flex;align-items:center;justify-content:center;gap:14px}
+ #rptPagePreloader svg{width:49px;height:49px;flex:none}
+ #rptPagePreloader .clock-hand{transform-origin:33px 33px;animation:rptHand 2.4s linear infinite}
+ #rptPagePreloader .load-brand span{display:block;font:650 10px/1.6 "Segoe UI",system-ui,sans-serif;letter-spacing:.09em;color:#51677a;text-transform:uppercase}
+ #rptPagePreloader .rpt-loading-text{display:block;font:600 clamp(16px,3vw,19px)/1.4 "Segoe UI",system-ui,sans-serif;color:#10283f;letter-spacing:-.02em}
+ #rptPagePreloader .gold-help{font:400 15px/1.5 "Segoe UI",system-ui,sans-serif;text-align:center;color:#364c60;margin:0}
+ #rptPagePreloader button,#rptPagePreloader a{font:650 14px/1.45 "Segoe UI",system-ui,sans-serif;color:#153c59;text-align:center;cursor:pointer}
+ #rptPagePreloader button{border:0;border-radius:9px;background:#10283f;color:white;padding:12px 20px}
+ #rptPagePreloader[data-error] *{animation:none}
+ @keyframes rptEnter{from{opacity:0;transform:translateY(3px)}}
+ @keyframes rptHand{to{transform:rotate(360deg)}}
+ @media(prefers-reduced-motion:reduce){#rptPagePreloader *{animation:none!important}}
+ @media print{html > #rptPagePreloader{display:none!important}}`;
+ document.head.append(sheet);
+ const host=document.createElement('div');
+ host.id='rptPagePreloader';host.setAttribute('role','status');host.setAttribute('aria-live','polite');
+ host.innerHTML=`<div class="load-content">
+  <div class="load-brand">
+   <svg viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" aria-hidden="true">
+    <g stroke="#10283f"><path d="M17 39H8a4 4 0 0 1-4-4V11a4 4 0 0 1 4-4h25a4 4 0 0 1 4 4v6M4 16h33M12 3v8M29 3v8M11 23h3M20 23h1M11 30h3"/></g>
+    <g stroke="#b99b62"><circle cx="33" cy="33" r="11"/><path d="M33 33l4 2"/><path class="clock-hand" d="M33 33v-7"/></g>
+   </svg>
+   <div><span>Red de Productividad Táctica</span><strong class="rpt-loading-text"></strong></div>
+  </div>
+  <p class="gold-help" hidden></p><button hidden type="button" id="rptPageRetry">Reintentar carga</button><a hidden id="rptPageRecover">Recuperar acceso</a>
+ </div>`;
+ root.append(host);
+ const get=s=>host.querySelector(s),retry=get('button'),recover=get('a'),error=get('p'),title=get('strong');
+ retry.onclick=()=>location.reload();recover.href=new URL('recuperar_acceso.htm',base);
+ const guarded=()=>root.matches('.auth-pending,.maintenance-pending,.rp-wait,.mobile-redirecting');
+ const label=labels[page]||'Preparando la página';
+ let value={page,text:label,ready:false,error:'',warnings:[]},deadline,parsed=document.readyState!=='loading';
+ function paint(){
+  const problem=!!value.error;
+  const busy=!problem&&(!parsed||!value.ready||guarded());
+  host.hidden=!busy&&!problem;
+  host.toggleAttribute('data-error',problem);
+  const text=problem?'La carga se interrumpió':root.matches('.auth-pending')?'Validando la sesión':value.ready&&guarded()?'Comprobando disponibilidad':value.text;
+  if(title.textContent!==text)title.textContent=text;
+  error.hidden=retry.hidden=recover.hidden=!problem;
+  if(error.textContent!==value.error)error.textContent=value.error;
+  if(!busy){clearTimeout(deadline);deadline=null}
+  else if(!deadline)deadline=setTimeout(()=>window.RPTPageLoad.fail('La carga está tardando demasiado. Puedes reintentar sin borrar los datos guardados.'),20000);
+ }
+ function set(changes){value={...value,...changes};paint();window.dispatchEvent(new CustomEvent('rptPageLoadChanged',{detail:value}))}
+ window.RPTPageLoad=Object.freeze({get state(){return value},begin(text){set({text,ready:false,error:''})},ready(){set({ready:true,error:'',text:label})},fail(text='No se pudo iniciar la página. Puedes reintentar o recuperar el acceso.'){set({ready:false,error:String(text)})}});
  function warning(event){
   const node=event.target,resource=node?.src||node?.href;
   let name='Un proceso secundario no terminó correctamente.';
-  if(resource)try{name='No se pudo cargar '+new URL(resource,location.href).pathname.split('/').pop()+'.';}catch(_){}
+  if(resource)try{name='No se pudo cargar '+new URL(resource,location.href).pathname.split('/').pop()+'.'}catch{}
   value={...value,warnings:[...value.warnings,name].slice(-5)};
   window.dispatchEvent(new CustomEvent('rptPageResourceWarning',{detail:{message:name}}));
  }
  window.addEventListener('error',warning,true);window.addEventListener('unhandledrejection',warning);
- const explicit=new Set(['login','index','eventos','minuta','agenda_movil','administracion','informacion']);
- function loaded(){if(!explicit.has(page))window.RPTPageLoad.ready();paint();}
- function paint(){
-  if(!document.body)return;
-  let host=document.getElementById('rptPagePreloader');
-  if(!host){host=document.createElement('div');host.id='rptPagePreloader';host.setAttribute('role','status');host.setAttribute('aria-live','polite');document.documentElement.append(host);}
-  if(host.dataset.enhanced)return;
-  Object.assign(host.style,{position:'fixed',inset:'0',zIndex:'95000',background:'#10283f',color:'#fff',padding:'24px',font:'16px/1.6 Segoe UI,Arial,sans-serif'});
-  host.hidden=value.ready&&!value.error&&!guarded();host.style.display=host.hidden?'none':'grid';host.style.placeItems='center';host.replaceChildren();
-  const content=document.createElement('div');content.className='rpt-loading-content';
-  const label=document.createElement('strong');label.className='rpt-loading-text';label.textContent=value.text;content.append(label);
-  if(value.error){
-   const error=document.createElement('p');error.className='rpt-loading-error';error.textContent=value.error;
-   const button=document.createElement('button');button.id='rptPageRetry';button.type='button';button.textContent='Reintentar carga';button.addEventListener('click',()=>location.reload());
-   const link=document.createElement('a');link.id='rptPageRecover';link.href='recuperar_acceso.htm';link.textContent='Recuperar acceso';link.style.color='#f2d7a5';
-   content.append(error,button,link);
-  }
-  host.append(content);
- }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',loaded,{once:true});else loaded();
- const guards=new MutationObserver(()=>{paint();if(value.ready&&!guarded())clearTimeout(deadline);});guards.observe(document.documentElement,{attributes:true,attributeFilter:['class']});armDeadline();
- window.addEventListener('pagehide',()=>{clearTimeout(deadline);guards.disconnect();});
- window.addEventListener('pageshow',event=>{if(event.persisted){guards.observe(document.documentElement,{attributes:true,attributeFilter:['class']});armDeadline();paint();}});
+ const guards=new MutationObserver(paint);
+ function watch(){guards.observe(root,{attributes:true,attributeFilter:['class']});paint()}
+ function loaded(){parsed=true;if(!explicit.has(page))window.RPTPageLoad.ready();else paint()}
+ watch();
+ if(parsed)loaded();else document.addEventListener('DOMContentLoaded',loaded,{once:true});
+ addEventListener('pagehide',()=>{clearTimeout(deadline);deadline=null;guards.disconnect()});
+ addEventListener('pageshow',e=>{if(e.persisted)watch()});
 })();

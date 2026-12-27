@@ -45,9 +45,11 @@ function normalizeEstado(v){
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
+const eventDateLabel = new Intl.DateTimeFormat('es-ES',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'});
+const roomOrder = new Intl.Collator('es',{sensitivity:'base',numeric:true});
 function formatDate(d){
   if(!(d instanceof Date)) return '';
-  return d.toLocaleDateString('es-ES',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'});
+  return Number.isFinite(d.getTime()) ? eventDateLabel.format(d) : 'Invalid Date';
 }
 
 function escapeHtml(s){
@@ -66,21 +68,14 @@ function highlightText(text){
     .replace(/(salon\s*\d*|\bsalon\b)/gi, '<span class="hl-salon">$1</span>');
 }
 
-function formatMultilineCell(value){
-  const normalized = text(value)
-    .replace(/<br\s*\/?\s*>/gi, '\n')
-    .replace(/_x000D_/gi, '\n')
-    .replace(/_x000A_/gi, '\n')
-    .replace(/\r\n/g, '\n')
-    .replace(/\r/g, '\n')
-    .replace(/\u2028|\u2029/g, '\n');
-
-  if(!normalized.trim()) return '';
-
-  return normalized.split('\n').map(line => {
-    const cleanLine = line.replace(/\t+/g, ' ').replace(/\s{2,}/g, ' ').trim();
-    return `<div class="multi-line-item">${cleanLine ? escapeHtml(cleanLine) : '&nbsp;'}</div>`;
-  }).join('');
+function foodLines(schedule,description){
+  const split=value=>normalizeMultilineText(String(value??'').replace(/_x000D_(?:_x000A_|\r?\n)/gi,'\n')).split('\n');
+  const times=split(schedule),details=split(description);
+  let html='';
+  for(let i=0;i<Math.max(times.length,details.length);i++){
+    html+='<div class="event-food-line"><span class="horario-ayb multi-line-item">'+escapeHtml(times[i]||'')+'</span><span class="desc-food multi-line-item">'+escapeHtml(details[i]||'')+'</span></div>';
+  }
+  return html;
 }
 
 function normalizeMultilineText(value){
@@ -147,6 +142,7 @@ function checkColorDate(){
       paintEventDate(tr, now.day);
     }
     coloredDay = now.day;
+    if(dataRows.length && currentFilter === 'Actuales') applyFilters();
   }
   midnightTimer = setTimeout(checkColorDate, dayLength - now.elapsed + 1);
 }
@@ -161,6 +157,20 @@ function renderTable(rows){
 
   const today = colombianTime(new Date()).day;
   coloredDay = today;
+  const fragment = document.createDocumentFragment();
+  // Reutilizar únicamente el texto escapado durante este dibujo de la tabla.
+  // Al cambiar un filtro o el Excel se descarta todo el mapa.
+  const normalCells=new Map(),scenarios=new Map(),dates=new Map();
+  const cell=(value,highlight=false)=>{
+    const cache=highlight?scenarios:normalCells;
+    if(!cache.has(value))cache.set(value,formatCenteredCell(value,highlight));
+    return cache.get(value);
+  };
+  const dateCell=date=>{
+    const key=date instanceof Date?date.getTime():null;
+    if(!dates.has(key))dates.set(key,cell(formatDate(date)));
+    return dates.get(key);
+  };
   rows.forEach(r => {
     const tr = document.createElement('tr');
     const eventDay = eventDayForColor(r);
@@ -170,20 +180,20 @@ function renderTable(rows){
     }
 
     tr.innerHTML = `
-<td class="date-cell center-wrap">${formatCenteredCell(formatDate(r.FECHA))}</td>
-<td class="scenario-cell center-wrap">${formatCenteredCell(r['ESCENARIO ASIGNADO'], true)}</td>
-<td class="event-time-cell center-wrap">${formatCenteredCell(r['HORARIO DEL EVENTO'])}</td>
-<td class="company-cell center-wrap">${formatCenteredCell(r['NOMBRE DE LA EMPRESA'])}</td>
-<td class="people-cell center-wrap">${formatCenteredCell(r['CANTIDAD DE PERSONAS'])}</td>
-<td class="horario-ayb multiline-cell">${formatMultilineCell(r['HORARIO AYB'] || '')}</td>
-<td class="desc-food multiline-cell">${formatMultilineCell(r['DESCRIPCION ALIMENTACION'] || '')}</td>
-<td class="accommodation-cell center-wrap">${formatCenteredCell(r['ACOMODACION'])}</td>
-<td class="service-mode-cell center-wrap">${formatCenteredCell(r['MODALIDAD DE SERVICIO'])}</td>
-<td class="payment-cell center-wrap">${formatCenteredCell(r['MEDIO DE PAGO'])}</td>
+<td class="date-cell center-wrap">${dateCell(r.FECHA)}</td>
+<td class="scenario-cell center-wrap">${cell(r['ESCENARIO ASIGNADO'], true)}</td>
+<td class="event-time-cell center-wrap">${cell(r['HORARIO DEL EVENTO'])}</td>
+<td class="company-cell center-wrap">${cell(r['NOMBRE DE LA EMPRESA'])}</td>
+<td class="people-cell center-wrap">${cell(r['CANTIDAD DE PERSONAS'])}</td>
+<td colspan="2" class="event-food" aria-label="Horario AYB y descripción de alimentación">${foodLines(r['HORARIO AYB'],r['DESCRIPCION ALIMENTACION'])}</td>
+<td class="accommodation-cell center-wrap">${cell(r['ACOMODACION'])}</td>
+<td class="service-mode-cell center-wrap">${cell(r['MODALIDAD DE SERVICIO'])}</td>
+<td class="payment-cell center-wrap">${cell(r['MEDIO DE PAGO'])}</td>
 <td class="obs-cell">${escapeHtml(r['OBSERVACION'])}</td>
 `;
-    tbody.appendChild(tr);
+    fragment.appendChild(tr);
   });
+  tbody.appendChild(fragment);
   syncPreviewTable();
   window.__RPT_VISIBLE_EVENT_ROWS__=rows;
   window.dispatchEvent(new CustomEvent('rptEventRowsRendered', { detail: { rows } }));
@@ -247,21 +257,24 @@ function getDateSortKey(row, index){
 
 function sortScenarioGroup(group){
   return group
-    .map((row, index) => ({row, index}))
+    .map((row, index) => ({row,index,rank:getScenarioSortRank(row),name:getScenarioSortName(row)}))
     .sort((a,b) => {
-      const rankA = getScenarioSortRank(a.row);
-      const rankB = getScenarioSortRank(b.row);
-      if(rankA !== rankB) return rankA - rankB;
-      if(rankA === 3) return a.index - b.index;
-
-      const nameA = getScenarioSortName(a.row);
-      const nameB = getScenarioSortName(b.row);
-      const nameCompare = nameA.localeCompare(nameB, 'es', {sensitivity:'base', numeric:true});
+      if(a.rank !== b.rank) return a.rank - b.rank;
+      if(a.rank === 3) return a.index - b.index;
+      const nameCompare = roomOrder.compare(a.name,b.name);
       if(nameCompare !== 0) return nameCompare;
 
       return a.index - b.index;
     })
     .map(item => item.row);
+}
+
+const bySchedule = new Intl.Collator('es',{numeric:true});
+function chronologicalRows(rows){
+  return rows.sort((a,b)=>{
+    const difference=(a.FECHA?.getTime()||0)-(b.FECHA?.getTime()||0);
+    return difference || bySchedule.compare(text(a['HORARIO DEL EVENTO']),text(b['HORARIO DEL EVENTO']));
+  });
 }
 
 function sortRowsByScenarioWithinDate(rows){
@@ -287,11 +300,25 @@ function sortRowsByScenarioWithinDate(rows){
   return sortedRows;
 }
 
+const searchIndex = new WeakMap();
+let lastResult;
+function matchesEventSearch(row, query, field){
+  if(!searchIndex.has(row)){
+    searchIndex.set(row, {
+      company:normalizeText(row['NOMBRE DE LA EMPRESA']),
+      room:normalizeText(row['ESCENARIO ASIGNADO'])
+    });
+  }
+  const item = searchIndex.get(row);
+  return field ? item[field].includes(query) : item.company.includes(query) || item.room.includes(query);
+}
+
 function applyFilters(){
-  const s = document.getElementById('search').value.trim().toLowerCase();
+  const s = normalizeText(document.getElementById('search').value);
+  const field = document.getElementById('searchBy').value;
   const df = document.getElementById('dateFrom').value ? startOfDay(parseInputDate(document.getElementById('dateFrom').value)) : null;
   const dt = document.getElementById('dateTo').value ? endOfDay(parseInputDate(document.getElementById('dateTo').value)) : null;
-  const hoy = startOfDay(new Date());
+  const hoy = parseInputDate(new Date(colombianTime(new Date()).day * dayLength).toISOString().slice(0,10));
   const hasCustomDateRange = Boolean(df || dt);
   const hideNoFood = document.getElementById('hideNoFood')?.checked;
   const paymentFilter = normalizeText(document.getElementById('paymentFilter')?.value || '');
@@ -301,17 +328,14 @@ function applyFilters(){
     let ok = true;
     const fechaOk = r.FECHA instanceof Date;
 
-    if(s){
-      const emp = (r['NOMBRE DE LA EMPRESA']||'').toLowerCase();
-      const esc = (r['ESCENARIO ASIGNADO']||'').toLowerCase();
-      ok = ok && (emp.includes(s) || esc.includes(s));
-    }
+    if(s && !matchesEventSearch(r,s,field)) return false;
     if(df) ok = ok && fechaOk && r.FECHA >= df;
     if(dt) ok = ok && fechaOk && r.FECHA <= dt;
 
     ok = ok && window.RPTEventQuery.matchesCategory(r,currentFilter,{hasCustomDateRange,now:hoy});
     if(paymentFilter) ok = ok && normalizeText(r['MEDIO DE PAGO']).includes(paymentFilter);
     if(floorFilter) ok = ok && getFloorLabel(r) === floorFilter;
+    if(!ok) return false;
     if(hideNoFood){
       const alimentacionText = normalizeText(`${r['HORARIO AYB'] || ''} ${r['DESCRIPCION ALIMENTACION'] || ''}`);
       if(alimentacionText.includes('SIN ALIMENTACION')) ok = false;
@@ -319,9 +343,11 @@ function applyFilters(){
     return ok;
   });
 
+  if(lastResult && rows.length === lastResult.length && rows.every((row,i)=>row===lastResult[i])) return;
   const visualRows = sortRowsByScenarioWithinDate(rows);
 
   renderTable(visualRows);
+  lastResult = rows;
   updateDashboard(rows);
   document.getElementById('captionFiltro').textContent = buildFilterSummary(rows);
 }
@@ -578,18 +604,12 @@ function processWorkbook(workbook){
     throw new Error('No se encontraron eventos válidos en las hojas del archivo. Verifica que las hojas tengan FECHA, ESCENARIO ASIGNADO y NOMBRE DE LA EMPRESA.');
   }
 
-  dataRows = rowsFromWorkbook.sort((a,b) => {
-    const fechaA = a.FECHA instanceof Date ? a.FECHA.getTime() : 0;
-    const fechaB = b.FECHA instanceof Date ? b.FECHA.getTime() : 0;
-    if(fechaA !== fechaB) return fechaA - fechaB;
-    return text(a['HORARIO DEL EVENTO']).localeCompare(text(b['HORARIO DEL EVENTO']));
-  });
-
+  dataRows = chronologicalRows(rowsFromWorkbook.slice());
   loadedSheetNames = [...new Set(loaded)];
   updatePaymentOptions();
   updateFloorOptions();
 
-  localStorage.setItem('eventData', JSON.stringify(dataRows));
+  localStorage.setItem('eventData', JSON.stringify(rowsFromWorkbook));
   localStorage.setItem('eventDataSheets', JSON.stringify(loadedSheetNames));
   localStorage.setItem('eventDataUpdatedAt', new Date().toISOString());
 
@@ -614,8 +634,9 @@ document.getElementById('fileInput').addEventListener('change', e => {
   if (!f) return;
   const reader = new FileReader();
   showPreloader();
-  reader.onload = ev => {
+  reader.onload = async ev => {
     try {
+      await window.ExcelFileSync.ensureReader();
       loadWorkbookFromArrayBuffer(ev.target.result);
       showToast('Archivo cargado correctamente');
     } catch (err) {
@@ -630,7 +651,9 @@ document.getElementById('fileInput').addEventListener('change', e => {
 });
 
 // Eventos de interfaz
-function syncPreviewTable(){
+function syncPreviewTable(opening=false){
+  // Solo se necesita una segunda tabla mientras la vista previa está abierta.
+  if(!opening && !document.getElementById('previewModal')?.classList.contains('open'))return;
   const sourceTable = document.getElementById('dataTable');
   const previewHost = document.getElementById('previewTableHost');
   if(!sourceTable || !previewHost) return;
@@ -644,7 +667,7 @@ function syncPreviewTable(){
 function openPreviewModal(){
   const modal = document.getElementById('previewModal');
   if(!modal) return;
-  syncPreviewTable();
+  syncPreviewTable(true);
   modal.classList.add('open');
   modal.setAttribute('aria-hidden', 'false');
   document.body.classList.add('preview-open');
@@ -656,6 +679,7 @@ function closePreviewModal(){
   modal.classList.remove('open');
   modal.setAttribute('aria-hidden', 'true');
   document.body.classList.remove('preview-open');
+  document.getElementById('previewTableHost')?.replaceChildren();
 }
 
 function syncFilterPanelButton(){
@@ -682,7 +706,19 @@ function syncFoodFilterStatus(){
 }
 
 
-document.getElementById('search').addEventListener('input', applyFilters);
+document.getElementById('search').addEventListener('input',applyFilters);
+document.getElementById('searchBy').addEventListener('change', applyFilters);
+function shiftDates(delta){
+  const from = document.getElementById('dateFrom');
+  const to = document.getElementById('dateTo');
+  const anchor = from.valueAsDate || to.valueAsDate || new Date(colombianTime(new Date()).day * dayLength);
+  const end = to.valueAsDate || anchor;
+  from.valueAsDate = new Date(anchor.getTime() + delta * dayLength);
+  to.valueAsDate = new Date(end.getTime() + delta * dayLength);
+  applyDateRangeFilter();
+}
+document.getElementById('prevDate').addEventListener('click', ()=>shiftDates(-1));
+document.getElementById('nextDate').addEventListener('click', ()=>shiftDates(1));
 document.getElementById('toggleFiltersBtn')?.addEventListener('click', toggleFilterPanel);
 document.getElementById('btnPreview')?.addEventListener('click', openPreviewModal);
 document.getElementById('closePreview')?.addEventListener('click', closePreviewModal);
@@ -714,6 +750,7 @@ document.getElementById('paymentFilter')?.addEventListener('change', applyFilter
 document.getElementById('floorFilter')?.addEventListener('change', applyFilters);
 document.getElementById('resetBtn').addEventListener('click',()=>{
   document.getElementById('search').value='';
+  document.getElementById('searchBy').value='';
   document.getElementById('dateFrom').value='';
   document.getElementById('dateTo').value='';
   const paymentSelect = document.getElementById('paymentFilter');
@@ -733,28 +770,39 @@ document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{
   c.classList.add('active'); currentFilter=c.dataset.filter; applyFilters();
 }));
 
-function refreshRowsFromSharedStorage(showMessage=false){
+async function refreshRowsFromSharedStorage(showMessage=false){
   const guardado = localStorage.getItem('eventData');
   if(!guardado){
+    lastResult = null;
     dataRows = [];
     renderTable([]);
     return false;
   }
 
+  // Las instalaciones antiguas pueden tener fechas numéricas de Excel.
+  if(!window.XLSX&&/"FECHA"\s*:\s*\d/.test(guardado)){
+    try{await window.ExcelFileSync.ensureReader()}
+    catch(error){window.RPTPageLoad?.fail(error.message);return null}
+    if(localStorage.getItem('eventData')!==guardado)return refreshRowsFromSharedStorage(showMessage);
+  }
   try{
     const savedDateDays = new Map();
-    dataRows = JSON.parse(guardado).map(record => {
+    const loaded = JSON.parse(guardado).map(record => {
       const row = {...record, FECHA:record.FECHA ? parseExcelDate(record.FECHA) : null};
       if(typeof record.FECHA === 'string' && /T.*(?:Z|[+-]\d\d:?\d\d)$/i.test(record.FECHA)){
         if(!savedDateDays.has(record.FECHA)){
           const instant = new Date(record.FECHA);
           savedDateDays.set(record.FECHA, Number.isFinite(instant.getTime()) ? colombianTime(instant).day : null);
         }
-        eventDateInstants.set(row, savedDateDays.get(record.FECHA));
+        const day = savedDateDays.get(record.FECHA);
+        eventDateInstants.set(row, day);
+        if(day!==null) row.FECHA = parseInputDate(new Date(day * dayLength).toISOString().slice(0,10));
       }
       return row;
     });
-    loadedSheetNames = JSON.parse(localStorage.getItem('eventDataSheets') || '[]');
+    const sheets = JSON.parse(localStorage.getItem('eventDataSheets') || '[]');
+    dataRows = chronologicalRows(loaded);
+    loadedSheetNames = sheets;
     updatePaymentOptions();
     updateFloorOptions();
     applyFilters();
@@ -762,17 +810,17 @@ function refreshRowsFromSharedStorage(showMessage=false){
     return true;
   }catch(error){
     console.error(error);
-    localStorage.removeItem('eventData');
-    dataRows = [];
-    renderTable([]);
+    showToast('No fue posible abrir la copia guardada. Comprueba el Archivo Maestro.', 'error');
     return false;
   }
 }
 
-window.addEventListener('DOMContentLoaded',()=>{
+window.addEventListener('DOMContentLoaded',async()=>{
   syncFoodFilterStatus();
   syncFilterPanelButton();
-  if(refreshRowsFromSharedStorage(false)) showToast('Datos cargados del historial');
+  const result=await refreshRowsFromSharedStorage(false);
+  if(result===null)return;
+  if(result) showToast('Datos cargados del historial');
   hidePreloader();
 });
 
@@ -790,6 +838,7 @@ document.getElementById('btnLoadSample')?.addEventListener('click', async () => 
     const response = await fetch('data/MIN_PRODUCTIVIDAD_TACTICA_34.xlsx');
     if(!response.ok) throw new Error('No se pudo abrir el archivo incluido');
     const buffer = await response.arrayBuffer();
+    await window.ExcelFileSync.ensureReader();
     loadWorkbookFromArrayBuffer(buffer);
     showToast('Base incluida cargada correctamente');
   } catch (err) {

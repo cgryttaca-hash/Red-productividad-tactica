@@ -2,6 +2,20 @@
   if(window.RPTNavigation?.mobile())return;
   'use strict';
 
+  // Una única descarga compartida, únicamente al necesitar el lector.
+  let openingReader;
+  const readerURL=new URL('assets/vendor/xlsx-0.20.3.min.js',document.baseURI);
+  function ensureReader(){
+    if(window.XLSX)return Promise.resolve(window.XLSX);
+    return openingReader||(openingReader=new Promise((resolve,reject)=>{
+      const script=document.createElement('script');
+      script.src=readerURL.href;
+      const fail=()=>{openingReader=null;script.remove();reject(Error('No se pudo cargar el lector de Excel. Reintenta la lectura.'))};
+      script.onload=()=>window.XLSX?resolve(window.XLSX):fail();
+      script.onerror=fail;
+      document.head.append(script);
+    }));
+  }
   const DB_NAME = 'gestion-eventos-archivos';
   const DB_VERSION = 2;
   const HANDLE_STORE = 'handles';
@@ -230,7 +244,18 @@
 
   function parseWorkbookBuffer(buffer){
     if(!window.XLSX) throw new Error('No fue posible cargar el lector de Excel.');
-    const workbook=window.XLSX.read(new Uint8Array(buffer),{type:'array',cellDates:false,cellText:false,dense:true});
+    const bytes=new Uint8Array(buffer);
+    if(!bytes.length)throw new Error('El archivo está vacío. Guarda el Excel y vuelve a comprobar.');
+    // Un libro XLSX en proceso de escritura puede carecer del directorio final del ZIP.
+    if(bytes[0]===80&&bytes[1]===75&&bytes[2]===3&&bytes[3]===4){
+      let complete=false;
+      for(let i=bytes.length-22;i>=Math.max(0,bytes.length-65557);i--){
+        if(bytes[i]===80&&bytes[i+1]===75&&bytes[i+2]===5&&bytes[i+3]===6&&
+          i+22+bytes[i+20]+256*bytes[i+21]<=bytes.length){complete=true;break}
+      }
+      if(!complete)throw new Error('El Excel está incompleto. Espera a que termine de guardarse y vuelve a comprobar.');
+    }
+    const workbook=window.XLSX.read(bytes,{type:'array',cellDates:false,cellText:false,dense:true});
     const rows=[]; const loadedSheets=[]; const columnMaps={};
 
     workbook.SheetNames.forEach(sheetName=>{
@@ -256,11 +281,7 @@
     });
 
     if(!rows.length) throw new Error('No se encontraron eventos válidos en las hojas mensuales.');
-    rows.sort((a,b)=>{
-      const ta=a.FECHA instanceof Date?a.FECHA.getTime():0, tb=b.FECHA instanceof Date?b.FECHA.getTime():0;
-      if(ta!==tb) return ta-tb;
-      return text(a['HORARIO DEL EVENTO']).localeCompare(text(b['HORARIO DEL EVENTO']),'es',{numeric:true});
-    });
+    // El origen mantiene el orden de hojas y filas. Cada vista ordena su propia copia.
     return {rows:serializableRows(rows),sheets:[...new Set(loadedSheets)],columnMaps};
   }
 
@@ -347,6 +368,7 @@
 
   async function saveParsedData(parsed,file){
     cleanupLegacyStorage();
+    const snapshot=localStorage.getItem('eventData');
     const previous=safeParse('eventData',[]);
     const next=parsed.rows;
     const operationStarted=performance.now();
@@ -362,11 +384,14 @@
     const updatedAt=new Date().toISOString();
     const metadata={name:file.name,size:file.size,lastModified:file.lastModified,checkedAt:updatedAt};
 
-    localStorage.setItem(META_KEY,JSON.stringify(metadata));
-    localStorage.setItem(FILE_NAME_KEY,file.name);
-    localStorage.setItem(LAST_CHECK_KEY,updatedAt);
-
-    if(previousHash===dataHash&&!localStorage.getItem('rptDesktopPublicationV1')){
+    if(localStorage.getItem('eventData')!==snapshot)throw new Error('Otra ventana actualizó los eventos. Vuelve a comprobar el archivo.');
+    function rememberVersion(){
+      localStorage.setItem(FILE_NAME_KEY,file.name);
+      localStorage.setItem(LAST_CHECK_KEY,updatedAt);
+      localStorage.setItem(META_KEY,JSON.stringify(metadata));
+    }
+    if(previousHash===dataHash&&snapshot===serialized&&!localStorage.getItem('rptDesktopPublicationV1')){
+      rememberVersion();
       try{
         const performanceModule=await import('./performance-monitor.js');
         performanceModule.markOperation('Comprobación del Excel sin cambios',performance.now()-operationStarted,{rows:next.length});
@@ -376,29 +401,22 @@
 
     const diff=diffRows(previous,next,parsed.columnMaps||{});
 
-    const previousSerialized=localStorage.getItem('eventData');
+    // No retirar la copia anterior para hacer espacio. Revertir también los metadatos si falla una escritura.
+    const entries=new Map([['eventData',serialized],['eventDataSheets',JSON.stringify(parsed.sheets)],
+      ['eventDataUpdatedAt',updatedAt],[DATA_HASH_KEY,dataHash]]);
+    const before=new Map([...entries.keys(),FILE_NAME_KEY,LAST_CHECK_KEY,META_KEY].map(k=>[k,localStorage.getItem(k)]));
     try{
-      localStorage.setItem('eventData',serialized);
+      for(const [key,value] of entries)localStorage.setItem(key,value);
+      rememberVersion();
     }catch(error){
-      if(error?.name==='QuotaExceededError'||String(error?.message||'').toLowerCase().includes('quota')){
-        cleanupLegacyStorage();
-        localStorage.removeItem('eventData');
-        try{
-          localStorage.setItem('eventData',serialized);
-        }catch(secondError){
-          if(previousSerialized!==null){
-            try{ localStorage.setItem('eventData',previousSerialized); }catch(_){}
-          }
-          throw new Error('El archivo excede el espacio local disponible. Se conservó la última información válida; libera los datos antiguos del sitio y vuelve a intentar.');
-        }
-      }else{
-        throw error;
+      for(const [key,value] of Array.from(before).reverse()){
+        if(localStorage.getItem(key)===value)continue;
+        if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value);
       }
+      if(error?.name==='QuotaExceededError')throw new Error('Espacio local insuficiente. Se conserva la programación anterior.');
+      throw error;
     }
 
-    localStorage.setItem('eventDataSheets',JSON.stringify(parsed.sheets));
-    localStorage.setItem('eventDataUpdatedAt',updatedAt);
-    localStorage.setItem(DATA_HASH_KEY,dataHash);
     localStorage.removeItem('rptDesktopPublicationV1');
     localStorage.setItem(DIFF_KEY,JSON.stringify({
       at:updatedAt,fileName:file.name,
@@ -514,7 +532,7 @@
       const file=event.target.files?.[0]; if(!file) return;
       try{
         setState('syncing',{fileName:file.name});
-        const parsed=parseWorkbookBuffer(await file.arrayBuffer());
+        await ensureReader();const parsed=parseWorkbookBuffer(await file.arrayBuffer());
         const result=await saveParsedData(parsed,file);
         setState('fallback',{fileName:file.name,message:result.changed?`${parsed.rows.length} eventos actualizados.`:'El archivo no contiene cambios.'});
       }catch(error){setState('error',{message:error.message});}
@@ -596,10 +614,17 @@
         return false;
       }
       setState('syncing',{fileName:fileHandle.name});
-      const file=await fileHandle.getFile();const storedMeta=getStoredMeta();
+      const source=fileHandle;
+      const file=await source.getFile();const storedMeta=getStoredMeta();
       localStorage.setItem(LAST_CHECK_KEY,new Date().toISOString());
-      if(!force&&sameFileVersion(file,storedMeta)){setState('ready',{fileName:file.name});return true;}
-      const parsed=parseWorkbookBuffer(await file.arrayBuffer());
+      if(!force&&sameFileVersion(file,storedMeta)&&localStorage.getItem('eventData')){setState('ready',{fileName:file.name});return true;}
+      await ensureReader();
+      const buffer=await file.arrayBuffer();
+      const latest=await source.getFile();
+      if(source!==fileHandle||buffer.byteLength!==file.size||!sameFileVersion(file,latest)){
+        throw new Error('El Excel cambió durante la lectura. Se volverá a comprobar en el siguiente ciclo.');
+      }
+      const parsed=parseWorkbookBuffer(buffer);
       const result=await saveParsedData(parsed,file);
       setState('ready',{fileName:file.name,statusText:`${parsed.rows.length} eventos · ${result.changed?'cambios aplicados':'sin cambios'}`,message:showSuccess?(result.changed?'Información actualizada correctamente.':'No se encontraron cambios.') : ''});
       return true;
@@ -661,8 +686,8 @@
   }
 
   window.ExcelFileSync={
-    init:initialize,openPanel,chooseFile,refresh:()=>synchronize({force:true,requestPermission:true,showSuccess:true}),
-    unlink:unlinkFile,parseWorkbookBuffer,importFile:async file=>{if(!technicalAccess()){requestTechnicalAccess();throw new Error('Se requiere validación administrativa para importar el Archivo Maestro.');}window.RPTUpdateGuard?.setBusy('excel-import',true);try{const parsed=parseWorkbookBuffer(await file.arrayBuffer());await saveParsedData(parsed,file);return parsed;}finally{window.RPTUpdateGuard?.setBusy('excel-import',false);}},
+    init:initialize,ensureReader,openPanel,chooseFile,refresh:()=>synchronize({force:true,requestPermission:true,showSuccess:true}),
+    unlink:unlinkFile,parseWorkbookBuffer,importFile:async file=>{if(!technicalAccess()){requestTechnicalAccess();throw new Error('Se requiere validación administrativa para importar el Archivo Maestro.');}window.RPTUpdateGuard?.setBusy('excel-import',true);try{await ensureReader();const parsed=parseWorkbookBuffer(await file.arrayBuffer());await saveParsedData(parsed,file);return parsed;}finally{window.RPTUpdateGuard?.setBusy('excel-import',false);}},
     getHandle:()=>fileHandle
   };
 

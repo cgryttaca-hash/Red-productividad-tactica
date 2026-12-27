@@ -13,6 +13,7 @@ export function card(item,{label='',time=false,art=true}={}){
  ${time?'<div class="rp-numbers" role="timer"></div>':''}</section>`;
 }
 export function tick(){
+ if(!document.querySelector('.rp-numbers'))return;
  for(const el of document.querySelectorAll('.rp-numbers')){
   const {year,values}=counter();
   const box=el.closest('.rp-banner').querySelector('.rp-kicker');
