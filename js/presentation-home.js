@@ -39,12 +39,13 @@ function forSession(c,day){
 function render(force=false){
  const now=Date.now(),day=dateNow(now),shared=state.config;
  const auth=admin();
- const hash=[day,state.version,auth,isOwner()&&(shared.adminAudience==='owner'||shared.calendarAudience==='owner'),timerOn(shared.timer,now)].join('|');
+ const hash=[day,state.online,state.version,auth,isOwner()&&(shared.adminAudience==='owner'||shared.calendarAudience==='owner'),timerOn(shared.timer,now)].join('|');
  if(force||hash!==previous){
   previous=hash;
   const local=auth&&readLocal('applied',state.version);
 
-  const c=local?{...shared,...local}:shared;
+  const view=local?{...shared,...local}:shared;
+  const c={...view,visible:{...view.visible,documents:state.online&&shared.visible.documents!==false},access:{...view.access,documents:shared.access.documents!==false}};
   paint(document.querySelector('.rpt-portal'),forSession(c,day),{admin:auth,owner:isOwner(),day,now});
   $('#seasonLocal').hidden=!local;
  }

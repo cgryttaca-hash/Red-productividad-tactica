@@ -9,7 +9,7 @@ import {card,tick} from './presentation-view.js';
 requireControlAccess();
 const $=id=>document.getElementById(id);
 const extraControls={};
-const tools={temporadas:'Temporadas',fechas:'Fechas especiales',personas:'Cumpleaños',calendario:'Calendario',contador:'Contador y bloqueo global',pantalla:'Control de pantalla principal',botones:'Visibilidad de botones',admin:'Acceso Super Admin'};
+const tools={temporadas:'Temporadas',fechas:'Fechas especiales',personas:'Cumpleaños',calendario:'Calendario',contador:'Contador y bloqueo global',pantalla:'Control de pantalla principal',botones:'Visibilidad de módulos',admin:'Acceso Super Admin'};
 const families={temporadas:'personalizacion',fechas:'personalizacion',personas:'calendario',calendario:'calendario',contador:'especiales',pantalla:'inicio',botones:'inicio',admin:'inicio'};
 const modes={off:'Desactivado',manual:'Manual',scheduled:'Programado'};
 const audience={all:'Todos los usuarios con sesión',admin:'Cuentas administradoras',owner:'Administrador con Firebase propietario'};
@@ -85,10 +85,10 @@ function panel(){
  }
  if(section==='admin')return group('Administración protegida',check('enabled','Habilitar el acceso administrativo',enabled(c,'admin')),'Acceso oculto mediante Ctrl + M. Siempre se solicita la contraseña. Si bloqueas el panel, podrás rehabilitarlo desde este navegador propietario con Ctrl + M y tu clave.');
  const home=section==='pantalla';
- const keys=home?['intro','tools','buttons','logo','banners','art','specials','birthdays','clock']:['events','minutes','mobile','calendar'];
+ const keys=home?['intro','tools','buttons','logo','banners','art','specials','birthdays','clock']:['events','minutes','mobile','calendar','documents'];
  if(!home)keys.push(...Object.keys(extraControls));
- const rows=keys.map(k=>`<div class="rp-row"><strong>${esc(controls[k]||extraControls[k])}</strong>${check('v_'+k,'Visible',visible(c,k))}${!home&&k!=='admin'&&!extraControls[k]?check('e_'+k,'Acceso',enabled(c,k)):''}</div>`).join('');
- return `<section class="rp-panel"><div class="rp-actions">${button('rpShow','Mostrar todos')+button('rpHide','Ocultar todos')}</div><p class="rp-help">${home?'Los cambios de visibilidad conservan las cuentas y permisos.':'Visible controla el botón. Acceso controla también el enlace directo. El bloqueo administrativo tiene su propio apartado.'}</p><div class="rp-list">${rows}</div>${home?image('Logotipo alternativo',c.logo):''}</section>`;
+ const rows=keys.map(k=>k==='documents'?`<div class="rp-row"><strong>Gestión Documental de Eventos</strong>${check('v_documents','Habilitar',enabled(c,k))}<span id="docAvailability">${enabled(c,k)?'Visible':'Oculto'}</span></div>`:`<div class="rp-row"><strong>${esc(controls[k]||extraControls[k])}</strong>${check('v_'+k,'Visible',visible(c,k))}${!home&&k!=='admin'&&!extraControls[k]?check('e_'+k,'Acceso',enabled(c,k)):''}</div>`).join('');
+ return `<section class="rp-panel"><div class="rp-actions">${button('rpShow','Mostrar todos')+button('rpHide','Ocultar todos')}</div><p class="rp-help">${home?'Los cambios de visibilidad conservan las cuentas y permisos.':'Visible controla el botón. Acceso controla también el enlace directo. En Gestión Documental, Habilitar controla el botón y el acceso directo.'}</p><div class="rp-list">${rows}</div>${home?image('Logotipo alternativo',c.logo):''}</section>`;
 }
 function preview(){
  const container=$('rpPreview');if(!container)return;
@@ -120,6 +120,7 @@ function draw(){
  $('rpTools').hidden=$('rpTools').children.length<=1;
  $('rpEditor').innerHTML=`<form id="rpAdminForm">${panel()}${section==="temporadas"?actions:`<div class="rp-actions rp-save"><button type="submit" class="rp-btn primary">Guardar y publicar</button>${record?button('rpCancel','Cancelar edición'):''}</div>`}</form>${extra}`;
  form=$('rpAdminForm');form.oninput=e=>{if(e.target.name!=='month'){dirty=true;preview()}};
+ if(section==='botones')form.addEventListener('change',()=>{$('docAvailability').textContent=on('v_documents')?'Visible':'Oculto'});
  form.onsubmit=e=>{e.preventDefault();save()};
  const bind=(id,fn)=>{if($(id))$(id).onclick=fn};
  bind('rpRemove',()=>{img='';imageRef='';$('rpThumb').seasonTicket=null;form.elements.image.value='';$('rpThumb').hidden=true;dirty=true;preview()});
@@ -169,6 +170,7 @@ function draw(){
  }
  for(const [id,value] of [['rpShow',true],['rpHide',false]])bind(id,()=>{
   for(const el of form.querySelectorAll('[name^="v_"]'))el.checked=value;
+  if(section==='botones')$('docAvailability').textContent=value?'Visible':'Oculto';
   dirty=true;
  });
  for(const id of ['rpCancel','rpNew'])bind(id,()=>{if(verifyLeave()){record='';reload();form.elements[1]?.focus();form.scrollIntoView({block:'start'})}});
@@ -221,6 +223,7 @@ function build(){
   if(section==='pantalla')c.logo=img;
   for(const k of Object.keys({...controls,...extraControls})){
    if(form.elements.namedItem('v_'+k))c.visible[k]=on('v_'+k);
+   if(k==='documents'&&section==='botones')c.access.documents=c.visible.documents;
    if(form.elements.namedItem('e_'+k))c.access[k]=on('e_'+k);
   }
  }
@@ -232,6 +235,7 @@ async function save(remove){
  try{
   requireControlAccess();
   const data=remove?(b?people.filter(v=>v.id!==remove):{...draft,specials:draft.specials.filter(v=>v.id!==remove)}):build();
+  if(section==='botones'&&enabled(data,'documents')!==enabled(state.config,'documents')&&!confirm((enabled(data,'documents')?'Habilitar':'Ocultar y bloquear')+' Gestión Documental de Eventos en todos los equipos conectados. Los expedientes se conservarán. ¿Continuar?'))return;
   if(section==='contador'&&data.timer.lock){
    if(!confirm('Se bloqueará la aplicación en todos los equipos durante la activación. Guarda el trabajo. Podrás volver aquí con Ctrl + Q en este navegador. ¿Continuar?'))return;
    data.timer.controller=await controller(true);

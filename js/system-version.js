@@ -1,9 +1,9 @@
-export const SYSTEM_VERSION = '1.0.16';
-export const RELEASE_DATE = '2026-12-26';
-export const RELEASE_NAME = "Recuperación de páginas y actualización verificada";
+export const SYSTEM_VERSION = '1.0.17';
+export const RELEASE_DATE = '2026-12-27';
+export const RELEASE_NAME = "Gestión Documental de Eventos";
 export const PROTECTED_MODULES = Object.freeze({
   "eventos.html": "f1f640b9b28f76cfcfbb36ffee2c5ca306f12a09aeb30edd34ac7778623f8bcc",
-  "js/eventos.js": "39380f25f3e48f537db0b406bc26bde19e287e171dcea2d0c94800bb52c82e0d",
+  "js/eventos.js": "9287b7c36ca9cd292733d2b2011947caa361c0b1215c7800a1021f7cefa828b6",
   "css/eventos.css": "6a15fdccc4c496b5f63ba7848c905eb982c4ec1303bfdc7051f4f0534d8642ca",
   "minuta.html": "2e88d0f1aae1b122b0791d7484ffca3f4373d3c3761c1aae96d7b2fa60450374",
   "js/minuta.js": "d680e5b7086051fab33220c4fbd52a45d73e50930297e6fcf6832ad3f1c44d21",

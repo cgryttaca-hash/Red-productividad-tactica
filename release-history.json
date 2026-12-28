@@ -6,6 +6,16 @@
   },
   "releases": [
     {
+      "version": "6.1.27",
+      "displayVersion": "1.0.17",
+      "date": "2026-12-27",
+      "title": "Gestión Documental de Eventos",
+      "changes": [
+        "Expedientes locales por evento y requisitos documentales.",
+        "Control global de disponibilidad desde Super Admin."
+      ]
+    },
+    {
       "version": "6.1.26",
       "displayVersion": "1.0.16",
       "date": "2026-12-26",

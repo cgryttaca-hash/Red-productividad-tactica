@@ -612,6 +612,7 @@ function processWorkbook(workbook){
   localStorage.setItem('eventData', JSON.stringify(rowsFromWorkbook));
   localStorage.setItem('eventDataSheets', JSON.stringify(loadedSheetNames));
   localStorage.setItem('eventDataUpdatedAt', new Date().toISOString());
+  window.dispatchEvent(new Event('rptAgendaDocumentos'));
 
   setActiveFilter('Actuales');
   applyFilters();

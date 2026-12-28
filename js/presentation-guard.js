@@ -106,6 +106,7 @@ function check(){
   if(!recovery&&!confirmed&&isAdmin())return;
   if(!recovery){go('index.html');return}
  }
+ if(current==='documentos'&&!state.online){release();return}
  if(restricted(c,current)){
   if(!confirmed&&current==='calendario'&&c.calendarAudience==='owner')return;
   if(current==='agenda_movil'||nav?.mobile()){
@@ -271,5 +272,8 @@ async function init(){
   if(fromLink)history.replaceState(null,'',location.pathname+location.search);
   if(window.rptControlRequested||fromLink||afterLogin?.until>Date.now()&&afterLogin.id===state.config.timer.id)requestControl(true);
  }
+}
+if(['index','eventos','minuta','administracion','configuracion','calendario','agendas','documentos'].includes(current)&&session()){
+ import('./documentos-store.js').then(m=>m.watchAgenda()).catch(()=>{});
 }
 init().catch(e=>{console.warn('Inicio de la presentación',e.message);release()});

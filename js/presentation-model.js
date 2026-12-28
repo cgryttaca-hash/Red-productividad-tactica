@@ -1,9 +1,9 @@
 import {bogotaInput,parseBogota} from './maintenance-state.js';
 export const months='Enero Febrero Marzo Abril Mayo Junio Julio Agosto Septiembre Octubre Noviembre Diciembre'.split(' ');
 export const styles={none:'Sin efecto',snow:'Copos de nieve',stars:'Destellos',leaves:'Hojas',confetti:'Confeti'};
-export const controls={intro:'Centro Operativo',events:'Agenda de Eventos',minutes:'Minuta',mobile:'Agenda Móvil',calendar:'Calendario',admin:'Super Admin',tools:'Accesos administrativos',buttons:'Botones principales',logo:'Logotipo',banners:'Banners',art:'Elementos visuales',specials:'Fechas especiales',birthdays:'Avisos de cumpleaños',clock:'Reloj'};
-export const modules=['events','minutes','mobile','calendar','admin'];
-export const pages={eventos:'events',minuta:'minutes',minuta_compartir:'minutes',agenda_movil:'mobile',calendario:'calendar'};
+export const controls={intro:'Centro Operativo',events:'Agenda de Eventos',minutes:'Minuta',mobile:'Agenda Móvil',calendar:'Calendario',documents:'Gestión Documental de Eventos',admin:'Super Admin',tools:'Accesos administrativos',buttons:'Botones principales',logo:'Logotipo',banners:'Banners',art:'Elementos visuales',specials:'Fechas especiales',birthdays:'Avisos de cumpleaños',clock:'Reloj'};
+export const modules=['events','minutes','mobile','calendar','documents','admin'];
+export const pages={documentos:'documents',eventos:'events',minuta:'minutes',minuta_compartir:'minutes',agenda_movil:'mobile',calendario:'calendar'};
 export const dateNow=(now=Date.now())=>bogotaInput(now).slice(0,10);
 export const addDays=(day,n)=>new Date(Date.parse(day+'T12:00:00Z')+n*86400000).toISOString().slice(0,10);
 export const dateLabel=(day,options={day:'numeric',month:'long'})=>new Date(day+'T12:00:00Z').toLocaleDateString('es-CO',{...options,timeZone:'UTC'});
@@ -34,7 +34,7 @@ export function initial(){
  timer:{mode:'off',start:'',end:'',message:'Un nuevo año se acerca',effect:'stars',color:'#102e46',accent:'#ffe2a4',layout:'wide',image:'',lock:false,controller:'',id:''}};
 }
 export const visible=(config,key)=>config.visible[key]!==false;
-export const enabled=(config,key)=>config.access[key]!==false;
+export const enabled=(config,key)=>config.access[key]!==false&&(key!=='documents'||visible(config,key));
 export function season(config,day=dateNow()){
  const all=config.seasons.filter(v=>v.active);
  const current=all.find(v=>v.month===Number(day.slice(5,7)));

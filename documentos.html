@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es" class="auth-pending maintenance-pending" data-auth-page="protected" data-page="documentos" data-maintenance-page="documentos" data-sync-ui="background">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10283f">
+<title>Gestión Documental de Eventos · Red de Productividad Táctica</title>
+<script src="js/page-start.js"></script>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/agenda-brand/favicon.svg">
+<link rel="stylesheet" href="css/documentos.css">
+<script defer src="js/navigation-policy.js"></script><script defer src="js/admin-access.js"></script>
+<script defer src="js/auth-guard.js"></script><script type="module" src="js/maintenance-guard.js"></script>
+<script defer src="js/admin-shortcut.js"></script><script defer src="js/secondary-start.js"></script>
+<script type="module" src="js/documentos.js"></script>
+</head>
+<body>
+<header><div class="shell"><a href="index.html"><img alt="" width="32" height="32" src="assets/agenda-brand/logo-symbol-dark.svg">Red de Productividad Táctica</a><a href="index.html">← Volver al inicio</a></div></header>
+<main class="shell">
+<div class="headline"><div><small class="kicker">ARCHIVO DE LA AGENDA</small><h1>Gestión Documental de Eventos</h1></div><span id="mode"></span></div>
+<p id="notice" role="status">Verificando acceso al módulo…</p>
+<div hidden id="content">
+<section id="directory" aria-label="Ubicación de expedientes"></section>
+<div id="metrics"></div>
+<section class="panel">
+<div class="line"><h2>Expedientes</h2><div id="tools" class="actions"></div></div>
+<form id="filters" data-update-transient role="search">
+<label>Buscar<input name="q" type="search" placeholder="Empresa, evento o salón"></label>
+<label>Año<select name="year"></select></label>
+<label>Mes<select name="month"></select></label>
+<label>Empresa<select name="company"></select></label>
+<label>Fecha<input name="date" type="date"></label>
+<label>Medio de pago<select name="pay"></select></label>
+<label>Estado<select name="state"></select></label>
+<button type="reset">Limpiar</button>
+</form>
+<div class="line" id="result"></div>
+<div class="scroll"><table><thead><tr><th>Fecha</th><th>Empresa / Cliente</th><th>Evento</th><th>Medio de pago</th><th>Carpeta documental</th><th>Recibidos</th><th>Pendientes</th><th>Estado</th><th>Acción</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div id="pager" class="actions"></div>
+</section>
+<p class="hint">El índice y el historial se guardan en este perfil del navegador. Conserva el perfil y la carpeta. Firebase comparte la disponibilidad del módulo, sin recibir tus documentos.</p>
+</div></main>
+<dialog id="detail" aria-labelledby="heading"><div class="line title"><h2 id="heading"></h2><button id="exit">Cerrar</button></div><p id="warning" role="alert"></p><div id="body"></div></dialog>
+<dialog id="preview" aria-label="Vista del documento"><div class="line"><strong></strong><button>Cerrar</button></div><div></div></dialog>
+</body></html>

@@ -1,5 +1,5 @@
 (function(){
-  const pages=new Set(['calendario.html','control.html','pausa.html','informacion.html','administracion.html','index.html','eventos.html','minuta.html','minuta_compartir.html','agendas.html','agenda_movil.html','usuarios.html','configuracion.html','validacion.html','laboratorio.html','asistente.html','recuperacion.html','offline.html','mantenimiento.html','login.html']);
+  const pages=new Set(['documentos.html','calendario.html','control.html','pausa.html','informacion.html','administracion.html','index.html','eventos.html','minuta.html','minuta_compartir.html','agendas.html','agenda_movil.html','usuarios.html','configuracion.html','validacion.html','laboratorio.html','asistente.html','recuperacion.html','offline.html','mantenimiento.html','login.html']);
   const mobilePages=new Set(['pausa.html','agenda_movil.html','offline.html','mantenimiento.html']);
   const params=new URLSearchParams(location.search),current=location.pathname.split('/').pop()||'index.html';
   let fromMobile=false;try{const from=new URL(document.referrer);fromMobile=from.origin===location.origin&&from.pathname.endsWith('/agenda_movil.html');}catch(_){}
