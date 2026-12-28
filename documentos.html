@@ -10,9 +10,15 @@
 <script defer src="js/auth-guard.js"></script><script type="module" src="js/maintenance-guard.js"></script>
 <script defer src="js/admin-shortcut.js"></script><script defer src="js/secondary-start.js"></script>
 <script type="module" src="js/documentos.js"></script>
-</head>
-<body>
-<header><div class="shell"><a href="index.html"><img alt="" width="32" height="32" src="assets/agenda-brand/logo-symbol-dark.svg">Red de Productividad Táctica</a><a href="index.html">← Volver al inicio</a></div></header>
+<link rel="stylesheet" href="css/centro.css"><script type="module" src="js/centro.js"></script></head>
+<body data-centro="documents">
+<header class="r19-top"><a class="corp-brand r19-brand" href="index.html"><img src="assets/agenda-brand/logo-symbol-dark.svg" alt="" width="40" height="40"><strong>RED DE PRODUCTIVIDAD TÁCTICA</strong></a>
+ <div class="r19-account"><span class="r19-online">Comprobando conexión</span><span class="corp-clock"><svg class="i19" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M6 5H18Q21 5 21 8V19Q21 21 19 21H5Q3 21 3 19V7Q3 5 6 5M8 3V7M16 3V7M3 10H21M8 14H9M12 14H13M16 14H17M8 17H9M12 17H13"/></svg><span id="todayLabel"></span><strong id="reloj"></strong></span>
+ <details class="r19-profile"><summary aria-label="Perfil de usuario"><svg class="i19" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M16 8A4 4 0 1 1 8 8A4 4 0 1 1 16 8 M4 21Q4 15 12 15T20 21"/></svg></summary><div class="r19-pop"><strong id="profileLabel"></strong><span id="profileType"></span></div></details>
+ <button id="logoutButton" type="button" aria-label="Cerrar sesión" title="Cerrar sesión"><svg class="i19" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M10 4H5Q3 4 3 6V18Q3 20 5 20H10 M15 7L20 12L15 17 M8 12H20"/></svg></button></div></header>
+ <nav class="r19-nav" aria-label="Navegación principal"><a href="index.html" ><svg class="i19" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M2 11L12 2L22 11M5 9V21H10V14H14V21H19V9"/></svg> Inicio</a>
+ <details class="r19-tools" hidden><summary>Herramientas <svg class="i19" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M5 9L12 16L19 9"/></svg></summary><div class="r19-pop" id="r19-links"></div></details>
+ <span aria-current="page"><svg class="i19" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M2 19V5Q2 3 4 3H9L12 6H20Q22 6 22 8V19Q22 21 20 21H4Q2 21 2 19ZM2 10H22"/></svg> Gestión Documental</span></nav>
 <main class="shell">
 <div class="headline"><div><small class="kicker">ARCHIVO DE LA AGENDA</small><h1>Gestión Documental de Eventos</h1></div><span id="mode"></span></div>
 <p id="notice" role="status">Verificando acceso al módulo…</p>

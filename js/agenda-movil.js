@@ -232,6 +232,9 @@ function eventRows(events){
 }
 function render(){
   updateHeader();
+  const selected=['mobileFloorFilter','mobileFoodFilter','mobileStatusFilter'].filter(id=>$(id)?.value).length;
+  document.querySelector('.mob-filters summary').textContent=selected?'Filtros activos ('+selected+')':'Más filtros';
+  $('mobDate').textContent=localDate($('mobileDateFilter').value||todayISO()).toLocaleDateString('es-CO',{weekday:'short',day:'numeric',month:'short'});
   const data=filteredEvents().sort(chronological);
   const agenda=$('mobileAgenda');
   if(!data.length){
@@ -251,7 +254,7 @@ function render(){
           <span class="date-block"><strong>${date?String(currentDate.getDate()).padStart(2,'0'):'—'}</strong><span>${date?currentDate.toLocaleDateString('es-CO',{month:'short'}).replace('.',''):''}</span></span>
           <div><h2>${esc(formatDate(date,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</h2><p>Selecciona una empresa para consultar el detalle completo.</p></div>
         </div>
-        <span class="date-group-count">${events.length} eventos</span>
+        <span class="date-group-count">${events.length} ${events.length===1?'evento':'eventos'}</span>
       </header>
       ${eventRows(events)}
     </article>`;

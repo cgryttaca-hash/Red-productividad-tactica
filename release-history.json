@@ -6,6 +6,16 @@
   },
   "releases": [
     {
+      "version": "6.1.29",
+      "displayVersion": "1.0.19",
+      "date": "2026-12-28",
+      "title": "Centro operativo y control de ventanas",
+      "changes": [
+        "Nueva navegación, calendario con fechas destacadas y agenda móvil adaptada.",
+        "Controles de ventanas y temporadas en el área protegida."
+      ]
+    },
+    {
       "version": "6.1.28",
       "displayVersion": "1.0.18",
       "date": "2026-12-27",

@@ -1,0 +1,151 @@
+@font-face{font-family:RPTInter;src:url(../assets/operations/inter-latin.woff2) format('woff2');font-weight:100 900;font-display:swap}
+:root{--navy:#10283f;--sea:#245c81;--gold:#b99b62;--line19:#d3dfe8;--bg19:#f4f7fa;--lift:0 3px 9px #10283f0c,0 1px 2px #10283f09}
+body[data-centro],.rpt-portal.r19-home{margin:0;color:var(--navy);background:var(--bg19);font:15px/1.5 RPTInter,system-ui,sans-serif}
+:is(.r19-top,.r19-nav,.r19-main,.r19-footer,.r19-home) *{box-sizing:border-box}
+.i19{width:1.4em;height:1.4em;flex:none;vertical-align:middle;stroke:currentColor}
+:is(.r19-top,.r19-nav,.r19-main) :focus-visible{outline:3px solid #cc9c3f;outline-offset:3px}
+body[data-centro] [hidden],.r19-home [hidden],.r19-home [data-rp-hidden]{display:none!important}
+html body .r19-top,html body .r19-nav{display:flex;align-items:center;justify-content:space-between;gap:18px;position:relative;padding:0 clamp(18px,3vw,74px);margin:0;width:100%;max-width:none;min-height:68px;background:var(--navy);color:white;border:0;z-index:15;font:500 15px/1.4 RPTInter,Arial,sans-serif}
+html body .r19-top .r19-brand{display:flex;align-items:center;gap:17px;min-width:0;text-decoration:none;color:white}
+html body .r19-top .r19-brand strong{font:760 clamp(14px,1.48vw,23px)/1.22 RPTInter,sans-serif!important;letter-spacing:-.025em;border-left:1px solid #ffffff75;padding-left:17px;color:white}
+html body .r19-top .r19-brand img{height:40px!important;width:40px!important;object-fit:contain}
+.r19-account,.r19-online,html body .r19-account .corp-clock{display:flex;align-items:center;gap:12px;white-space:nowrap}
+.r19-account{gap:clamp(12px,1.5vw,26px)}
+.r19-account .corp-clock{font:inherit;color:white;padding:0 clamp(12px,1.5vw,26px);border-inline:1px solid #ffffff7d;border-radius:0}
+html body .r19-top .corp-clock :is(span,strong){font:inherit;color:white;letter-spacing:normal;text-transform:none}
+.r19-online:before,#homeNetwork:before{content:"";display:inline-block;vertical-align:middle;background:#e8b654;border-radius:50%;width:10px;height:10px}
+[data-live=true]:is(.r19-online,#homeNetwork):before{background:#3fd875}
+html body .r19-top #logoutButton,.r19-profile summary{border:0;color:white;background:none;display:grid;place-items:center;min-height:38px;width:38px;min-width:0;border-radius:50%;padding:0!important;cursor:pointer;box-shadow:none}
+html body .r19-top #logoutButton:hover{background:#ffffff1c}
+.r19-profile summary{background:#f7fbff;color:var(--navy)}
+.r19-profile,.r19-tools{position:relative}
+.r19-top summary,.r19-tools summary{list-style:none;cursor:pointer}
+.r19-top summary::-webkit-details-marker,.r19-tools summary::-webkit-details-marker{display:none}
+html body .r19-nav{justify-content:flex-start;gap:clamp(22px,3vw,48px);background:white;color:var(--navy);box-shadow:0 2px 10px #10283f0c;border-bottom:1px solid var(--line19);min-height:52px;z-index:14}
+.r19-nav>a,.r19-nav>span,.r19-tools summary{position:relative;display:flex;align-items:center;gap:9px;color:inherit;text-decoration:none;padding:0 3px;min-height:52px}
+.r19-nav>[aria-current]{font-weight:730}
+.r19-nav>[aria-current]:after{content:"";background:var(--gold);height:4px;position:absolute;inset:auto -3px 0}
+.r19-tools summary .i19{width:16px}
+.r19-tools[open] summary .i19{transform:rotate(180deg)}
+.r19-pop{position:absolute;top:calc(100% + 6px);display:grid;padding:8px;background:white;border:1px solid var(--line19);border-radius:12px;box-shadow:0 10px 32px #0e283f22;min-width:228px;color:var(--navy);z-index:99}
+.r19-profile .r19-pop{right:0;padding:18px;white-space:normal;overflow-wrap:anywhere}
+.r19-profile .r19-pop span{font-size:13px;color:#52677c}
+.r19-nav .r19-pop a{font:550 14px/1.5 RPTInter,sans-serif;display:block;padding:12px;text-decoration:none;border-radius:7px;color:var(--navy)}
+.r19-pop a:hover,.r19-pop [aria-current]{background:#ebf3f9}
+@media(max-width:1000px){.r19-top #todayLabel{display:none}.r19-top .r19-brand{gap:9px!important}.r19-top .r19-brand strong{padding-left:10px!important}.r19-account{font-size:13px}}
+@media(max-width:760px){html body .r19-top,html body .r19-nav{padding:0 16px;gap:15px}.r19-top .r19-online,.r19-top .corp-clock .i19{display:none}
+html body .r19-top .r19-brand strong{font-size:12px!important;max-width:185px}html body .r19-top .r19-brand img{width:30px!important;height:30px!important}
+.r19-account{gap:7px}.r19-account .corp-clock{padding:0 9px}.r19-profile summary{min-height:32px;width:32px}
+html body .r19-nav{font-size:13px;min-height:46px}.r19-nav>a,.r19-nav>span,.r19-tools summary{min-height:46px;gap:6px}.r19-nav>span{display:none}.r19-tools .r19-pop{left:-50px;min-width:208px}}
+@media(max-width:480px){html body .r19-account .corp-clock{display:none}.r19-account .r19-profile .r19-pop{right:-36px}}
+
+html .r19-home.rpt-portal{display:flex;flex-direction:column;isolation:isolate;min-height:100svh}
+.r19-home.rpt-portal:before,.r19-home.rpt-portal:after,.r19-home .season-tag:before,.r19-home .season-head:before,.r19-home .season-head:after{display:none}
+.r19-main{width:min(1240px,88%);margin:clamp(20px,2vw,34px) auto 32px;flex:1}
+.r19-home .r19-main .season-head{position:relative;isolation:isolate;display:flex;align-items:center;overflow:hidden;border-radius:12px;min-height:clamp(114px,8.4vw,148px);height:auto;margin:0 0 27px;padding:18px 4%;background:linear-gradient(115deg,var(--night),var(--base),var(--night));border:1px solid #10283f1a}
+.r19-home[data-month="12"] .season-head{background:radial-gradient(ellipse at 51% 0%,#205477,transparent 79%),linear-gradient(105deg,#0d293e,#0a293f)}
+.r19-main .season-head .season-intro{z-index:2;position:relative;width:69%;padding:0 0 0 clamp(16px,1.7vw,32px);border-left:3px solid var(--gold)}
+.r19-home .season-intro .season-tag{font:730 clamp(29px,2.7vw,46px)/1.14 RPTInter,Arial,sans-serif;text-transform:none;color:var(--shine);margin:0;letter-spacing:-.028em;white-space:normal}
+.r19-home .season-intro .season-message{font:450 clamp(14px,1.25vw,20px)/1.45 RPTInter,sans-serif;max-width:62ch;color:white;margin:3px 0 0}
+.r19-main .season-head .season-visual,.r19-main .season-head .season-upload{height:100%;width:35%;right:0;top:0;position:absolute;mask-image:linear-gradient(90deg,transparent,black 35%);object-fit:cover}
+.r19-main .season-head .season-visual svg{height:100%;width:100%;object-fit:cover}
+.r19-main .season-head .season-atmosphere{z-index:1;left:46%;color:var(--shine)}
+.r19-main .season-head:has(.season-upload:not([hidden])) .season-visual{display:none}
+html body .r19-home .r19-intro h1,html body[data-centro] .rp-heading h1,html body[data-centro] .headline h1{font:760 clamp(29px,2.65vw,43px)/1.2 RPTInter,sans-serif;letter-spacing:-.04em;color:var(--navy);margin:0;padding:0}
+.r19-main .r19-intro p{font-size:clamp(16px,1.38vw,21px);line-height:1.45;color:#45566b;margin:4px 0 0}
+.r19-main .r19-intro{margin-bottom:24px}
+html.rpt-corporate-611 .rpt-portal.r19-home .r19-cards{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))!important;gap:18px;padding:0}
+html body .rpt-portal.r19-home .r19-main .r19-card{margin:0;padding:clamp(20px,1.7vw,30px) clamp(22px,2.1vw,35px) 15px;grid-column:auto;display:flex;flex-direction:column;gap:0;align-items:stretch;justify-content:flex-start;min-height:210px;background:white;border:1px solid #cddbe6;border-radius:12px;box-shadow:var(--lift);text-decoration:none;transition:transform .17s,border-color .17s}
+html body .rpt-portal.r19-home .r19-main .r19-card:hover{border-color:var(--sea);transform:translateY(-2px)}
+html body .rpt-portal.r19-home .r19-card .corp-home-icon{display:block;margin:0 0 9px;width:52px;height:52px;color:#0b5b83;background:none;padding:0;box-shadow:none;border:0}
+.r19-card .corp-home-icon .i19{width:100%;height:100%;stroke-width:1.55}
+html body .rpt-portal.r19-home .r19-card .corp-home-title{font:740 clamp(21px,1.6vw,27px)/1.23 RPTInter,sans-serif;letter-spacing:-.036em;text-transform:none;margin:0;color:var(--navy)}
+html body .rpt-portal.r19-home .r19-card .corp-home-description{display:block;font:425 clamp(14px,1.12vw,17px)/1.5 RPTInter,sans-serif;letter-spacing:normal;margin:4px 0 18px;max-width:none;color:#41546b}
+html body .rpt-portal.r19-home .r19-card .corp-home-card-bottom{display:flex;gap:12px;align-items:center;justify-content:flex-start;align-self:stretch;margin:auto 0 0;background:none!important;color:#89601c;padding:13px 0 0;border:0;border-top:1px solid var(--line19);border-radius:0;font:600 16px/1.4 RPTInter,sans-serif;box-shadow:none;min-height:36px}
+.r19-extras{margin:32px 0 0;display:grid;gap:12px}
+.r19-extras:not(:has(.r19-card:not([data-rp-hidden]))),.r19-cards:not(:has(.r19-card:not([data-rp-hidden]))){display:none!important}
+.r19-extras h2{font:735 clamp(22px,2vw,30px)/1.24 RPTInter,sans-serif;color:var(--navy);letter-spacing:-.037em;margin:0 0 2px}
+html body .rpt-portal.r19-home .r19-extras .r19-card{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:2px 24px;min-height:80px;padding:13px clamp(20px,2.1vw,35px)}
+html body .rpt-portal.r19-home .r19-extras .corp-home-icon{grid-row:1/3;border-radius:0;border-right:1px solid #c5d3de;padding-right:22px;width:65px;height:42px;margin:0}
+html body .rpt-portal.r19-home .r19-extras .corp-home-card-bottom{grid-column:3;grid-row:1/3;align-self:center;border:none;padding:0;margin:0}
+.r19-extras .corp-home-card-bottom span{display:none}
+html body .rpt-portal.r19-home .r19-extras .corp-home-title{font-size:20px;align-self:end}
+html body .rpt-portal.r19-home .r19-extras .corp-home-description{grid-column:2;align-self:start;margin:0}
+html body .r19-footer.r19-footer{display:flex;align-items:center;gap:12px;margin:auto 0 0;border-top:1px solid var(--line19);color:#43566a;width:100%;padding:10px 3vw;font:500 13px/1.4 RPTInter,sans-serif}
+#homeNetwork{margin-left:auto;display:flex;align-items:center;gap:8px}
+@media(max-width:970px){.r19-main{width:94%}html.rpt-corporate-611 .rpt-portal.r19-home .r19-cards{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}html body .rpt-portal.r19-home .r19-main .r19-card{padding:18px}}
+@media(max-width:700px){.r19-main{width:calc(100% - 32px);margin-top:16px}.r19-home .r19-main .season-head{padding:16px;margin-bottom:20px}.r19-main .season-head .season-intro{width:85%;padding-left:12px}.r19-home .season-intro .season-tag{font-size:24px}.r19-home .season-intro .season-message{font-size:13px}.r19-main .season-head .season-visual,.r19-main .season-head .season-upload{width:36%;opacity:.65}.r19-main .r19-intro p{font-size:14px}.r19-main .r19-intro{margin-bottom:16px}
+html.rpt-corporate-611 .rpt-portal.r19-home .r19-cards{grid-template-columns:1fr!important}
+html body .rpt-portal.r19-home .r19-main .r19-card{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:3px 12px;min-height:90px;padding:16px}
+html body .rpt-portal.r19-home .r19-main .r19-card .corp-home-icon{grid-row:1/3;height:34px;width:34px;margin:0;padding:0;border:none}
+html body .rpt-portal.r19-home .r19-main .r19-card .corp-home-title{font-size:18px}
+html body .rpt-portal.r19-home .r19-main .r19-card .corp-home-description{grid-column:2;margin:0;font-size:13px}
+html body .rpt-portal.r19-home .r19-main .r19-card .corp-home-card-bottom{grid-column:3;grid-row:1/3;align-self:center;padding:0;border:0;margin:0}.r19-main .corp-home-card-bottom span{display:none}.r19-extras{margin-top:23px}}
+@media(prefers-reduced-motion:reduce){.r19-card{animation:none!important;transition:none!important;transform:none!important}}
+
+body[data-centro="calendar"] .rp-wrap,body[data-centro="documents"] .shell{width:min(1460px,94%);max-width:none;padding:0;margin:30px auto 40px}
+[data-centro] .rp-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;gap:16px;flex-wrap:wrap}
+[data-centro] h1 .i19{color:var(--sea);width:1.1em;height:1.1em;margin-right:6px}
+[data-centro] .rp-panel,[data-centro] .panel,[data-centro] #directory:not(:empty){box-shadow:var(--lift);border:1px solid var(--line19);background:white;border-radius:12px;padding:clamp(14px,1.5vw,24px)}
+[data-centro] .rp-cal-layout{align-items:start;gap:20px;grid-template-columns:minmax(0,2.2fr) minmax(300px,1fr)}
+#r19-side{display:grid;gap:16px;min-width:0}
+#highlights h2,#rpDetail h2{margin:0;font-size:21px;letter-spacing:-.03em}
+#highlights h2{padding-bottom:13px;border-bottom:2px solid var(--gold)}
+#highlights section{padding:14px 0;border-bottom:1px solid var(--line19)}
+#highlights section:last-child{border:0;padding-bottom:0}
+#highlights h3{display:flex;gap:10px;align-items:center;font-size:16px;line-height:1.4;margin:0 0 7px}
+#highlights h3:before{content:"";display:block;width:10px;height:10px;border-radius:50%;background:#9279bd}
+#highlights section:nth-of-type(2) h3:before{background:var(--sea)}
+#highlights section:nth-of-type(3) h3:before{background:var(--gold)}
+#highlights button{border:0;display:flex;text-align:left;width:100%;background:none;color:var(--navy);font:450 14px/1.45 RPTInter,sans-serif;padding:6px 0;gap:12px;cursor:pointer}
+#highlights button span{overflow-wrap:anywhere}
+#highlights button b{white-space:nowrap;color:var(--sea)}
+#highlights button:hover{background:#eef5fa}
+#highlights :is(small,summary){font-size:13px;color:#4a6073}
+#highlights summary{cursor:pointer}
+body[data-centro] .rp-cal-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;gap:8px;flex-wrap:wrap}
+body[data-centro] .rp-cal-bar h2{font-size:clamp(17px,1.7vw,27px);line-height:1.2;letter-spacing:-.03em;text-align:center;flex:1;margin:0}
+body[data-centro] .rp-cal-bar #today{order:-1;color:white;background:#987737;padding-inline:24px;border:none}
+body[data-centro] .rp-cal-bar :is(#prev,#next){color:var(--sea);font-size:26px;padding:0 12px;background:white;border:1px solid var(--line19)}
+body[data-centro] #rpGrid.monthly{gap:1px;background:#cfdae3;border:1px solid #cfdae3;border-radius:8px;overflow:hidden}
+body[data-centro] #rpGrid.monthly>b{background:#e6eef4;padding:12px 0;color:var(--navy);font-size:14px}
+body[data-centro] #rpGrid.monthly button{border:none;border-radius:0;min-height:clamp(76px,9vh,110px);font-size:18px;padding:11px}
+body[data-centro] #rpGrid.monthly button:hover{background:#e9f3fa}
+body[data-centro] #rpGrid.monthly button[aria-pressed=true]{background:#fff1cd;color:#583b08;box-shadow:inset 0 0 0 2px var(--gold)}
+body[data-centro] #rpGrid.monthly .other{color:#788da0}
+body[data-centro] #rpGrid.monthly .today{box-shadow:inset 0 0 0 2px var(--gold)}
+body[data-centro] #rpDetail .rp-event{overflow-wrap:anywhere}
+body[data-centro] #rpDetail{scroll-margin:20px}
+body[data-centro="calendar"] .r19-footer{background:var(--navy);color:white;justify-content:flex-end}
+body[data-centro="documents"] #metrics>*,body[data-centro="documents"] #directory{box-shadow:var(--lift);border:1px solid var(--line19);border-radius:12px}
+body[data-centro="documents"] .headline{padding-left:18px;border-left:4px solid var(--gold);margin-block:24px}
+body[data-centro="documents"] :is(.panel h2,dialog h2){letter-spacing:-.03em;color:var(--navy)}
+body[data-centro="documents"] .panel th{background:#e7eff5;color:var(--navy);text-transform:none;letter-spacing:0;font-size:13px}
+body[data-centro="documents"] .panel tbody tr:hover{background:#f0f7fc}
+body[data-centro="documents"] #filters{padding:16px;background:var(--bg19);border-radius:10px}
+body[data-centro="documents"] .primary{background:var(--sea)}
+@media(max-width:970px){body[data-centro] .rp-cal-layout,body[data-centro] .rp-cal-layout.is-day{grid-template-columns:1fr}body[data-centro] #r19-side{grid-template-columns:1fr 1fr}}
+@media(max-width:670px){body[data-centro] .rp-wrap,body[data-centro="documents"] .shell{width:calc(100% - 28px);margin:20px auto}
+body[data-centro] #r19-side{grid-template-columns:1fr}#rpDetail{order:-1}
+body[data-centro] #rpGrid.monthly button{min-height:51px;font-size:14px;padding:4px;gap:2px}body[data-centro] #rpGrid.monthly>b{font-size:11px;padding:8px 0}
+#rpGrid.monthly button i{font-size:10px;padding:1px 3px}body[data-centro] .rp-cal-bar #today{padding:0 16px;order:1}body[data-centro] #pickDate{width:auto;flex:1;order:2}
+body[data-centro] .rp-cal-bar h2{flex-basis:calc(100% - 112px)}body[data-centro] .rp-heading h1{font-size:26px}body[data-centro] .rp-cal-layout>.rp-panel{padding:11px;min-width:0}}
+
+html body .r19-home .r19-cards .r19-card.r19-card{grid-column:auto!important}
+html body .r19-home .r19-main .r19-extras h2{font:740 clamp(22px,2vw,30px)/1.3 RPTInter,sans-serif;letter-spacing:-.03em}
+html body .r19-home .r19-main .corp-home-intro{border:none}
+html body .r19-brand img{background:white;padding:4px;border-radius:8px}
+html body .r19-top #todayLabel{text-transform:none}
+html body[data-centro=calendar] .r19-footer{color:white;background:#10283f}
+html body .r19-main .r19-cards .r19-card[data-rp-hidden],html body .r19-main .r19-extras .r19-card[data-rp-hidden]{display:none!important}
+@media(max-width:700px){html body .r19-home .r19-main .r19-extras h2{font-size:20px}.r19-home[data-month="12"] .season-head .season-visual{width:30%;opacity:.5}}
+
+.r19-profile time{font-size:13px;display:none;border-top:1px solid #d6dfea;padding-top:8px;margin-top:8px}
+@media(max-width:760px){.r19-profile time{display:block}}
+html body .r19-brand img{flex:none}
+html body .r19-top .corp-clock #todayLabel,#rpDetail h2{text-transform:none!important}
+#rpGrid .long-name,#rpGrid .day-name{display:none}
+@media(min-width:1050px){#rpGrid .long-name{display:inline}#rpGrid .short-name{display:none}
+#rpGrid .day-name{display:block;overflow:hidden;font-size:11px;white-space:nowrap;text-overflow:ellipsis;color:#755015;max-width:75px}
+#rpGrid.monthly button span{max-width:100%;align-items:center}}
+@media(max-width:520px){.r19-home .season-head .season-intro{width:74%}.r19-home .r19-footer{flex-wrap:wrap;justify-content:space-between}.r19-home #homeNetwork{margin-left:0}}

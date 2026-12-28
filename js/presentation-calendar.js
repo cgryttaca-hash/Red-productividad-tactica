@@ -52,6 +52,23 @@ function move(dir){
  d.setUTCDate(Math.min(last,+focus.slice(-2)));choose(d.toISOString().slice(0,10));
 }
 function choose(day){if(day&&/^\d{4}-\d{2}-\d{2}$/.test(day)){focus=day;render()}}
+// La selección y el resumen leen las mismas fechas y permisos del calendario.
+function highlights(first,last){
+ const groups=[['Cumpleaños',[]],['Eventos',[]],['Celebraciones',[]]];
+ for(let day=first;day<=last;day=addDays(day,1)){
+  const {people,events,notes}=data(day);
+  const rows=[people.map(p=>p.name),events.map(label),notes.map(n=>n.title)];
+  rows.forEach((labels,i)=>{
+   if(!labels.length)return;
+   const extra=labels.length-1;
+   groups[i][1].push(`<button type="button" data-day="${day}"><b>${esc(dateLabel(day,{day:'numeric',month:'short'}))}</b><span>${esc(labels[0])}${extra?' · +'+extra:''}</span></button>`);
+  });
+ }
+ $('highlights').innerHTML='<h2>Fechas destacadas</h2>'+groups.map(([title,list],i)=>{
+  const empty=i===0&&state.peopleError?state.peopleError:i===1&&failed?'Programación no disponible.':i===0&&!state.peopleReady?'Sin datos de cumpleaños disponibles.':'Sin registros en este periodo.';
+  return `<section><h3>${title}</h3>${list.slice(0,3).join('')||'<small>'+esc(empty)+'</small>'}${list.length>3?'<details><summary>Ver '+(list.length-3)+' fechas más</summary>'+list.slice(3).join('')+'</details>':''}</section>`;
+ }).join('');
+}
 function render(){
  const m=mode==='month',w=mode==='week',from=monday(m?focus.slice(0,7)+'-01':focus);
  $('period').textContent=m?months[+focus.slice(5,7)-1]+' '+focus.slice(0,4):w?dateLabel(from,{month:'short',day:'numeric'})+' – '+dateLabel(addDays(from,6),{day:'numeric',month:'short',year:'numeric'}):dateLabel(focus,{day:'numeric',month:'long',year:'numeric'});
@@ -59,15 +76,20 @@ function render(){
  for(const btn of document.querySelectorAll('[data-mode]'))btn.setAttribute('aria-pressed',btn.dataset.mode===mode);
  const g=$('rpGrid');g.className=w?'weekly':m?'monthly':'daily';
  const box=$('rpDetail');box.hidden=mode==='day';
- box.parentNode.classList.toggle('is-day',box.hidden);
+ box.closest('.rp-cal-layout').classList.toggle('is-day',box.hidden);
+ const first=m?focus.slice(0,7)+'-01':w?from:focus;
+ const end=m?addDays(addDays(first,32).slice(0,7)+'-01',-1):w?addDays(first,6):focus;
+ highlights(first,end);
  box.innerHTML=`<span class="rp-overline">DÍA SELECCIONADO</span><h2>${esc(dateLabel(focus,{weekday:'long',day:'numeric',month:'long'}))}</h2>`+(box.hidden?'':info(focus));
  if(m||w){
+  const full=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
   const names=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
-  let html=m?names.map(n=>'<b>'+n+'</b>').join(''):'';
-  for(let i=0;i<(m?42:7);i++){
+  let html=m?names.map((n,i)=>'<b><span class="long-name">'+full[i]+'</span><span class="short-name">'+n+'</span></b>').join(''):'';
+  const count=m?Math.ceil((1+(Date.parse(end)-Date.parse(from))/86400000)/7)*7:7;
+  for(let i=0;i<count;i++){
    const d=addDays(from,i),{events,people,notes}=data(d);
    const badge=(n,cls)=>n?`<i class="${cls}">${n}</i>`:'';
-   html+=`<button type="button" data-day="${d}" aria-pressed="${d===focus}" aria-label="${dateLabel(d)}, ${events.length} eventos, ${people.length} cumpleaños, ${notes.length} fechas especiales" class="${m&&d.slice(0,7)!==focus.slice(0,7)?'other':''} ${d===today?'today':''}"><strong>${w?names[i]+' ':''}${+d.slice(8)}</strong><span>${badge(events.length,'ev')+badge(people.length,'bday')+badge(notes.length,'date')}</span>${w?`<small>${esc(events.map(label).concat(people.map(p=>p.name),notes.map(s=>s.title)).join(' · ')||'Sin registros')}</small>`:''}</button>`;
+   html+=`<button type="button" data-day="${d}" aria-pressed="${d===focus}" aria-label="${dateLabel(d)}, ${events.length} eventos, ${people.length} cumpleaños, ${notes.length} fechas especiales" class="${m&&d.slice(0,7)!==focus.slice(0,7)?'other':''} ${d===today?'today':''}"><strong>${w?names[i]+' ':''}${+d.slice(8)}</strong><span>${badge(events.length,'ev')+badge(people.length,'bday')+badge(notes.length,'date')}${m&&notes.length===1?'<small class="day-name">'+esc(notes[0].title)+'</small>':''}</span>${w?`<small>${esc(events.map(label).concat(people.map(p=>p.name),notes.map(s=>s.title)).join(' · ')||'Sin registros')}</small>`:''}</button>`;
   }
   g.innerHTML=html;
  }else g.innerHTML=info(focus);
@@ -76,7 +98,7 @@ function render(){
 document.addEventListener('click',e=>{
  const target=e.target.closest('button');if(!target)return;
  if(target.dataset.mode){mode=target.dataset.mode;render()}
- if(target.dataset.day){const upcoming=target.closest('#rpComing');choose(target.dataset.day);if(upcoming||matchMedia('(max-width:760px)').matches)$(mode==='day'?'rpGrid':'rpDetail').scrollIntoView({block:'nearest'})}
+ if(target.dataset.day){const upcoming=target.closest('#rpComing,#highlights');choose(target.dataset.day);if(upcoming||matchMedia('(max-width:760px)').matches)$(mode==='day'?'rpGrid':'rpDetail').scrollIntoView({block:'nearest'})}
 });
 $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
 $('today').onclick=()=>choose(dateNow());

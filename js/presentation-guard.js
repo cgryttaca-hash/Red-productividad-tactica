@@ -63,8 +63,33 @@ function release(){document.documentElement.classList.remove('rp-wait')}
 function restricted(c,route){
  const key=pages[route];
  if(key&&!enabled(c,key))return true;
+ if(route==='minuta_compartir'&&!enabled(c,'shortcutShare'))return true;
  if(key==='calendar'&&(!c.calendar||c.calendarAudience==='admin'&&!isAdmin()||c.calendarAudience==='owner'&&!isOwner()))return true;
  return false;
+}
+// Solo las acciones operativas. La validación administrativa, la recuperación
+// en pausa y los atajos de edición conservan sus manejadores originales.
+window.addEventListener('keydown',e=>{
+ if(!e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||e.isComposing||e.defaultPrevented||atPause||current==='mantenimiento'||activeLock())return;
+ const key=e.key?.toLowerCase(),c=state.config;
+ if(key!=='a'&&key!=='q'||!session()||nav?.mobile())return;
+ if(e.composedPath().some(el=>el instanceof Element&&(el.matches('input,textarea,select,[role="textbox"],[role="combobox"]')||el.isContentEditable)))return;
+ const blockCopy=key==='a'&&current!=='agendas'&&(!enabled(c,'copies')||!enabled(c,'shortcutCopy'));
+ const blockShare=key==='q'&&current==='minuta'&&(!enabled(c,'minutes')||!enabled(c,'shortcutShare'));
+ if(blockCopy||blockShare){e.preventDefault();e.stopImmediatePropagation()}
+},true);
+function updateCopyLinks(c){
+ if(current!=='agendas')return;
+ for(const link of document.querySelectorAll('.tool-nav a[href]')){
+  const target=link.getAttribute('href').replace(/\.html$/,'');
+  const key=pages[target];
+  if(key){
+   const hide=!visible(c,'buttons')||!visible(c,key)||restricted(c,target);
+   link.hidden=hide;
+   if(hide)link.style.setProperty('display','none','important');
+   else link.style.removeProperty('display');
+  }
+ }
 }
 function paintPause(c,global){
  const box=document.getElementById('pauseView');
@@ -114,6 +139,7 @@ function check(){
   }else go('index.html');
   return;
  }
+ updateCopyLinks(c);
  if(confirmed||state.error||!navigator.onLine||inTransit&&!global&&!exception||current==='index'&&!global&&(enabled(c,'admin')||!isAdmin()||!device||device!==c.adminController))release();
 }
 const resumeLogin='rptResumeAfterLogin';

@@ -3,6 +3,7 @@ requireControlAccess();
 const search=document.getElementById('adminToolSearch'),status=document.getElementById('adminSearchStatus');
 const fold=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 import {observe} from './presentation-store.js';
+import {visible,enabled} from './presentation-model.js';
 import {formatBogota} from './maintenance-state.js';
 const choices=[...document.querySelectorAll('[data-group]')],sections=[...document.querySelectorAll('[data-tool-category]')];
 const byId=id=>document.getElementById(id);
@@ -33,6 +34,19 @@ byId('hubName').textContent=session.user.displayName||session.user.username;
 byId('hubDevice').textContent='Este navegador · '+session.deviceId.slice(-6);
 byId('hubLogin').textContent=formatBogota(session.loginAt);
 observe(s=>{byId('hubCloud').textContent=s.online?(s.owner?'Firebase · Propietario':'Firebase · Lectura'):s.error||!navigator.onLine?'Sin conexión':'Conectando…'});
+// La tarjeta compartida conserva siempre la conexión de Firebase.
+const sourceLink=document.querySelector('[data-admin-tool][href="#system"]');
+const sourceTitle=sourceLink.querySelector('strong'),sourceNote=sourceLink.querySelector('.corp-tool-copy > span');
+const original={title:sourceTitle.textContent,note:sourceNote.textContent,search:sourceLink.dataset.search};
+observe(({config})=>{
+ const show=visible(config,'master')&&enabled(config,'master');
+ document.documentElement.toggleAttribute('data-master-hidden',!show);
+ sourceTitle.textContent=show?original.title:'Firebase';
+ sourceNote.textContent=show?original.note:'Administra la conexión de publicación.';
+ sourceLink.dataset.search=show?original.search:'Firebase Conexión de publicación';
+ if(!show&&byId('excelSyncModal')?.classList.contains('is-open'))byId('excelSyncClose')?.click();
+ filter();
+});
 function states(){
  byId('hubEvents').textContent=localStorage.getItem('eventDataUpdatedAt')?formatBogota(localStorage.getItem('eventDataUpdatedAt')):'Sin datos locales';
  const excel=document.querySelector('[data-tool-status="excel"]'),updates=document.querySelector('[data-tool-status="updates"]');

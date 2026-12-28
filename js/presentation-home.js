@@ -45,7 +45,7 @@ function render(force=false){
   const local=auth&&readLocal('applied',state.version);
 
   const view=local?{...shared,...local}:shared;
-  const c={...view,visible:{...view.visible,documents:state.online&&shared.visible.documents!==false},access:{...view.access,documents:shared.access.documents!==false}};
+  const c={...view,visible:{...view.visible,documents:state.online&&shared.visible.documents===true},access:{...view.access,documents:shared.access.documents!==false}};
   paint(document.querySelector('.rpt-portal'),forSession(c,day),{admin:auth,owner:isOwner(),day,now});
   $('#seasonLocal').hidden=!local;
  }

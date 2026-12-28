@@ -1,6 +1,6 @@
-export const SYSTEM_VERSION = '1.0.18';
-export const RELEASE_DATE = '2026-12-27';
-export const RELEASE_NAME = "Actualización automática segura";
+export const SYSTEM_VERSION = '1.0.19';
+export const RELEASE_DATE = '2026-12-28';
+export const RELEASE_NAME = "Centro operativo y control de ventanas";
 export const PROTECTED_MODULES = Object.freeze({
   "eventos.html": "f1f640b9b28f76cfcfbb36ffee2c5ca306f12a09aeb30edd34ac7778623f8bcc",
   "js/eventos.js": "9287b7c36ca9cd292733d2b2011947caa361c0b1215c7800a1021f7cefa828b6",

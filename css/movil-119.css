@@ -1,0 +1,61 @@
+
+html[data-page=agenda_movil] body{background:#f4f7fa!important;color:#10283f}
+html[data-page=agenda_movil] .agenda-app{background:transparent!important;max-width:none;padding:0}
+html[data-page=agenda_movil] body .agenda-header{background:#10283f!important;border:0!important;border-bottom:3px solid #b99b62!important;padding:0!important;border-radius:0!important}
+html[data-page=agenda_movil] body .agenda-topbar{max-width:1190px;margin:auto;padding:16px 20px;gap:12px}
+html[data-page=agenda_movil] .agenda-brand p{display:none}
+html[data-page=agenda_movil] body .agenda-main{width:min(1150px,94%);max-width:none;margin:22px auto;padding:0}
+.mobile-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mobile-heading h1{font:750 clamp(24px,3vw,34px)/1.25 RPTInter,system-ui,sans-serif;color:#10283f;letter-spacing:-.04em;margin:0}
+.mobile-heading span{font-size:14px;color:#245c81;text-transform:capitalize;font-weight:650}
+html[data-page=agenda_movil] body .agenda-toolbar{display:grid!important;position:static!important;grid-template-columns:auto 1fr auto auto!important;align-items:end;gap:14px;background:white!important;padding:18px!important;border-radius:13px;border:1px solid #d3dfe8;box-shadow:0 3px 10px #10283f09}
+html[data-page=agenda_movil] body .agenda-toolbar>*{grid-column:auto;min-width:0}
+html[data-page=agenda_movil] body .agenda-toolbar :is(input,select,.agenda-tab),.mob-filters summary{min-height:44px!important;border-radius:8px;font-size:15px}
+html[data-page=agenda_movil] body .agenda-tab.is-active{background:#245c81!important;color:white!important}
+.mob-filters summary{display:flex;align-items:center;justify-content:center;gap:12px;border:1px solid #c6d7e2;color:#245c81;font-size:14px;font-weight:650;cursor:pointer;padding:0 14px;list-style:none}
+.mob-filters summary::-webkit-details-marker{display:none}
+.mob-filters summary:after{content:"";width:7px;height:7px;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg) translateY(-2px)}
+.mob-filters[open] summary:after{transform:rotate(225deg)}
+.mob-filters>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+html[data-page=agenda_movil] .agenda-toolbar .mob-filters[open]{grid-column:1/-1}
+html[data-page=agenda_movil] body .date-group{overflow:visible;background:none!important;border:0!important;box-shadow:none}
+html[data-page=agenda_movil] body .date-group-header{border-radius:12px;background:#e4edf4!important;border:0;color:#10283f;padding:14px}
+html[data-page=agenda_movil] body .event-table{display:grid;gap:10px;background:none!important;border:none!important;box-shadow:none;margin-top:10px}
+html[data-page=agenda_movil] body .event-summary-row{border:1px solid #d2dfe9!important;border-left:4px solid #245c81!important;box-shadow:0 2px 5px #10283f08;border-radius:12px!important;background:white!important;padding:18px!important;overflow-wrap:anywhere}
+html[data-page=agenda_movil] body .event-summary-row:hover{border-color:#b99b62!important}
+html[data-page=agenda_movil] body .event-summary-company strong{color:#10283f;font-size:17px!important;white-space:normal}
+html[data-page=agenda_movil] body .event-summary-row small{font-size:13px;line-height:1.5}
+html[data-page=agenda_movil] body .food-line{display:grid;grid-template-columns:minmax(85px,32%) minmax(0,1fr);align-items:start;gap:14px;padding-block:12px;border-bottom:1px solid #dde6ee;overflow-wrap:anywhere}
+html[data-page=agenda_movil] body .food-line b{color:#245c81}
+@media(max-width:880px){
+html[data-page=agenda_movil] body .agenda-toolbar{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;padding:13px!important;gap:10px}
+html[data-page=agenda_movil] body .agenda-toolbar :is(.agenda-tabs,.agenda-search){grid-column:1/-1!important}
+html[data-page=agenda_movil] body .agenda-toolbar .agenda-tabs{display:grid;grid-template-columns:repeat(3,1fr)}
+html[data-page=agenda_movil] body .agenda-toolbar :is(input,select){font-size:16px!important;width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+html[data-page=agenda_movil] body .agenda-compact-filter{display:grid!important;min-width:0}
+html[data-page=agenda_movil] body .event-table-header{display:none!important}
+html[data-page=agenda_movil] body .event-summary-row{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center;gap:12px;text-align:left}
+html[data-page=agenda_movil] body .event-summary-row>span{display:flex;flex-direction:column;white-space:normal;grid-area:auto;align-items:start;min-width:0}
+html[data-page=agenda_movil] body .event-summary-row .event-summary-company{grid-column:1/-1;border-bottom:1px solid #e1eaf1;padding-bottom:10px}
+html[data-page=agenda_movil] body .event-summary-row .event-summary-company small{font-weight:600;color:#245c81;margin-top:5px}
+html[data-page=agenda_movil] body .event-summary-row .event-summary-location{grid-column:1;grid-row:2}
+html[data-page=agenda_movil] body .event-summary-row .event-summary-pax{grid-column:2;grid-row:2}
+html[data-page=agenda_movil] body .agenda-main{width:calc(100% - 28px);margin-top:18px}
+html[data-page=agenda_movil] body .agenda-topbar{padding:12px 14px}
+html[data-page=agenda_movil] body .agenda-toolbar .mob-filters>div{grid-template-columns:1fr}
+.mob-filters summary{padding:0 6px;font-size:13px}
+}
+
+html.rpt-enterprise-v6.rpt-corporate-611[data-page=agenda_movil] body .agenda-app .agenda-main .agenda-toolbar .agenda-tabs{position:static!important;inset:auto!important;width:100%!important;display:flex!important;transform:none!important;box-shadow:none!important;gap:6px;background:transparent!important;border:none!important;padding:0!important}
+html[data-page=agenda_movil] .agenda-app .agenda-toolbar .agenda-tabs .agenda-tab{flex:1}
+html.rpt-enterprise-v6.rpt-corporate-611[data-page=agenda_movil] body .agenda-app .agenda-header .agenda-topbar{background:#fff!important}
+html[data-page=agenda_movil] body .agenda-app .agenda-header{background:#fff!important}
+html[data-page=agenda_movil] .mobile-heading{margin-bottom:16px}
+html[data-page=agenda_movil] .mobile-heading span{text-transform:none}
+html[data-page=agenda_movil] .agenda-app .agenda-main .agenda-toolbar .agenda-search{padding:0;border:0;background:none}
+html[data-page=agenda_movil] body .agenda-app .agenda-main .agenda-toolbar .agenda-search input{border:1px solid #c6d7e2!important;padding:10px;border-radius:8px!important}
+
+html[data-page=agenda_movil] body .agenda-app .agenda-main .date-group-header .date-block strong{color:white!important}
+html[data-page=agenda_movil] body .agenda-app .agenda-main .date-group-header h2{text-transform:none!important}
+html[data-page=agenda_movil] body .agenda-app .agenda-main :is(.agenda-install-banner,.agenda-push-panel){margin:14px 0 0;padding:12px 15px}
+html[data-page=agenda_movil] .agenda-app .agenda-toolbar .agenda-search{background:transparent!important;border:none!important;padding:0!important}

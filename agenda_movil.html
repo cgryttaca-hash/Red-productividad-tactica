@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="css/enterprise-refinements.css" media="screen">
 <link rel="stylesheet" href="css/mobile-operating.css" media="screen">
 <link rel="icon" type="image/svg+xml" href="assets/ui/mobile.svg"><link rel="stylesheet" href="css/interaction-polish.css" media="screen"><link rel="stylesheet" href="css/enterprise-v5.css" media="screen">
-<link rel="stylesheet" href="css/enterprise-v6.css" media="screen"><script type="module" src="js/core/theme.js"></script><link rel="stylesheet" href="css/enterprise-print.css" media="print"><link rel="stylesheet" href="css/corporate-611.css" media="screen"><link rel="stylesheet" href="css/rpt-1.css" media="screen"><link rel="modulepreload" href="js/presentation-guard.js"><link rel="modulepreload" href="js/presentation-store.js"><link rel="modulepreload" href="js/presentation-model.js"><link rel="modulepreload" href="js/maintenance-client.js"><link rel="modulepreload" href="js/maintenance-state.js"><link rel="modulepreload" href="js/firebase-config.js"></head>
+<link rel="stylesheet" href="css/enterprise-v6.css" media="screen"><script type="module" src="js/core/theme.js"></script><link rel="stylesheet" href="css/enterprise-print.css" media="print"><link rel="stylesheet" href="css/corporate-611.css" media="screen"><link rel="stylesheet" href="css/rpt-1.css" media="screen"><link rel="modulepreload" href="js/presentation-guard.js"><link rel="modulepreload" href="js/presentation-store.js"><link rel="modulepreload" href="js/presentation-model.js"><link rel="modulepreload" href="js/maintenance-client.js"><link rel="modulepreload" href="js/maintenance-state.js"><link rel="modulepreload" href="js/firebase-config.js"><link rel="stylesheet" href="css/movil-119.css"></head>
 <body>
   <div class="agenda-app">
     <header class="agenda-header">
@@ -51,11 +51,8 @@
       </div>
     </header>
 
-    <main class="agenda-main">
-      <details id="agendaRequirementsGate" class="agenda-install-banner">
-        <summary>Instalar Agenda en este dispositivo</summary>
-        <div><p id="agendaInstallText">Puedes consultar la agenda aquí. Instálala para abrirla desde su icono y activar notificaciones.</p><button id="agendaInstallButton" data-install-app type="button" hidden>Instalar Agenda Móvil</button></div>
-      </details>
+    <main class="agenda-main"><div class="mobile-heading"><h1>Programación</h1><span id="mobDate"></span></div>
+
       <section class="agenda-toolbar" aria-label="Filtros de la agenda">
         <div class="agenda-tabs" role="group" aria-label="Periodo">
           <button class="agenda-tab is-active" type="button" data-view="today">Hoy</button>
@@ -70,7 +67,7 @@
           <span>Fecha</span>
           <input id="mobileDateFilter" type="date">
         </label>
-        <label class="agenda-compact-filter">
+        <details class="mob-filters"><summary>Más filtros</summary><div><label class="agenda-compact-filter">
           <span>Piso</span>
           <select id="mobileFloorFilter"><option value="">Todos</option><option value="Segundo piso">Segundo piso</option><option value="Tercer piso">Tercer piso</option></select>
         </label>
@@ -82,17 +79,22 @@
           <span>Estado</span>
           <select id="mobileStatusFilter"><option value="">Todos</option><option value="Confirmado">Confirmado</option><option value="Programado">Programado</option><option value="Tentativo o pendiente">Pendiente</option><option value="Cancelado">Cancelado</option></select>
         </label>
-      </section>
+      </div></details></section>
 
       <section id="mobileNotice" class="agenda-notice" hidden></section>
-      <details class="agenda-push-panel"><summary id="agendaPushSummary">Instalación y avisos externos opcionales</summary><div class="agenda-push-content">
+
+      <section id="mobileAgenda" class="agenda-content" aria-live="polite"></section>
+<details id="agendaRequirementsGate" class="agenda-install-banner">
+        <summary>Instalar Agenda en este dispositivo</summary>
+        <div><p id="agendaInstallText">Puedes consultar la agenda aquí. Instálala para abrirla desde su icono y activar notificaciones.</p><button id="agendaInstallButton" data-install-app type="button" hidden>Instalar Agenda Móvil</button></div>
+      </details>
+<details class="agenda-push-panel"><summary id="agendaPushSummary">Instalación y avisos externos opcionales</summary><div class="agenda-push-content">
         <p id="agendaPushStatus" role="status" aria-live="polite">Comprobando los avisos externos opcionales…</p>
         <div id="agendaPushActions" class="agenda-push-actions" hidden><button id="agendaEnablePush" type="button" disabled>Activar notificaciones</button><button id="agendaDisablePush" type="button" hidden>Desactivar notificaciones</button><button id="agendaCheckPush" type="button">Comprobar estado</button></div>
         <h2>Instalar en tu dispositivo</h2>
         <ol><li>Android: abre la agenda mediante HTTPS y utiliza «Instalar aplicación» o «Añadir a pantalla de inicio» en el menú del navegador.</li><li>iPhone y iPad: abre la agenda en Safari, pulsa Compartir y «Añadir a pantalla de inicio». Si aparece, activa «Abrir como app web». Abre después el icono Agenda.</li><li>Dentro de la aplicación, pulsa el botón de notificaciones para conceder el permiso. Web Push requiere un dispositivo y navegador compatibles; en iPhone y iPad, iOS/iPadOS 16.4 o posterior.</li></ol>
         <p>Permiso concedido y suscripción push son estados distintos. Solo se indican avisos de fondo activos cuando el navegador y el servicio de envío confirman la suscripción.</p>
       </div></details>
-      <section id="mobileAgenda" class="agenda-content" aria-live="polite"></section>
     </main>
   </div>
 

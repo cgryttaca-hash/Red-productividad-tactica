@@ -1,6 +1,6 @@
 import {requireControlAccess} from './admin-records.js';
 import {state,observe,canWrite,controller,publish} from './presentation-store.js';
-import {seasonView} from './presentation-model.js';
+import {seasonView,season} from './presentation-model.js';
 import {actions,grid,fullPreview,observeTiles,refreshTiles,homeTemplate} from './season-editor.js';
 import {storageKey,readLocal,saveLocal} from './season-design.js';
 import {placeImage} from './season-images.js';
@@ -9,14 +9,20 @@ import {card,tick} from './presentation-view.js';
 requireControlAccess();
 const $=id=>document.getElementById(id);
 const extraControls={};
-const tools={temporadas:'Temporadas',fechas:'Fechas especiales',personas:'Cumpleaños',calendario:'Calendario',contador:'Contador y bloqueo global',pantalla:'Control de pantalla principal',botones:'Visibilidad de módulos',admin:'Acceso Super Admin'};
-const families={temporadas:'personalizacion',fechas:'personalizacion',personas:'calendario',calendario:'calendario',contador:'especiales',pantalla:'inicio',botones:'inicio',admin:'inicio'};
+const tools={comandos:'Comandos de teclado',temporadas:'Temporadas',fechas:'Fechas especiales',personas:'Cumpleaños',calendario:'Calendario',contador:'Contador y bloqueo global',pantalla:'Control de pantalla principal',botones:'Control global de ventanas',admin:'Acceso Super Admin'};
+const families={comandos:'inicio',temporadas:'personalizacion',fechas:'personalizacion',personas:'calendario',calendario:'calendario',contador:'especiales',pantalla:'inicio',botones:'inicio',admin:'inicio'};
+const groups=[
+ ['Ventanas',['botones','pantalla']],
+ ['Comandos',['comandos']],
+ ['Temporadas',['temporadas','fechas','personas','contador']],
+ ['Configuración',['calendario','admin']]
+];
 const modes={off:'Desactivado',manual:'Manual',scheduled:'Programado'};
 const audience={all:'Todos los usuarios con sesión',admin:'Cuentas administradoras',owner:'Administrador con Firebase propietario'};
 const day=dateNow(),month=+day.slice(5,7);
 let imageRef='',sampleFrame=0;
 let section='',selected=month,record='',version=-1,draft,people,form,dirty=false,saving=false,busy=false,img='',ready=false;
-const pick=()=>Object.hasOwn(tools,location.hash.slice(1))?location.hash.slice(1):'temporadas';
+const pick=()=>Object.hasOwn(tools,location.hash.slice(1))?location.hash.slice(1):'botones';
 const input=(n,label,value='',type='text',attr='')=>`<label>${label}<input name="${n}" type="${type}" value="${esc(value)}" ${attr} ${type==='text'?'maxlength="160"':''}></label>`;
 const select=(n,label,options,value)=>`<label>${label}<select name="${n}">${Object.entries(options).map(([k,v])=>`<option value="${esc(k)}" ${String(k)===String(value)?'selected':''}>${esc(v)}</option>`).join('')}</select></label>`;
 const check=(n,label,on)=>`<label class="rp-switch"><input name="${n}" type="checkbox" ${on?'checked':''}><span>${label}</span></label>`;
@@ -84,11 +90,53 @@ function panel(){
   return group('Año Nuevo · Hora de Colombia',select('mode','Activación del contador',modes,t.mode)+select('layout','Presentación',{wide:'Horizontal',center:'Centrada'},t.layout)+range(t,'datetime-local')+input('message','Mensaje',t.message,'text','required')+check('lock','Bloquear todos los equipos durante la cuenta',t.lock)+art(t),'En modo manual permanece activo hasta desactivarlo. El modo programado termina a la hora elegida. El bloqueo impide usar la aplicación. Solo el equipo que lo publica puede volver al panel con Ctrl + Q y su contraseña.')+'<div id="rpPreview"></div>';
  }
  if(section==='admin')return group('Administración protegida',check('enabled','Habilitar el acceso administrativo',enabled(c,'admin')),'Acceso oculto mediante Ctrl + M. Siempre se solicita la contraseña. Si bloqueas el panel, podrás rehabilitarlo desde este navegador propietario con Ctrl + M y tu clave.');
+ if(section==='comandos'){
+  const entries=[
+   ['Ctrl + M','Validar Super Admin','Escritorio, fuera de campos de edición. Requiere la contraseña y el rol de administrador.','#admin','Administrar acceso'],
+   ['Ctrl + A','Agendas para copiar','Abre otra ventana si Agendas para copiar está habilitada. Conserva la selección en campos de texto.','','','shortcutCopy'],
+   ['Ctrl + Q','Compartir Minuta','Disponible en Minuta, fuera de campos editables. Requiere acceso a Minuta. La recuperación durante una pausa sigue disponible.','','','shortcutShare'],
+   ['Ctrl + Q','Recuperar durante una pausa','En pausa o mantenimiento mantiene la validación protegida del equipo de origen.','#contador','Ver contador'],
+   ['Esc','Cerrar vista','Cierra la vista de detalle o la ventana activa.','',''],
+   ['Enter / Espacio','Abrir una fila','Consulta el evento seleccionado en Agendas.','',''],
+   ['Flechas · Inicio · Fin','Navegar por pestañas','Se utiliza en las herramientas del centro técnico.','','']
+  ];
+  return '<p>Los comandos conservan sus teclas y los permisos de cada pantalla.</p><div class="command-list">'+entries.map(([key,name,scope,target,action,flag])=>`<article><kbd>${key}</kbd><div><strong>${name}</strong><p>${scope}</p></div>${flag?check('e_'+flag,'Habilitado',enabled(c,flag)):target?`<a href="${target}">${action}</a>`:''}</article>`).join('')+'</div>';
+ }
  const home=section==='pantalla';
- const keys=home?['intro','tools','buttons','logo','banners','art','specials','birthdays','clock']:['events','minutes','mobile','calendar','documents'];
- if(!home)keys.push(...Object.keys(extraControls));
- const rows=keys.map(k=>k==='documents'?`<div class="rp-row"><strong>Gestión Documental de Eventos</strong>${check('v_documents','Habilitar',enabled(c,k))}<span id="docAvailability">${enabled(c,k)?'Visible':'Oculto'}</span></div>`:`<div class="rp-row"><strong>${esc(controls[k]||extraControls[k])}</strong>${check('v_'+k,'Visible',visible(c,k))}${!home&&k!=='admin'&&!extraControls[k]?check('e_'+k,'Acceso',enabled(c,k)):''}</div>`).join('');
- return `<section class="rp-panel"><div class="rp-actions">${button('rpShow','Mostrar todos')+button('rpHide','Ocultar todos')}</div><p class="rp-help">${home?'Los cambios de visibilidad conservan las cuentas y permisos.':'Visible controla el botón. Acceso controla también el enlace directo. En Gestión Documental, Habilitar controla el botón y el acceso directo.'}</p><div class="rp-list">${rows}</div>${home?image('Logotipo alternativo',c.logo):''}</section>`;
+ const keys=home?['intro','tools','buttons','logo','banners','art','specials','birthdays','clock']:['events','minutes','mobile','copies','calendar','documents','master',...Object.keys(extraControls)];
+ const rows=keys.map(k=>{
+  const isDoc=k==='documents';
+  const show=isDoc?c.visible.documents===true:visible(c,k);
+  if(home)return `<div class="rp-row"><strong>${esc(controls[k])}</strong>${check('v_'+k,'Visible',show)}</div>`;
+  return `<div class="access-row" data-resource="${esc(k)}"><strong>${esc(controls[k]||extraControls[k])}</strong>
+    ${check('v_'+k,'Mostrar '+controls[k],show)}
+    ${!extraControls[k]?check('e_'+k,'Habilitar '+controls[k],enabled(c,k)):'<span>—</span>'}
+    <output></output></div>`;
+ }).join('');
+ const bulk='<div class="rp-actions">'+button('rpShow','Mostrar todos')+button('rpHide','Ocultar todos')+'</div>';
+ if(home)return `<section class="rp-panel">${bulk}<div class="rp-list">${rows}</div>${image('Logotipo alternativo',c.logo)}</section>`;
+ const active=season(c),name=active?.show?seasonView(active).name:'Sin temporada';
+ return `<p class="control-intro">Se aplica a los dispositivos conectados al publicar. Cada usuario mantiene sus permisos.</p>
+ <div class="window-grid"><div><div class="access-table"><div class="access-row access-head"><span>Ventana</span><span>Visible</span><span>Habilitada</span><span>Estado</span></div>${rows}</div>${bulk}
+ <p class="rp-help">Ocultar retira los enlaces. Deshabilitar impide también la apertura directa. Agendas para copiar aparece en Herramientas. El Archivo Maestro solo se muestra dentro de la administración. Su bloqueo mantiene la lectura automática y la conexión de Firebase.</p></div>
+ <aside class="season-meta"><h3>Temporada activa</h3><strong id="effectiveSeason">${esc(name)}</strong>
+  ${select('quickMode','Modo',{auto:'Automático por mes',manual:'Manual',scheduled:'Por fechas',off:'Desactivado'},c.mode)}
+  <div id="quickChoice">${select('quickMonth','Temporada',nameList(),c.chosen)}</div>
+  <a href="#temporadas">Editar temporadas →</a>
+ ${visible(c,'master')&&enabled(c,'master')?'<hr><h3>Archivo Maestro</h3><p>Acceso protegido en Archivos y conexiones.</p><a href="administracion.html#system">Abrir conexión →</a>':''}</aside></div>`;
+}
+function flags(){
+ const mode=val('quickMode');
+ $('quickChoice').hidden=mode!=='manual';
+ const active=season({...draft,mode,chosen:+val('quickMonth')});
+ $('effectiveSeason').textContent=active?.show?seasonView(active).name:'Sin temporada';
+ for(const row of form.querySelectorAll('[data-resource]')){
+  const k=row.dataset.resource,output=row.querySelector('output');
+  const blocked=form.elements.namedItem('e_'+k)?.checked===false||k==='calendar'&&!draft.calendar;
+  const hidden=!on('v_'+k)||k!=='master'&&!visible(draft,'buttons');
+  output.dataset.status=blocked?'blocked':hidden?'hidden':'active';
+  output.textContent=blocked?'Bloqueada':hidden?'Oculta':'Activa';
+ }
 }
 function preview(){
  const container=$('rpPreview');if(!container)return;
@@ -107,6 +155,7 @@ function preview(){
 function disable(){
  const readOnly=!canWrite()||saving||busy||section==='personas'&&!state.peopleReady;
  for(const el of $('rpEditor').querySelectorAll('input,select,button'))el.disabled=readOnly;
+ $('rpNetwork').dataset.live=String(state.online&&state.owner&&navigator.onLine);
  $('rpNetwork').textContent=!navigator.onLine?'Sin conexión':state.error||(!state.online?'Conectando con Firebase…':!state.owner?'Solo lectura · Conecta la cuenta propietaria en Archivos y conexiones.':section==='personas'&&!state.peopleReady?state.peopleError||'Consultando cumpleaños…':'Firebase conectado · Cuenta propietaria');
 }
 function draw(){
@@ -115,14 +164,21 @@ function draw(){
  $('rpBack').href=restricted?'index.html':'administracion.html#'+families[section];
  $('rpBack').textContent=restricted?'← Inicio':'← Super Admin';
  $('rpTitle').textContent=tools[section];
- $('rpTools').innerHTML=Object.entries(tools).filter(([key])=>restricted?key==='admin':families[key]===families[section]).map(([k,t])=>`<a href="#${k}" ${k===section?'aria-current="page"':''}>${t}</a>`).join('');
+ $('returnHub').href=$('rpBack').href;
+ const activeGroup=groups.find(([,sections])=>sections.includes(section));
+ const link=(target,text,active)=>`<a href="#${target}" ${active?'aria-current="page"':''}>${text}</a>`;
+ $('groupNav').hidden=restricted;
+ $('groupNav').innerHTML=restricted?'':groups.map(g=>link(g[1][0],g[0],g===activeGroup)).join('');
+ $('rpTools').innerHTML=restricted?'':activeGroup[1].map(k=>link(k,tools[k],k===section)).join('');
+ document.body.dataset.controlView=section;
  const extra=section==='personas'?list(people,true):section==='fechas'?list(draft.specials,false):'';
  $('rpTools').hidden=$('rpTools').children.length<=1;
- $('rpEditor').innerHTML=`<form id="rpAdminForm">${panel()}${section==="temporadas"?actions:`<div class="rp-actions rp-save"><button type="submit" class="rp-btn primary">Guardar y publicar</button>${record?button('rpCancel','Cancelar edición'):''}</div>`}</form>${extra}`;
+ $('rpEditor').innerHTML=`<form id="rpAdminForm">${panel()}${section==="temporadas"?actions:`<div class="rp-actions rp-save"><button class="rp-btn" id="discardForm" type="button">Cancelar</button><button type="submit" class="rp-btn primary">Publicar cambios</button>${record?button('rpCancel','Cancelar edición'):''}</div>`}</form>${extra}`;
  form=$('rpAdminForm');form.oninput=e=>{if(e.target.name!=='month'){dirty=true;preview()}};
- if(section==='botones')form.addEventListener('change',()=>{$('docAvailability').textContent=on('v_documents')?'Visible':'Oculto'});
+ if(section==='botones'){flags();form.addEventListener('change',flags)}
  form.onsubmit=e=>{e.preventDefault();save()};
  const bind=(id,fn)=>{if($(id))$(id).onclick=fn};
+ bind('discardForm',()=>{if(verifyLeave()){record='';message();reload()}});
  bind('rpRemove',()=>{img='';imageRef='';$('rpThumb').seasonTicket=null;form.elements.image.value='';$('rpThumb').hidden=true;dirty=true;preview()});
  if(form.elements.namedItem('image'))form.elements.namedItem('image').onchange=loadImage;
  if(section==='temporadas'){
@@ -170,7 +226,7 @@ function draw(){
  }
  for(const [id,value] of [['rpShow',true],['rpHide',false]])bind(id,()=>{
   for(const el of form.querySelectorAll('[name^="v_"]'))el.checked=value;
-  if(section==='botones')$('docAvailability').textContent=value?'Visible':'Oculto';
+  if(section==='botones')flags();
   dirty=true;
  });
  for(const id of ['rpCancel','rpNew'])bind(id,()=>{if(verifyLeave()){record='';reload();form.elements[1]?.focus();form.scrollIntoView({block:'start'})}});
@@ -221,9 +277,12 @@ function build(){
   c.timer={...media,...period,mode:val('mode'),message:val('message'),layout:val('layout'),lock:on('lock')&&val('mode')!=='off',id:crypto.randomUUID(),controller:''};
  }else{
   if(section==='pantalla')c.logo=img;
+  if(section==='botones'){
+   c.mode=val('quickMode');
+   if(c.mode==='manual')c.chosen=+val('quickMonth');
+  }
   for(const k of Object.keys({...controls,...extraControls})){
    if(form.elements.namedItem('v_'+k))c.visible[k]=on('v_'+k);
-   if(k==='documents'&&section==='botones')c.access.documents=c.visible.documents;
    if(form.elements.namedItem('e_'+k))c.access[k]=on('e_'+k);
   }
  }
@@ -235,6 +294,7 @@ async function save(remove){
  try{
   requireControlAccess();
   const data=remove?(b?people.filter(v=>v.id!==remove):{...draft,specials:draft.specials.filter(v=>v.id!==remove)}):build();
+  if(section==='botones'&&data.mode==='manual'&&(draft.mode!==data.mode||draft.chosen!==data.chosen)&&!season(data)?.show)throw Error('La temporada seleccionada está oculta o desactivada. Revísala en Temporadas.');
   if(section==='botones'&&enabled(data,'documents')!==enabled(state.config,'documents')&&!confirm((enabled(data,'documents')?'Habilitar':'Ocultar y bloquear')+' Gestión Documental de Eventos en todos los equipos conectados. Los expedientes se conservarán. ¿Continuar?'))return;
   if(section==='contador'&&data.timer.lock){
    if(!confirm('Se bloqueará la aplicación en todos los equipos durante la activación. Guarda el trabajo. Podrás volver aquí con Ctrl + Q en este navegador. ¿Continuar?'))return;
@@ -270,6 +330,11 @@ function refreshStatus(){
 }
 document.addEventListener('visibilitychange',refreshStatus);
 setInterval(refreshStatus,60000);
+document.addEventListener('click',e=>{
+ const link=e.target.closest('.season-meta a[href^="administracion"]');
+ if(link&&(saving||busy||!verifyLeave()))e.preventDefault();
+});
+for(const link of [$('returnHub'),$('rpBack')])link.addEventListener('click',e=>{if(saving||busy||!verifyLeave())e.preventDefault()});
 navigate();addEventListener('hashchange',navigate);
 // Reconoce nuevas tarjetas de Inicio sin cambiar el editor.
 homeTemplate().then(doc=>{

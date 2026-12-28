@@ -72,19 +72,20 @@ export function paint(root,c,{admin=false,owner=false,day=dateNow(),now=Date.now
   for(const node of link.querySelectorAll('.corp-home-icon,.season-stamp'))show(node,node.matches(".season-stamp")?seasonal:art);
   const mark=link.querySelector('.season-stamp');if(mark)mark.textContent=signs[n];
  }
- if(active.length===5)active.slice(3).forEach(el=>el.classList.add('short'));
- find('.corp-home-accesses').dataset.count=active.length;
+ find('.corp-home-accesses').dataset.count=active.filter(el=>el.closest('.r19-cards')).length;
  const hero=find('.season-head'),tag=find('.season-tag'),sub=find('.season-message');
- show(find('.corp-home-intro'),intro);show(hero,intro||banners&&!!current);
+ show(find('.r19-intro')||find('.corp-home-intro'),intro);show(hero,banners&&!!current);
  show(tag,banners&&!!current);show(sub,!!current&&banners);
- tag.textContent=current?months[n-1]+'   /   '+current.name:'';
- const lines=current?[current.title&&current.title!==current.name?current.title:'',current.subtitle].filter(Boolean):[];
- sub.textContent=lines.join(' · ')||days[n];
+ tag.textContent=current?(current.title||current.name):'';
+ const lines=current?[current.subtitle].filter(Boolean):[];
+ sub.textContent=lines.join(' · ')||(n===12?'Que esta Navidad nos inspire a seguir creciendo juntos.':days[n]);
+ if(n===12&&tag.textContent==='Navidad')tag.textContent='Felices fiestas';
  const image=find('.season-upload');customImage(image,seasonal?current:null);
  const scene=find('.season-visual');show(scene,seasonal);
  const key=seasonal?String(n):'';
  if(scene.dataset.month!==key){
-  scene.innerHTML=seasonal?landscape(n):'';scene.dataset.month=key;
+  scene.innerHTML=seasonal?(n===12?festiveBranch():landscape(n)):'';scene.dataset.month=key;
+  if(n!==12)scene.querySelector('svg')?.setAttribute('preserveAspectRatio','xMidYMid slice');
  }
  const effect=find('.season-atmosphere'),motion=animated?current.effect:'none';
  const soft=current?.intensity==='soft';
@@ -125,4 +126,26 @@ export async function followSeason(host,render){
  addEventListener('pagehide',()=>clearTimeout(timer));
  addEventListener('pageshow',e=>{if(e.persisted)refresh()});
  if(navigator.onLine)void start();
+}
+
+// Motivo propio del banner de diciembre. No se carga en las demás temporadas.
+function festiveBranch(){
+ const pine=['#193d29','#46713b','#2c5734','#859943','#163a29','#99aa58'];
+ const sprig=Array.from({length:20},(_,i)=>[-1,1].map(side=>{
+  const x=5+i*4.6,len=12+(i*13%11),step=13+(i*7%15);
+  return `<path d="M${x} 0q14 ${side*4} ${step} ${side*len}" stroke="${pine[(i*5+side+6)%6]}" stroke-width="1.7"/>`
+ }).join('')).join('');
+ const branches=[[498,0,171,1.55],[427,8,153,1.65],[388,18,182,1.5],[310,22,158,1.3],[278,16,174,1.4],[469,5,112,1.17],[493,8,74,1.2],[360,8,127,1.2],[413,8,163,1.2],[450,20,136,1.15]];
+ return `<svg viewBox="0 0 500 150" preserveAspectRatio="xMaxYMin slice" fill="none" aria-hidden="true">
+ <defs>
+ <radialGradient id="goldBauble" cx=".27" cy=".26" r=".76"><stop stop-color="#fff9da"/><stop offset=".27" stop-color="#ebc374"/><stop offset=".82" stop-color="#977032"/><stop offset="1" stop-color="#473117"/></radialGradient>
+ <radialGradient id="tinyGlow"><stop stop-color="white"/><stop offset=".2" stop-color="#ffde8a"/><stop offset="1" stop-color="#fab124" stop-opacity="0"/></radialGradient>
+ <g id="rptPine" stroke-linecap="round"><path d="M0 0H110" stroke="#836033" stroke-width="2"/>${sprig}</g>
+ </defs>
+ ${branches.map(([x,y,r,s])=>`<use href="#rptPine" transform="translate(${x} ${y}) rotate(${r}) scale(${s})"/>`).join('')}
+ <path d="M410 14V72M311 35V93" stroke="#d7ae62" stroke-width="1.6"/>
+ <rect x="403" y="62" width="14" height="10" rx="3" fill="#b99751"/><circle cx="410" cy="97" r="29" fill="url(#goldBauble)"/>
+ <circle cx="311" cy="104" r="17" fill="url(#goldBauble)"/>
+ ${[[449,35],[320,25],[210,51],[268,13],[476,86],[365,57],[169,39]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="11" fill="url(#tinyGlow)"/>`).join('')}
+ </svg>`;
 }

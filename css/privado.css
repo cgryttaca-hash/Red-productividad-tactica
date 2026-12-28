@@ -1,0 +1,86 @@
+/* Áreas privadas. No se importa en las páginas operativas. */
+html[data-page=control] body.rp-control{background:linear-gradient(145deg,#193b55,#10283f 60%,#193b55) fixed;color:#10283f;min-height:100svh}
+html[data-page=control] .rp-control .rp-wrap{width:min(1120px,94%);margin:clamp(18px,5vh,68px) auto;padding:clamp(18px,2.4vw,34px);border-radius:15px;background:#fff;box-shadow:0 24px 58px #06152438}
+.window-heading,.window-heading a,#groupNav,#rpTools{display:flex;align-items:center}
+.window-heading{gap:15px;color:#10283f;margin-bottom:22px}
+.window-heading>.i19{color:#b99b62;fill:#b99b6222;width:32px;height:32px}
+.rp-control .window-heading h1{margin:0;font:760 clamp(22px,2.3vw,34px)/1.22 RPTInter,sans-serif;letter-spacing:-.035em;text-transform:none}
+.window-heading span{color:#566c81;font-size:16px;border-left:1px solid #afc2d0;padding-left:16px}
+.window-heading a{color:#526378;margin-left:auto;justify-content:center;width:38px;height:38px;border-radius:8px}
+.window-heading a:hover{background:#edf3f7}
+#groupNav{gap:8px;border-bottom:2px solid #245c81;padding-bottom:5px;margin-bottom:10px}
+#groupNav a{background:#edf2f6;border-radius:8px 8px 0 0;padding:14px 20px;text-decoration:none;color:#243f58;text-align:center;font:650 15px/1.25 RPTInter,sans-serif;flex:1}
+#groupNav a[aria-current]{background:#245c81;color:white}
+#groupNav a:not([aria-current]):hover{background:#dae7ef}
+body.rp-control #rpTools{gap:8px;margin:4px 0 18px;flex-wrap:wrap;border:0;padding:0}
+body.rp-control #rpTools a{background:transparent;color:#466077;border:0;border-radius:6px;padding:8px 12px;font-size:14px}
+body.rp-control #rpTools a[aria-current]{background:#e4edf5;color:#10283f}
+.rp-control [hidden],.rp-control #rpTools[hidden],#groupNav[hidden]{display:none!important}
+#rpTitle{font-size:23px;margin:18px 0 6px;letter-spacing:-.03em}
+.control-intro{font-size:15px;color:#425974;margin:0 0 22px}
+.window-grid{display:grid;grid-template-columns:minmax(0,2.6fr) minmax(200px,1fr);gap:26px}
+.access-table{border:1px solid #cfdae3;border-radius:10px;overflow:hidden;margin-bottom:17px}
+.access-row{display:grid;grid-template-columns:minmax(0,2fr) 1fr 1fr 1.15fr;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid #e2e9ef;color:#10283f;font-size:14px}
+.access-head{background:#e6edf3;font-weight:700;border:0}
+.access-row>:not(:first-child){justify-self:center}
+#rpAdminForm .access-row label.rp-switch{display:flex;align-items:center;min-height:30px;margin:0;gap:0;padding:0}
+.access-row label>span{position:absolute;overflow:hidden;width:1px;height:1px;clip-path:inset(50%)}
+#rpAdminForm .access-row .rp-switch input[type=checkbox]{appearance:none;display:block;cursor:pointer;position:relative;width:45px;height:24px;min-height:0;padding:0;border-radius:30px;border:none;margin:0;background:#95a5b3}
+#rpAdminForm .access-row .rp-switch input[type=checkbox]:checked{background:#17608e}
+#rpAdminForm .access-row input:before{content:"";display:block;position:absolute;width:18px;height:18px;top:3px;left:3px;background:#fff;border-radius:50%;box-shadow:0 1px 4px #0002}
+#rpAdminForm .access-row input:checked:before{left:24px}
+#rpAdminForm .access-row input:disabled{opacity:.6;cursor:default}
+.access-row output{font-size:13px;display:flex;gap:7px;align-items:center;background:#e9eef3;color:#495968;border-radius:7px;padding:5px 10px;font-weight:600}
+.access-row output:before,#rpNetwork:before{content:"";width:8px;height:8px;background:currentColor;border-radius:100%;flex:none}
+.access-row [data-status=active]{background:#e3f5ea;color:#166436}
+.access-row [data-status=blocked]{background:#fce9e6;color:#a12520}
+.season-meta{border-left:1px solid #d3dfe8;padding-left:24px}
+.season-meta h3{font-size:17px;margin:0 0 12px}
+.season-meta strong{display:block;border:1px solid #cbd8e1;padding:13px;border-radius:8px;font-size:16px}
+.season-meta hr{border:none;border-top:1px solid #d3dfe8;margin:25px 0}
+.season-meta p,.command-list p{font-size:14px;line-height:1.55;color:#51677d;margin:6px 0 10px}
+.season-meta a,.command-list a{color:#245c81;font-weight:650;text-underline-offset:3px}
+.rp-control #rpNetwork{display:flex;gap:9px;align-items:center;border-top:1px solid #d4e0e9;padding:16px 0 0;margin-top:18px;font-size:14px;color:#605639}
+.rp-control #rpNetwork[data-live=true]{color:#176436}
+.rp-control #rpAdminForm .rp-save{justify-content:flex-end;margin:24px 0 0}
+.rp-control #rpAdminForm .rp-btn.primary{background:#10283f;color:white;padding:12px 18px}
+.command-list article{border-top:1px solid #d5e2ea;display:grid;grid-template-columns:165px 1fr auto;gap:20px;padding:17px 0;align-items:center}
+.command-list kbd{font:600 14px/1.4 RPTInter,sans-serif;justify-self:start;padding:7px 10px;border:1px solid #d4e0e9;border-radius:7px;background:#f4f7fa}
+.command-list p{margin-bottom:0}
+html[data-page=administracion] #technicalWorkspace #admin-panel-system{padding:24px;border:1px solid #d3dfe8;box-shadow:0 4px 14px #10283f0b;border-radius:14px;background:white}
+html[data-page=administracion] #admin-panel-system .technical-heading{border:0;background:none;padding:0 0 5px 16px;border-left:4px solid #b99b62}
+#admin-panel-system .technical-heading h2{font-size:27px;letter-spacing:-.03em;font-weight:720}
+#admin-panel-system .technical-columns .technical-box{border-radius:12px;padding:22px;background:#f7fafc;border:1px solid #dae6ed}
+#admin-panel-system .technical-box .technical-file-mark{background:#245c81;border:none;color:white;font-weight:700;border-radius:10px}
+#admin-panel-system .technical-box h3{font-size:17px;letter-spacing:-.02em}
+#admin-panel-system .technical-box .technical-details div{display:grid;gap:5px;padding-block:8px}
+#admin-panel-system .technical-details dd{font-size:14px;font-weight:580}
+@media(max-width:830px){.window-grid{grid-template-columns:1fr;gap:16px}.season-meta{border:0;border-top:1px solid #d3dfe8;padding:18px 0}.window-heading span{display:none}.command-list article{grid-template-columns:1fr;gap:10px}}
+@media(max-width:620px){html[data-page=control] .rp-control .rp-wrap{padding:16px;width:96%;margin-top:12px}.window-heading{gap:8px}.window-heading>.i19{width:22px}.rp-control .window-heading h1{font-size:20px}
+#groupNav{display:grid;grid-template-columns:1fr 1fr;gap:6px}#groupNav a{border-radius:7px;font-size:13px;padding:12px 8px}
+.access-row{grid-template-columns:1fr 1fr 1.3fr;gap:8px;padding:10px;font-size:13px}.access-row strong{grid-column:1/-1}.access-head span:first-child{display:none}
+.access-row output{padding:5px 7px;font-size:12px}.rp-control #rpAdminForm .rp-save{justify-content:start}
+html[data-page=administracion] #technicalWorkspace #admin-panel-system{padding:12px}#admin-panel-system .technical-columns .technical-box{padding:14px}}
+
+html.rpt-corporate-611[data-page=control] body.rp-control{background:linear-gradient(140deg,#e1ebf3,#f4f7fa 68%,#e4edf4) fixed!important}
+.rp-control #rpAdminForm .control-intro{margin:0 0 19px}
+.rp-control #rpAdminForm .season-meta label{display:grid;gap:5px;margin:14px 0;font-size:14px;color:#344f63;font-weight:550}
+.rp-control #rpAdminForm .season-meta select{width:100%;max-width:100%;min-width:0;font:500 14px RPTInter,Arial,sans-serif;padding:10px;border:1px solid #c6d7e2;border-radius:8px;background:white;color:#10283f}
+.rp-control #rpAdminForm .season-meta{min-width:0;overflow-wrap:anywhere}
+.rp-control #rpAdminForm .season-meta strong{color:#245c81;padding:0;border:none}
+.rp-control #rpAdminForm .season-meta hr{margin-block:18px}
+.rp-control #rpTitle{font-weight:750}
+.rp-control .rp-actions#rpFeedback:has(#rpStatus:empty):has(#rpReload[hidden]){display:none}
+
+html[data-page=control]{background:#e3edf4}
+@media(min-width:960px){
+html[data-page=control] body[data-control-view=botones] .rp-wrap{margin-block:22px;padding:24px 28px}
+body[data-control-view=botones] .window-heading{margin-bottom:16px}
+body[data-control-view=botones] .access-row{padding-block:8px}
+body[data-control-view=botones] #rpAdminForm .rp-save{margin:8px 0 0}
+body[data-control-view=botones] #rpNetwork{margin:10px 0 0;padding-top:12px}
+}
+
+html[data-master-hidden] :is([data-master-card],[data-tool-status="excel"],#excelSyncControl,#excelSyncModal){display:none!important}
+html[data-master-hidden] #admin-panel-system .technical-columns{grid-template-columns:minmax(0,1fr)}
+.command-list .rp-switch{justify-self:start}
