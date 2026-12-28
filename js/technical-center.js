@@ -30,7 +30,7 @@ function renderUpdates(){
  $('pendingRelease').textContent=displayRelease(state.downloadedVersion)||'—';
  $('deviceNetwork').textContent=navigator.onLine?'Con conexión':'Sin conexión';
  $('technicalUpdateState').textContent=labels[state.phase]||'Pendiente de comprobación';$('technicalCheckedAt').textContent=state.checkedAt?formatBogota(state.checkedAt):'Sin comprobación registrada';
- $('automaticMode').textContent='Estado de este equipo. '+(updates?.automatic===false?'Descarga manual.':'Descarga automática.')+' Elige cuándo aplicar la versión verificada.';
+ $('automaticMode').textContent='Estado de este equipo. '+(updates?.automatic===false?'Actualización manual.':'Descarga y aplicación automáticas cuando todas las ventanas estén libres.');
  $('technicalUpdateError').textContent=state.phase==='error'?state.message||'La verificación no se completó. Se conserva la versión activa.':'';
  const progress=$('technicalUpdateProgress'),visible=['downloading','verifying'].includes(state.phase)&&state.total>0;progress.hidden=!visible;if(visible){progress.max=state.total;progress.value=state.verified||state.done||0;}$('technicalResources').textContent=visible?`${state.verified||state.done||0} de ${state.total} recursos verificados`:'';$('checkSystemUpdate').disabled=['checking','downloading','verifying','preparing','activating'].includes(state.phase);
 }

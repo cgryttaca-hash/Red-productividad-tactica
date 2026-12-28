@@ -6,6 +6,16 @@
   },
   "releases": [
     {
+      "version": "6.1.28",
+      "displayVersion": "1.0.18",
+      "date": "2026-12-27",
+      "title": "Actualización automática segura",
+      "changes": [
+        "La instalación espera a que todas las ventanas estén libres y la descarga verificada.",
+        "Se conservan los datos locales y las versiones verificadas."
+      ]
+    },
+    {
       "version": "6.1.27",
       "displayVersion": "1.0.17",
       "date": "2026-12-27",

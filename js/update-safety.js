@@ -13,6 +13,30 @@ window.addEventListener('rpt:work-saved',event=>{if(event.detail?.formId)remembe
 let printing=false;
 window.addEventListener('beforeprint',()=>{printing=true;});
 window.addEventListener('afterprint',()=>{printing=false;});
+// El sondeo no bloquea la interfaz. El modo manual conserva sus propias comprobaciones.
+let lastInput=performance.now();
+for(const type of ['pointerdown','keydown','input','wheel','touchstart']){
+ window.addEventListener(type,()=>{lastInput=performance.now()},{capture:true,passive:true});
+}
+export function quietReasons(){
+ const blocked=reasons();
+ if(document.readyState!=='complete'||performance.now()-lastInput<8000)blocked.push('Hay actividad reciente.');
+ if([...document.querySelectorAll('dialog[open],[aria-modal="true"]:not([hidden]):not([aria-hidden="true"])')].some(el=>el.getClientRects().length)||
+    document.activeElement?.matches('input,textarea,select,[contenteditable="true"]')||
+    [...document.querySelectorAll('video,audio')].some(media=>!media.paused))blocked.push('Hay una ventana o un campo en uso.');
+ if(!navigator.onLine||window.RPTUpdates?.automatic===false)blocked.push('La actualización automática no está disponible.');
+ return blocked;
+}
+export async function allClear(){
+ if(quietReasons().length)return false;
+ try{
+  if(navigator.locks?.query){
+   const locks=await navigator.locks.query();
+   if([...locks.held,...locks.pending].some(entry=>entry.name?.startsWith('rptDocumentos-v1:')))return false;
+  }
+  return !quietReasons().length;
+ }catch{return false}
+}
 function reasons(){
   const result=[];
   if(printing||window.matchMedia('print').matches)result.push('Espera a que termine la impresión.');
@@ -37,5 +61,5 @@ function lock({version=''}={}){
  },30000);
  return true;
 }
-window.RPTUpdateGuard=Object.freeze({reasons,lock,unlock,get locked(){return locked;},setBusy(name,value){window.dispatchEvent(new CustomEvent('rptLoading',{detail:{id:name,text:name==='excel-import'?'Leyendo archivo Excel…':name==='firebase-publish'?'Sincronizando Agenda Móvil…':'Procesando información…',busy:Boolean(value)}}));const count=(busy.get(name)||0)+(value?1:-1);if(count>0)busy.set(name,count);else busy.delete(name);},saved:formId=>remember(document.getElementById(formId))});
+window.RPTUpdateGuard=Object.freeze({reasons,lock,unlock,get locked(){return locked;},setBusy(name,value){window.dispatchEvent(new CustomEvent('rptLoading',{detail:{id:name,text:name==='excel-import'?'Leyendo archivo Excel…':name==='firebase-publish'?'Sincronizando Agenda Móvil…':'Procesando información…',busy:Boolean(value)}}));if(value&&locked)window.dispatchEvent(new Event('rpt:busy-while-preparing'));const count=(busy.get(name)||0)+(value?1:-1);if(count>0)busy.set(name,count);else busy.delete(name);},saved:formId=>remember(document.getElementById(formId))});
 export{reasons,lock,unlock};
